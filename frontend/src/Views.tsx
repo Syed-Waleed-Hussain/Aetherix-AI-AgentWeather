@@ -1,0 +1,129 @@
+import { lazy, Suspense, useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { Activity, ArrowUpRight, CloudRain, Droplets, FileText, Navigation, ShieldAlert, Sun, Thermometer, Wind } from 'lucide-react'
+import {
+  audiences, localTime, metricKeys, metrics, modelName, number, precaution, series,
+  type Audience, type Metric, type Run,
+} from './data'
+import { AgentFlow, Badge, Empty, Heading, JsonDetails, Provenance, providerNames } from './ViewParts'
+
+const ForecastChart = lazy(() => import('./ForecastChart'))
+const icons = [Thermometer, Droplets, Wind, Navigation, CloudRain, CloudRain, Sun, Activity]
+
+function Chart({ run, metric, horizon, compact }: { run: Run; metric: Metric; horizon: number; compact?: boolean }) {
+  const rows = useMemo(() => series(run, metric, horizon), [run, metric, horizon])
+  return rows.length ? <Suspense fallback={<div className={'chart-loading' + (compact ? ' compact' : '')} role="status">Loading forecast chart…</div>}>
+    <ForecastChart metric={metric} rows={rows} horizon={horizon} compact={compact} />
+  </Suspense> : <Empty>No forecast values were recorded for this selection.</Empty>
+}
+
+export function Overview({ run }: { run: Run }) {
+  const temp = series(run, 'temperature_c')
+  const bounds = temp.map(row => row.value)
+  const highlight = run.alerts.find(alert => alert.severity === 'high') ?? run.alerts[0]
+  return <>
+    <Heading section="INTELLIGENCE OVERVIEW" title="Karachi weather intelligence">Review saved issue-hour inputs, forecast outlook and the latest recorded agent outcomes.</Heading>
+    <section className="panel-grid metrics-grid" aria-label="Saved inputs and forecast values">
+      {metricKeys.map((metric, index) => {
+        const Icon = icons[index]
+        const row = metric === 'rain_occurred' ? series(run, metric, 1)[0] : undefined
+        const input = run.weather_aqi_inputs[metric]
+        const value = metric === 'rain_occurred' ? row?.value : input
+        return <article className="panel metric-card" key={metric} data-enter>
+          <div className="metric-label"><span style={{ color: metrics[metric][3] }}><Icon size={19} /></span>{metrics[metric][0]}</div>
+          <p className="metric-number">{number(metric, value)} <small>{value == null ? '' : metrics[metric][1]}</small></p>
+          <p className="metric-caption">{metric === 'rain_occurred' ? 'First forecast hour' : metric === 'us_aqi' ? 'Saved modeled AQI' : 'Saved input'}</p>
+        </article>
+      })}
+    </section>
+    <div className="overview-grid">
+      <section className="panel chart-panel" data-enter><div className="panel-head"><div><p className="eyebrow">TEMPERATURE</p><h2>Forecast outlook</h2></div><Link to="/dashboard/forecast" aria-label="Open detailed forecast"><ArrowUpRight size={19} /></Link></div>
+        <p>{bounds.length ? number('temperature_c', Math.min(...bounds)) + '–' + number('temperature_c', Math.max(...bounds)) + ' °C across ' + bounds.length + ' forecast hours' : 'Temperature coverage unavailable'} · Karachi time</p>
+        <Chart run={run} metric="temperature_c" horizon={run.horizon} compact />
+      </section>
+      <section className="panel highlight-panel" data-enter><div className="panel-head"><div><p className="eyebrow">PREDICTIVE ALERTS</p><h2>Priority hazard</h2></div><ShieldAlert size={21} /></div>
+        {highlight ? <><Badge status={highlight.severity} /><h3>{metrics[highlight.metric][0]}</h3><p>{highlight.explanation}</p><p className="mono">{localTime(highlight.start_utc)}</p></> : <Empty>{run.statuses.alert === 'ok' ? 'No alert windows were recorded.' : 'Alert coverage is unavailable.'}</Empty>}
+        <Link to="/dashboard/alerts">Open alert center <ArrowUpRight size={16} /></Link>
+      </section>
+    </div>
+    <section className="panel" data-enter><div className="panel-head"><h2>Agent execution</h2><Link to="/dashboard/agents">Decision trail <ArrowUpRight size={15} /></Link></div><AgentFlow run={run} /></section>
+    <Provenance run={run} />
+  </>
+}
+
+export function Forecast({ run }: { run: Run }) {
+  const [metric, setMetric] = useState<Metric>('temperature_c')
+  const [limit, setLimit] = useState(24)
+  const horizon = Math.min(limit, run.horizon)
+  const rows = series(run, metric, horizon)
+  const flat = rows.length > 1 && rows.every(row => row.value === rows[0].value)
+  return <>
+    <Heading section="FORECAST INTELLIGENCE" title={run.horizon + '-hour forecast'}>Inspect hourly predictions in Karachi time. The data table includes UTC timestamps and model metadata.</Heading>
+    <section className="panel chart-panel" data-enter>
+      <div className="panel-head forecast-head"><div><p className="eyebrow">HOURLY MODEL OUTPUT</p><h2>{metrics[metric][0]}</h2></div>
+        <div className="forecast-controls">
+          <label className="mobile-metric">Metric<select value={metric} onChange={event => setMetric(event.target.value as Metric)}>
+            {metricKeys.map(key => <option key={key} value={key}>{metrics[key][0]}</option>)}
+          </select></label>
+          <label>Horizon<select value={horizon} onChange={event => setLimit(Number(event.target.value))}>
+            {[...new Set([6, 12, 24].map(hour => Math.min(hour, run.horizon)))].map(hour => <option key={hour} value={hour}>First {hour} hours</option>)}
+          </select></label>
+        </div>
+      </div>
+      <div className="metric-tabs" aria-label="Forecast metric">{metricKeys.map(key => <button key={key} className={key === metric ? 'selected' : ''} aria-pressed={key === metric} onClick={() => setMetric(key)}>{metrics[key][0]}</button>)}</div>
+      <p className="chart-meta">{rows.length} of {horizon} hours · {metrics[metric][1]} · Asia/Karachi</p>
+      {flat && <p className="chart-note">All {rows.length} hourly values are {number(metric, rows[0].value)} {metrics[metric][1]}.</p>}
+      <Chart run={run} metric={metric} horizon={horizon} />
+      {metric === 'wind_direction_degrees' && <p>Wind direction wraps at 360°. A line crossing between the ends of the scale can represent a small directional change.</p>}
+    </section>
+    <details className="panel detail-block" data-enter><summary>Hourly data and model metadata</summary><div className="table-wrap"><table><thead><tr><th>Horizon</th><th>Valid time · PKT</th><th>Valid time · UTC</th><th>{metrics[metric][1]}</th><th>Model</th><th>Artifact</th></tr></thead>
+      <tbody>{rows.map(row => <tr key={row.horizon}><td>+{row.horizon} h</td><td>{localTime(row.valid_at_utc)}</td><td>{row.valid_at_utc}</td><td>{number(metric, row.value)}</td><td>{modelName(row.model.name)}{row.physical_bounds_applied && ' · bounded'}</td><td>{row.model.artifact ?? 'Unavailable'}</td></tr>)}</tbody>
+    </table></div></details>
+    {rows.length > 0 && <JsonDetails label="Model lineage and feature schemas" value={[...new Map(rows.map(row => [JSON.stringify(row.model), row.model])).values()]} />}
+    {run.coverage_gaps.length > 0 && <JsonDetails label="Forecast coverage gaps" value={run.coverage_gaps} />}
+    {run.forecast_fallbacks.length > 0 && <JsonDetails label="Seasonal model fallbacks" value={run.forecast_fallbacks} />}
+    <Provenance run={run} />
+  </>
+}
+
+export function Alerts({ run }: { run: Run }) {
+  const [audience, setAudience] = useState<Audience>('general')
+  const [severity, setSeverity] = useState('all')
+  const [metric, setMetric] = useState('all')
+  const rows = run.alerts.filter(alert => (severity === 'all' || severity === alert.severity) && (metric === 'all' || metric === alert.metric))
+    .sort((a, b) => Date.parse(a.start_utc) - Date.parse(b.start_utc))
+  return <>
+    <Heading section="ALERT CENTER" title="Predictive hazard timeline">Review model-triggered windows in Karachi time and select precautions for your audience.</Heading>
+    <div className="panel filters" data-enter>
+      <label>Severity<select value={severity} onChange={e => setSeverity(e.target.value)}><option value="all">All severities</option><option value="high">High</option><option value="elevated">Elevated</option></select></label>
+      <label>Metric<select value={metric} onChange={e => setMetric(e.target.value)}><option value="all">All metrics</option>{metricKeys.map(key => <option value={key} key={key}>{metrics[key][0]}</option>)}</select></label>
+      <label>Audience<select value={audience} onChange={e => setAudience(e.target.value as Audience)}>{Object.entries(audiences).map(([id, text]) => <option value={id} key={id}>{text}</option>)}</select></label>
+    </div>
+    <p className="result-count" aria-live="polite">{rows.length} alert {rows.length === 1 ? 'window' : 'windows'}</p>
+    {rows.length ? <ol className="alert-timeline">{rows.map(alert =>
+      <li className="panel alert-card" key={alert.type + alert.start_utc} data-enter>
+        <div className="panel-head"><div><p className="eyebrow">FORECAST THRESHOLD</p><h2>{metrics[alert.metric][0]}</h2></div><Badge status={alert.severity} /></div>
+        <p className="mono">{localTime(alert.start_utc)} → {localTime(alert.end_utc_exclusive)} (end exclusive)</p>
+        <p>{alert.explanation}</p><p><strong>Peak</strong> {alert.peak} {alert.unit} <span className="divider">/</span> <strong>Threshold</strong> {alert.threshold} {alert.unit}</p>
+        <div className="precaution"><ShieldAlert size={18} /><div><strong>{audiences[audience]}</strong><p>{precaution(alert, audience)}</p></div></div>
+        <details className="detail-block"><summary>Alert provenance</summary><p>Origin · LangGraph Alert Agent</p><p>Forecast model{alert.models.length > 1 ? 's' : ''} · {alert.models.map(m => modelName(m.name)).join(', ') || 'Unavailable'}</p><p className="mono">{alert.start_utc} → {alert.end_utc_exclusive} UTC</p></details>
+      </li>)}</ol> : <div className="panel"><Empty>{run.statuses.alert !== 'ok' ? 'Alert coverage is unavailable.' : run.alerts.length ? 'No alert windows match these filters.' : 'No alert windows were recorded.'}</Empty></div>}
+  </>
+}
+
+export function Reports({ run }: { run: Run }) {
+  const report = run.report
+  return <>
+    <Heading section="AI WEATHER REPORTS" title="Karachi weather outlook">Read the Weather Report Agent’s saved narrative with its original forecast and alert context.</Heading>
+    <article className="panel report-panel" data-enter>
+      <div className="panel-head"><div className="report-identity"><FileText size={22} /><div><p className="eyebrow">EXECUTIVE OUTLOOK</p><h2>Weather brief</h2></div></div><Badge status={run.statuses.weather_report} /></div>
+      {report ? <><div className="report-meta"><span className="chip">{providerNames[report.provider] ?? 'Provider unavailable'}</span><span>{report.alert_count} recorded alert windows</span><span>Report timestamps in UTC</span></div>
+        <div className="report-text">{report.text.split('\n').filter(Boolean).map((line, index) => <p key={index}>{line}</p>)}</div></> : <Empty>No report has been saved for this run.</Empty>}
+    </article>
+    <section className="panel" data-enter><div className="panel-head"><h2>Risk highlights</h2><Link to="/dashboard/alerts">Alert center <ArrowUpRight size={15} /></Link></div>
+      {run.alerts.length ? <ul className="risk-list">{run.alerts.map(alert => <li key={alert.type + alert.start_utc}><Badge status={alert.severity} /> <span>{alert.explanation} {alert.precaution}</span></li>)}</ul>
+        : <Empty>{run.statuses.alert === 'ok' ? 'No alert windows were recorded.' : 'Alert coverage unavailable.'}</Empty>}
+    </section>
+    <Provenance run={run} />
+  </>
+}

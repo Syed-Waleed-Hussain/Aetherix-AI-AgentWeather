@@ -1,5 +1,16 @@
 # AETHERIX AI — AgentWeather
 
+## React web workspace
+
+Aetherix AI now has a React dashboard and interactive Earth landing page. The
+hosted demo reads the verified historical Karachi forecast directly from the
+bundled snapshot. Local mode adds FastAPI, SQLite replay and optional LangGraph
+inference through the existing validated model bundle.
+
+See [web setup and deployment](frontend/README.md) for exact start commands and
+[the migration plan](WEB_MIGRATION.md) for the data and persistence contracts.
+The Streamlit dashboard remains available as a legacy fallback.
+
 A free, local-first Karachi weather and air-quality forecasting project. Day 1
 provides live Open-Meteo forecast clients. Day 2 adds historical data ingestion,
 timestamp alignment, data-quality reporting, causal feature engineering, and

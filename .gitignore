@@ -49,3 +49,5 @@ outputs/
 .idea/
 .DS_Store
 Thumbs.db
+node_modules/
+.npm-cache/

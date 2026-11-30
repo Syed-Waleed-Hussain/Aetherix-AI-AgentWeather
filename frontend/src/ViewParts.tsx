@@ -1,0 +1,29 @@
+import type { ReactNode } from 'react'
+import { Workflow } from 'lucide-react'
+import { agentKeys, agentNames, friendly, type Run } from './data'
+
+export const providerNames = { template: 'Deterministic template', template_fallback: 'Deterministic fallback', groq_layout: 'Groq layout with forecast-sourced facts' }
+
+export function Heading({ section, title, children }: { section: string; title: string; children: ReactNode }) {
+  return <header className="view-heading" data-enter><p className="eyebrow">{section}</p><h1>{title}</h1><p>{children}</p></header>
+}
+export function Empty({ children }: { children: ReactNode }) { return <p className="empty">{children}</p> }
+export function Badge({ status }: { status?: string }) {
+  return <span className={'chip state ' + ({ ok: 'good', high: 'danger', failed: 'danger', elevated: 'amber-chip', partial: 'amber-chip', degraded: 'amber-chip' }[status ?? ''] ?? '')}>{friendly(status)}</span>
+}
+export function JsonDetails({ label, value }: { label: string; value: unknown }) {
+  return <details className="detail-block"><summary>{label}</summary><pre>{JSON.stringify(value, null, 2)}</pre></details>
+}
+export function Provenance({ run }: { run: Run }) {
+  return <details className="detail-block"><summary>Forecast provenance</summary><dl className="facts">
+    <dt>Issue time · UTC</dt><dd>{run.issue_utc ?? 'Unavailable'}</dd>
+    <dt>Data source</dt><dd>{run.source === 'sqlite' ? 'Saved SQLite run' : 'Bundled historical snapshot'}</dd>
+    <dt>Dataset SHA-256</dt><dd>{run.model_provenance.dataset_sha256 ?? 'Unavailable'}</dd>
+    <dt>Selection source</dt><dd>{friendly(run.model_provenance.selection_source)}</dd>
+    {Object.entries(run.model_provenance.sources).map(([key, value]) => <div className="fact-pair" key={key}><dt>{friendly(key)}</dt><dd>{value}</dd></div>)}
+  </dl></details>
+}
+
+export function AgentFlow({ run }: { run: Run }) {
+  return <ol className="agent-flow">{agentKeys.map(agent => <li key={agent}><Workflow size={17} /><strong>{agentNames[agent]}</strong><Badge status={run.statuses[agent]} /></li>)}</ol>
+}
