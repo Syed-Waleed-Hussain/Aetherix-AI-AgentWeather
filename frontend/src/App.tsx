@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect } from 'react'
+import { Suspense, lazy, useEffect, useRef } from 'react'
 import { Link, Route, Routes, useLocation } from 'react-router-dom'
 import { Orbit } from 'lucide-react'
 import Landing from './Landing'
@@ -8,6 +8,36 @@ export function Brand() {
   return <Link className="brand" to="/" aria-label="Aetherix AI home"><span className="brand-icon"><Orbit size={22} /></span><span>AETHERIX<span className="brand-ai"> AI</span></span></Link>
 }
 
+function RouteLoading({ label = 'Opening intelligence workspace…' }: { label?: string }) {
+  return <main className="route-loading" role="status" aria-live="polite">
+    <span className="loader-orbit" aria-hidden="true"><Orbit size={25} /></span>
+    <span className="loader-label">{label}</span>
+    <span className="loader-track" aria-hidden="true"><i /></span>
+  </main>
+}
+
+function ScrollProgress() {
+  const bar = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    let frame = 0
+    const paint = () => {
+      frame = 0
+      const max = document.documentElement.scrollHeight - window.innerHeight
+      bar.current?.style.setProperty('--scroll-progress', String(max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0))
+    }
+    const queue = () => { if (!frame) frame = window.requestAnimationFrame(paint) }
+    paint()
+    window.addEventListener('scroll', queue, { passive: true })
+    window.addEventListener('resize', queue)
+    return () => {
+      if (frame) window.cancelAnimationFrame(frame)
+      window.removeEventListener('scroll', queue)
+      window.removeEventListener('resize', queue)
+    }
+  }, [])
+  return <div className="scroll-progress" ref={bar} aria-hidden="true"><span /></div>
+}
+
 export default function App() {
   const { pathname, hash } = useLocation()
   useEffect(() => {
@@ -15,11 +45,14 @@ export default function App() {
     else window.scrollTo(0, 0)
     document.title = pathname.startsWith('/dashboard') ? 'Workspace | Aetherix AI' : 'Aetherix AI | Weather Intelligence'
   }, [pathname, hash])
-  return <Suspense fallback={<main className="route-loading" role="status">Opening intelligence workspace…</main>}>
-    <Routes>
-      <Route path="/" element={<Landing />} />
-      <Route path="/dashboard/*" element={<Dashboard />} />
-      <Route path="*" element={<main className="route-loading"><h1>Page unavailable</h1><Link className="button primary" to="/">Back to Aetherix</Link></main>} />
-    </Routes>
-  </Suspense>
+  return <>
+    <ScrollProgress />
+    <Suspense fallback={<RouteLoading />}>
+      <Routes>
+        <Route path="/" element={<Landing />} />
+        <Route path="/dashboard/*" element={<Dashboard />} />
+        <Route path="*" element={<main className="route-loading"><h1>Page unavailable</h1><Link className="button primary" to="/">Back to Aetherix</Link></main>} />
+      </Routes>
+    </Suspense>
+  </>
 }

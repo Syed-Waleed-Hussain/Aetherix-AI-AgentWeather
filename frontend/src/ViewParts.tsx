@@ -5,11 +5,15 @@ import { agentKeys, agentNames, friendly, type Run } from './data'
 export const providerNames = { template: 'Deterministic template', template_fallback: 'Deterministic fallback', groq_layout: 'Groq layout with forecast-sourced facts' }
 
 export function Heading({ section, title, children }: { section: string; title: string; children: ReactNode }) {
-  return <header className="view-heading" data-enter><p className="eyebrow">{section}</p><h1>{title}</h1><p>{children}</p></header>
+  return <header className="view-heading" data-enter>
+    <p className="eyebrow"><span className="eyebrow-rule" aria-hidden="true" />{section}</p>
+    <h1>{title}</h1>
+    <p>{children}</p>
+  </header>
 }
 export function Empty({ children }: { children: ReactNode }) { return <p className="empty">{children}</p> }
 export function Badge({ status }: { status?: string }) {
-  return <span className={'chip state ' + ({ ok: 'good', high: 'danger', failed: 'danger', elevated: 'amber-chip', partial: 'amber-chip', degraded: 'amber-chip' }[status ?? ''] ?? '')}>{friendly(status)}</span>
+  return <span className={'chip state ' + ({ ok: 'good', high: 'danger', failed: 'danger', elevated: 'amber-chip', partial: 'amber-chip', degraded: 'amber-chip' }[status ?? ''] ?? '')}><i className="chip-dot" aria-hidden="true" />{friendly(status)}</span>
 }
 export function JsonDetails({ label, value }: { label: string; value: unknown }) {
   return <details className="detail-block"><summary>{label}</summary><pre>{JSON.stringify(value, null, 2)}</pre></details>
@@ -25,5 +29,10 @@ export function Provenance({ run }: { run: Run }) {
 }
 
 export function AgentFlow({ run }: { run: Run }) {
-  return <ol className="agent-flow">{agentKeys.map(agent => <li key={agent}><Workflow size={17} /><strong>{agentNames[agent]}</strong><Badge status={run.statuses[agent]} /></li>)}</ol>
+  return <ol className="agent-flow">{agentKeys.map((agent, index) => <li key={agent}>
+    <span className="flow-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+    <span className="flow-icon" aria-hidden="true"><Workflow size={17} /></span>
+    <strong>{agentNames[agent]}</strong>
+    <Badge status={run.statuses[agent]} />
+  </li>)}</ol>
 }

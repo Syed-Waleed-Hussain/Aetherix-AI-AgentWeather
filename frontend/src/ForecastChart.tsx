@@ -33,32 +33,57 @@ export default function ForecastChart({ metric, rows, horizon, compact = false }
     const direction = metric === 'wind_direction_degrees'
     const zeroBaseline = probability || direction || metric === 'precipitation_mm' || metric === 'uv_index'
     const option: ChartOption = {
-      animation: !reduced, animationDuration: 380, animationDurationUpdate: 260,
-      grid: { left: 14, right: 22, top: 18, bottom: 10, outerBoundsMode: 'same', outerBoundsContain: 'all' },
+      animation: !reduced, animationDuration: 620, animationDurationUpdate: 280, animationEasing: 'cubicOut',
+      grid: { left: 16, right: 24, top: compact ? 18 : 30, bottom: 10, outerBoundsMode: 'same', outerBoundsContain: 'all' },
       textStyle: { fontFamily: 'JetBrains Mono, monospace', fontSize: 11 },
+      media: [{
+        query: { maxWidth: 560 },
+        option: {
+          grid: { left: 8, right: 10, top: compact ? 12 : 24, bottom: 4 },
+          xAxis: { axisLabel: { fontSize: 9, margin: 9 } },
+          yAxis: { axisLabel: { fontSize: 9 }, nameGap: 10, nameTextStyle: { fontSize: 9 } },
+        },
+      }],
       xAxis: { type: 'category', boundaryGap: false,
         data: points.map((p, i) => p ? localTime(p.valid_at_utc, true) : '+' + (i + 1) + 'h'),
-        axisLabel: { color: '#8b9cb9', hideOverlap: true, margin: 13, interval: 'auto' },
-        axisTick: { show: false }, axisLine: { lineStyle: { color: '#24344d' } } },
+        axisLabel: { color: '#93a9c4', hideOverlap: true, margin: 14, interval: 'auto' },
+        axisTick: { show: false }, axisLine: { lineStyle: { color: '#2a3f5c' } } },
       yAxis: { type: 'value', scale: !zeroBaseline, splitNumber: 4,
+        name: compact ? undefined : unit,
+        nameLocation: 'end', nameGap: 18,
+        nameTextStyle: { color: '#6f86a3', align: 'left', fontSize: 10, padding: [0, 0, 4, -4] },
         min: zeroBaseline ? 0 : undefined,
         max: probability ? ({ max }) => Math.min(100, Math.max(5, Math.ceil(max / 5) * 5)) : direction ? 360 : undefined,
         axisLabel: { color: '#a8b9d1', formatter: probability ? '{value}%' : direction ? '{value}°' : undefined },
-        splitLine: { lineStyle: { color: '#2a405b', type: 'dashed' } } },
+        splitLine: { lineStyle: { color: '#263c59', type: 'dashed', opacity: .8 } } },
       tooltip: { trigger: 'axis', confine: true, renderMode: 'richText', padding: 12,
-        backgroundColor: '#121e33', borderColor: '#345170', textStyle: { color: '#edf5ff', fontSize: 12 },
-        axisPointer: { type: 'line', lineStyle: { color } },
+        backgroundColor: '#0e1a2e', borderColor: '#365575', borderWidth: 1,
+        extraCssText: 'border-radius:10px;box-shadow:0 18px 40px -18px rgba(0,0,0,.8);',
+        textStyle: {
+          color: '#edf5ff', fontSize: 12,
+          rich: {
+            title: { color: '#9fe9f7', fontFamily: 'JetBrains Mono, monospace', fontSize: 10, letterSpacing: 1, padding: [0, 0, 5, 0] },
+            value: { color: '#f0f7ff', fontFamily: 'Space Grotesk Variable, sans-serif', fontSize: 15, fontWeight: 600, padding: [0, 0, 4, 0] },
+            muted: { color: '#8fa6c2', fontFamily: 'JetBrains Mono, monospace', fontSize: 10, lineHeight: 16 },
+          },
+        } as unknown as { color: string; fontSize: number },
+        axisPointer: { type: 'line', lineStyle: { color, width: 1, type: 'dashed' } },
         formatter: (raw) => {
           const parameter = Array.isArray(raw) ? raw[0] : raw
           const row = points[parameter?.dataIndex]
-          return row ? [localTime(row.valid_at_utc), name + '  ' + number(metric, row.value) + ' ' + unit,
-            modelName(row.model.name), 'UTC  ' + row.valid_at_utc].join('\n') : 'Missing forecast'
+          return row ? ['{title|' + localTime(row.valid_at_utc) + '}',
+            '{value|' + name + '   ' + number(metric, row.value) + ' ' + unit + '}',
+            '{muted|' + modelName(row.model.name) + '}',
+            '{muted|UTC  ' + row.valid_at_utc + '}'].join('\n') : 'Missing forecast'
         } },
       series: [{ name, type: 'line', data: points.map(row => row ? displayValue(metric, row.value) : null),
-        showSymbol: rows.length === 1, symbolSize: 7, lineStyle: { color, width: 2.5 }, itemStyle: { color },
+        smooth: false, connectNulls: false, symbol: 'circle', showSymbol: rows.length === 1, symbolSize: 7,
+        lineStyle: { color, width: 2.5, shadowColor: color + '55', shadowBlur: 14, shadowOffsetY: 5 },
+        itemStyle: { color, borderColor: '#0a1526', borderWidth: 2 },
+        emphasis: { scale: 1.35, lineStyle: { width: 3 } },
         areaStyle: metric === 'wind_direction_degrees' ? undefined : { color: {
           type: 'linear', x: 0, y: 0, x2: 0, y2: 1,
-          colorStops: [{ offset: 0, color: color + '39' }, { offset: 1, color: color + '00' }],
+          colorStops: [{ offset: 0, color: color + '50' }, { offset: .62, color: color + '16' }, { offset: 1, color: color + '00' }],
         } } }],
     }
     chart.current.setOption(option, { notMerge: true })

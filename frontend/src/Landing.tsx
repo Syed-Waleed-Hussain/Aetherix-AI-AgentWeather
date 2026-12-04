@@ -23,16 +23,21 @@ export default function Landing() {
     <a className="skip" href="#main">Skip to content</a>
     <header className="site-header"><div className="site-inner">
       <Brand />
-      <nav aria-label="Main navigation"><a href="#intelligence">Intelligence</a><a href="#architecture">Architecture</a></nav>
+      <nav className="site-nav" aria-label="Main navigation"><a href="#intelligence"><span>Intelligence</span></a><a href="#architecture"><span>Architecture</span></a></nav>
       <Link className="button nav-button" to="/dashboard"><Crosshair size={16} /> Dashboard</Link>
     </div></header>
     <main id="main">
       <section className="hero">
         <div className="hero-grid" />
+        <div className="hero-aura" aria-hidden="true" />
         <div className="hero-inner">
           <div className="hero-copy">
             <div className="eyebrow" data-hero><span className="signal" /> AGENTIC WEATHER INTELLIGENCE</div>
-            <h1 data-hero aria-label="Intelligence Beyond the Forecast.">Intelligence<br />Beyond the<br /><em>Forecast.</em></h1>
+            <h1 data-hero aria-label="Intelligence Beyond the Forecast.">
+              <span className="hero-line"><span>Intelligence</span></span>
+              <span className="hero-line"><span>Beyond the</span></span>
+              <span className="hero-line"><span><em>Forecast.</em></span></span>
+            </h1>
             <p data-hero>Explore 24 hours of archived Karachi predictions across eight signals, with threshold-based alerts and four auditable AI agents.</p>
             <div className="hero-actions" data-hero>
               <a className="button primary" href="#intelligence">Explore Intelligence <ArrowDown size={16} /></a>
@@ -51,10 +56,16 @@ export default function Landing() {
       <section className="story container" id="intelligence" data-story>
         <div className="story-heading" data-reveal><p className="eyebrow"><Activity size={15} /> FORECAST TELEMETRY</p><h2>Intelligence in motion.</h2><p>Follow the archived Karachi temperature forecast from one hour ahead to the end of the 24-hour prediction window.</p></div>
         <div className="signal-story" data-reveal>
-          <div className="signal-text"><span className="chip amber-chip">HISTORICAL</span><h3>Karachi temperature</h3><strong>{number('temperature_c', temp[0]?.value)}<small> °C</small></strong><p>First forecast hour</p><Link to="/dashboard/forecast">Inspect hourly forecast <ChevronRight size={15} /></Link></div>
+          <div className="signal-text">
+            <div className="signal-chip-row"><span className="chip amber-chip">HISTORICAL</span><span className="signal-caption">ISSUE HOUR</span></div>
+            <h3>Karachi temperature</h3>
+            <strong>{number('temperature_c', temp[0]?.value)}<small> °C</small></strong>
+            <p>First forecast hour</p>
+            <Link to="/dashboard/forecast">Inspect hourly forecast <ChevronRight size={15} /></Link>
+          </div>
           <div className="signal-trace" role="img" aria-label="Archived temperature series. Full figures are available in Forecast Intelligence.">
             <div className="trace-grid" aria-hidden="true" />
-            <svg viewBox="0 0 100 58" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="trace-fill" x2="0" y2="1"><stop stopColor="#38D9F5" stopOpacity=".25"/><stop offset="100%" stopColor="#38D9F5" stopOpacity="0"/></linearGradient></defs><path d={trace + ' L100,58 L0,58 Z'} fill="url(#trace-fill)" /><path d={trace} fill="none" stroke="#38d9f5" strokeWidth="2" vectorEffect="non-scaling-stroke" /></svg>
+            <svg viewBox="0 0 100 58" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="trace-fill" x2="0" y2="1"><stop stopColor="#38D9F5" stopOpacity=".34"/><stop offset="100%" stopColor="#38D9F5" stopOpacity="0"/></linearGradient></defs><path d={trace + ' L100,58 L0,58 Z'} fill="url(#trace-fill)" /><path d={trace} fill="none" stroke="#38d9f5" strokeWidth="2" vectorEffect="non-scaling-stroke" /></svg>
             <div className="trace-labels"><span>{localTime(temp[0]?.valid_at_utc, true)}</span><span>{localTime(temp.at(-1)?.valid_at_utc, true)} PKT</span></div>
           </div>
         </div>
@@ -63,12 +74,12 @@ export default function Landing() {
       </section>
       <section className="story container agent-story" id="architecture" data-story>
         <div className="story-heading" data-reveal><p className="eyebrow"><Workflow size={15} /> LANGGRAPH ARCHITECTURE</p><h2>Four agents. One audit trail.</h2><p>Each forecast passes through the same four-node workflow. Local runs record node outcomes in SQLite.</p></div>
-        <ol className="story-steps"><i data-progress aria-hidden="true" />{agentKeys.map((key, index) => <li data-reveal key={key}><span className="step-point" /><div><h3>{agentNames[key]}</h3><p>{steps[index]}</p></div></li>)}</ol>
+        <ol className="story-steps"><i data-progress aria-hidden="true" />{agentKeys.map((key, index) => <li data-reveal key={key}><span className="step-point" /><div><span className="step-index">STEP 0{index + 1}</span><h3>{agentNames[key]}</h3><p>{steps[index]}</p></div></li>)}</ol>
       </section>
       <section className="story container final-story" data-story>
-        <article data-reveal><ShieldAlert /><h3>Predictive alerts</h3><p>Inspect the threshold, predicted peak and specific window for each hazard, with precautions tailored to the audience.</p><Link to="/dashboard/alerts">Explore alerts <ChevronRight size={15} /></Link></article>
-        <article data-reveal><Layers3 /><h3>Model intelligence</h3><p>See which models produced each forecast and compare temperature errors within matched holdout cohorts.</p><Link to="/dashboard/models">Explore evaluations <ChevronRight size={15} /></Link></article>
-        <article data-reveal><RadioTower /><h3>Monitoring architecture</h3><p>Review recorded drift evidence, data lineage, verification status and decisions from the training gate.</p><Link to="/dashboard/mlops">Explore monitoring <ChevronRight size={15} /></Link></article>
+        <article data-reveal><span className="card-index">01</span><ShieldAlert /><h3>Predictive alerts</h3><p>Inspect the threshold, predicted peak and specific window for each hazard, with precautions tailored to the audience.</p><Link to="/dashboard/alerts">Explore alerts <ChevronRight size={15} /></Link></article>
+        <article data-reveal><span className="card-index">02</span><Layers3 /><h3>Model intelligence</h3><p>See which models produced each forecast and compare temperature errors within matched holdout cohorts.</p><Link to="/dashboard/models">Explore evaluations <ChevronRight size={15} /></Link></article>
+        <article data-reveal><span className="card-index">03</span><RadioTower /><h3>Monitoring architecture</h3><p>Review recorded drift evidence, data lineage, verification status and decisions from the training gate.</p><Link to="/dashboard/mlops">Explore monitoring <ChevronRight size={15} /></Link></article>
       </section>
     </main>
     <footer className="site-footer"><div className="site-inner"><Brand /><p>Karachi weather and air-quality intelligence</p><Link to="/dashboard">Open workspace <ChevronRight size={15} /></Link></div></footer>

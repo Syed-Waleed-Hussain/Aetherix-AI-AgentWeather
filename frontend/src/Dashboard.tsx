@@ -70,17 +70,17 @@ export default function Dashboard() {
     <a className="skip" href="#workspace-main">Skip to content</a>
     <aside className={'sidebar' + (menu ? ' is-open' : '')} id="workspace-nav">
       <div className="sidebar-brand"><Brand /><button className="icon-button mobile-only" ref={menuClose} aria-label="Close navigation" onClick={closeMenu}><X size={19} /></button></div>
-      <div className="side-context"><span className="side-context-icon"><Orbit size={19} /></span><div>Karachi workspace<small>WEATHER INTELLIGENCE</small></div></div>
+      <div className="side-context"><span className="side-context-icon"><Orbit size={19} /></span><div>Karachi workspace<small>WEATHER INTELLIGENCE</small></div><span className="side-context-dot" aria-hidden="true" /></div>
       <p className="nav-label">WORKSPACE</p>
       <nav aria-label="Workspace">{navigation.map(([path, label, Icon]) =>
-        <NavLink end to={'/dashboard' + path} key={label} onClick={() => { if (menu) closeMenu() }}><Icon size={17} />{label}</NavLink>)}</nav>
+        <NavLink end to={'/dashboard' + path} key={label} onClick={() => { if (menu) closeMenu() }}><Icon size={17} />{label}<span className="nav-active-dot" aria-hidden="true" /></NavLink>)}</nav>
       <div className="sidebar-bottom"><span className="signal" /><div>{mode}<small>{online ? 'LOOPBACK API' : 'ARCHIVED FORECASTS'}</small></div></div>
     </aside>
     {menu && <button aria-label="Close navigation overlay" tabIndex={-1} className="menu-overlay" onClick={closeMenu} />}
     <div className="workspace-body">
       <header className="workspace-top">
         <div className="breadcrumb"><button className="icon-button mobile-only" ref={menuTrigger} onClick={() => setMenu(!menu)} aria-expanded={menu} aria-controls="workspace-nav" aria-label="Open workspace navigation"><Menu size={22} /></button><span className="desktop-label">Workspace</span><ChevronRight size={14} className="desktop-label" /><strong>{active ?? 'Page unavailable'}</strong></div>
-        <div className="top-mode"><Activity size={15} /><span>{mode}</span></div>
+        <div className="top-mode"><span className={'mode-dot' + (online ? ' is-live' : '')} aria-hidden="true" /><Activity size={15} /><span>{mode}</span></div>
       </header>
       <main id="workspace-main" className="workspace-main">
         <div className="workspace-context">
@@ -112,7 +112,10 @@ export default function Dashboard() {
         {history.isError && <div className="notice" role="status">Local run history is unavailable.</div>}
         {mutation.isError && <div className="notice" role="alert">{mutation.error.message}</div>}
         {mutation.isPending && <div className="notice" role="status">The local workflow is executing. Node outcomes appear after they are recorded.</div>}
-        {run ? <Suspense fallback={<div className="chart-loading route-placeholder" role="status">Loading workspace view…</div>}>
+        {run ? <Suspense fallback={<div className="view-loading route-placeholder" role="status">
+          <span className="skeleton skeleton-eyebrow" /><span className="skeleton skeleton-title" /><span className="skeleton skeleton-copy" />
+          <span className="skeleton skeleton-panel" /><span className="visually-hidden">Loading workspace view…</span>
+        </div>}>
           <RouteContent pathname={pathname}><Routes>
           <Route index element={<Overview run={run} />} />
           <Route path="forecast" element={<Forecast run={run} />} />
