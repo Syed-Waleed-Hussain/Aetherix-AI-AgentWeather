@@ -21,7 +21,6 @@ from dashboard.data import (
     METRICS, alert_rows, champion_rows, comparisons, data_status, forecast_frame,
     local_time, read_object, replay, run_history,
 )
-
 PAGES = ("Overview", "24-Hour Forecast", "Weather Alerts", "AI Weather Report",
          "Model Performance", "MLOps & Agent Monitoring")
 DB = Path(os.environ.get("AETHERIX_AGENT_DB", str(ROOT / "outputs/agents/decisions.sqlite3")))
@@ -41,17 +40,14 @@ def runtime(_root: Path, version: tuple):
     from aetherix_weather.agent_forecast import LocalForecastSource
 
     return LocalForecastSource(_root), Lock()
-
-
+    
 @st.cache_data(max_entries=24, ttl=300, show_spinner=False)
 def evaluation_table(root: Path, family: str, hour: int):
     return comparisons(root, family, hour)
 
-
 @st.cache_data(show_spinner=False)
 def bundled_demo():
     return read_object(DEMO)
-
 
 def status_table(state):
     return pd.DataFrame([
