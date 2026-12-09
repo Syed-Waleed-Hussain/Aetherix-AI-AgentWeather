@@ -1,6 +1,7 @@
 import { lazy, Suspense, useId, useMemo, useState, type CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import { Activity, ArrowUpRight, CloudRain, Droplets, FileText, Navigation, ShieldAlert, Sun, Thermometer, Wind } from 'lucide-react'
+import { AtmosphericLandscape, RingGauge, TelemetryBars, TerrainWaveArtwork } from './BotanicalVisuals'
 import {
   audiences, localTime, metricKeys, metrics, modelName, number, precaution, series,
   type Audience, type Metric, type Run,
@@ -47,11 +48,78 @@ function valueBounds(run: Run, metric: Metric) {
 
 export function Overview({ run }: { run: Run }) {
   const temp = useMemo(() => series(run, 'temperature_c'), [run])
+  const humiditySeries = useMemo(() => series(run, 'relative_humidity_percent'), [run])
   const bounds = temp.map(row => row.value)
   const highlight = run.alerts.find(alert => alert.severity === 'high') ?? run.alerts[0]
   const hazardRatio = highlight ? Math.max(0, Math.min(1, highlight.peak / Math.max(highlight.threshold, 1))) : 0
+  const issueTemp = run.weather_aqi_inputs.temperature_c ?? temp[0]?.value ?? null
+  const issueHumidity = run.weather_aqi_inputs.relative_humidity_percent ?? humiditySeries[0]?.value ?? null
+  const issueAqi = run.weather_aqi_inputs.us_aqi ?? null
+  const issueWind = run.weather_aqi_inputs.wind_speed_kmh ?? null
+
   return <>
     <Heading section="INTELLIGENCE OVERVIEW" title="Karachi weather intelligence">Review saved issue-hour inputs, forecast outlook and the latest recorded agent outcomes.</Heading>
+    <section className="bento-hub" aria-label="Atmospheric summary" data-enter>
+      <div className="bento-col">
+        <article className="panel bento-gauge-card">
+          <div className="panel-head"><div><p className="eyebrow">MOISTURE</p><h2>Humidity index</h2></div></div>
+          <RingGauge
+            value={issueHumidity ?? 0}
+            max={100}
+            label="Relative humidity"
+            unit="%"
+            sublabel="Saved issue input"
+          />
+        </article>
+        <article className="panel bento-gauge-card">
+          <div className="panel-head"><div><p className="eyebrow">AIR QUALITY</p><h2>Particulate load</h2></div></div>
+          <RingGauge
+            value={issueAqi ?? 0}
+            max={300}
+            label="US AQI"
+            unit="AQI"
+            sublabel={issueWind != null ? `Wind ${issueWind.toFixed(1)} km/h` : 'Modeled CAMS'}
+          />
+        </article>
+      </div>
+
+      <article className="panel bento-portal-card">
+        <div className="panel-head">
+          <div><p className="eyebrow">ATMOSPHERIC PORTAL</p><h2>Karachi basin</h2></div>
+          <span className="chip">{run.horizon}H HORIZON</span>
+        </div>
+        <AtmosphericLandscape
+          temperature={issueTemp}
+          humidity={issueHumidity}
+          aqi={issueAqi}
+          label="KARACHI · 24.86°N"
+        />
+        <div className="portal-footer">
+          <span>Asia/Karachi · UTC+05:00</span>
+          <span>{bounds.length ? `${number('temperature_c', Math.min(...bounds))}–${number('temperature_c', Math.max(...bounds))} °C` : 'Range unavailable'}</span>
+        </div>
+      </article>
+
+      <div className="bento-col">
+        <article className="panel bento-bars-card">
+          <div className="panel-head">
+            <div><p className="eyebrow">THERMAL RHYTHM</p><h2>12-hour profile</h2></div>
+            <Link className="icon-link" to="/dashboard/forecast" aria-label="Inspect 12-hour forecast"><ArrowUpRight size={17} /></Link>
+          </div>
+          <TelemetryBars values={temp.map(r => r.value)} secondaryValues={humiditySeries.map(r => r.value)} />
+          <p className="bento-caption">Hourly temperature cadence layered with relative humidity.</p>
+        </article>
+        <article className="panel bento-status-card">
+          <div className="panel-head"><div><p className="eyebrow">AGENT PIPELINE</p><h2>Node health</h2></div><span className="chip good">4 NODES</span></div>
+          <div className="bento-mini-stats">
+            <div><small>PREDICTIONS</small><strong>{run.predictions.length}</strong></div>
+            <div><small>ALERTS</small><strong>{run.alerts.length}</strong></div>
+            <div><small>DRIFT</small><strong>{run.drift.status ?? 'ok'}</strong></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
     <section className="panel-grid metrics-grid" aria-label="Saved inputs and forecast values">
       {metricKeys.map((metric, index) => {
         const Icon = icons[index]
@@ -73,7 +141,8 @@ export function Overview({ run }: { run: Run }) {
       })}
     </section>
     <div className="overview-grid">
-      <section className="panel chart-panel" data-enter>
+      <section className="panel chart-panel has-terrain" data-enter>
+        <TerrainWaveArtwork />
         <div className="panel-head"><div><p className="eyebrow">TEMPERATURE</p><h2>Forecast outlook</h2></div>
           <div className="panel-tools"><span className="chip chart-badge">{run.horizon}H WINDOW</span><Link className="icon-link" to="/dashboard/forecast" aria-label="Open detailed forecast"><ArrowUpRight size={19} /></Link></div>
         </div>

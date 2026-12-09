@@ -1,14 +1,14 @@
 import snapshot from 'virtual:aetherix-snapshot'
 
 export const metrics = {
-  temperature_c: ['Temperature', '°C', 1, '#38d9f5'],
-  relative_humidity_percent: ['Humidity', '%', 1, '#568bff'],
-  wind_speed_kmh: ['Wind speed', 'km/h', 1, '#a78bfa'],
-  wind_direction_degrees: ['Wind direction', '°', 0, '#8cafff'],
-  precipitation_mm: ['Precipitation', 'mm', 2, '#6ebaff'],
-  rain_occurred: ['Rain probability', '%', 1, '#71dcc1'],
-  uv_index: ['UV index', 'UV index', 1, '#ffbf69'],
-  us_aqi: ['Air quality', 'US AQI', 0, '#d1a6ff'],
+  temperature_c: ['Temperature', '°C', 1, '#e3b375'],
+  relative_humidity_percent: ['Humidity', '%', 1, '#6fd4a0'],
+  wind_speed_kmh: ['Wind speed', 'km/h', 1, '#8ee0c6'],
+  wind_direction_degrees: ['Wind direction', '°', 0, '#a6c8b3'],
+  precipitation_mm: ['Precipitation', 'mm', 2, '#73b9a6'],
+  rain_occurred: ['Rain probability', '%', 1, '#5ec293'],
+  uv_index: ['UV index', 'UV index', 1, '#e09866'],
+  us_aqi: ['Air quality', 'US AQI', 0, '#c8d6af'],
 } as const
 export type Metric = keyof typeof metrics
 export type Cohort = 'LSTM' | 'SARIMAX'

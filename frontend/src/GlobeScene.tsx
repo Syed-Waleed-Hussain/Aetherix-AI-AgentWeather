@@ -40,11 +40,11 @@ void main() {
   float wave = sin((uv.x*12.0 + sin(uv.y*16.0)*.32) * 6.283 - time*.06 + sin(uv.y*53.)*.48);
   float cloud = smoothstep(.74,1.,wave) * smoothstep(.0,.3,sin(uv.y*44.+uv.x*6.)) * day;
   vec3 surface = field * (.28 + day*.94);
-  vec3 night = vec3(.018,.055,.115) + field * .08;
+  vec3 night = vec3(.045,.075,.062) + field * .08;
   vec3 tone = mix(night, surface, day);
-  tone += vec3(.03,.11,.17) * cloud;
-  tone += vec3(.14,.52,.72) * limb * (.16 + day*.44);
-  tone += vec3(.55,.88,1.0) * pow(day, 7.0) * .055;
+  tone += vec3(.05,.12,.09) * cloud;
+  tone += vec3(.32,.72,.52) * limb * (.18 + day*.42);
+  tone += vec3(.88,.76,.52) * pow(day, 7.0) * .06;
   gl_FragColor = vec4(tone,1.);
 }`
 const atmosphereShader = `
@@ -54,8 +54,8 @@ void main() {
   vec3 normal = normalize(vNormal);
   vec3 viewDir = normalize(vView);
   float rim = pow(1.0 - abs(dot(normal,viewDir)), 2.7);
-  vec3 color = mix(vec3(.05,.34,.62), vec3(.48,.90,1.0), rim);
-  gl_FragColor = vec4(color, rim * .52);
+  vec3 color = mix(vec3(.18,.48,.35), vec3(.58,.88,.70), rim);
+  gl_FragColor = vec4(color, rim * .50);
 }`
 
 function FrameBudget({ active }: { active: boolean }) {
