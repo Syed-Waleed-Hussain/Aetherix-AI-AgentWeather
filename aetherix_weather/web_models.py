@@ -18,6 +18,7 @@ class ModelRef(BaseModel):
     feature_schema_sha256: str | None = None
     selection: str | None = None
     fallback_for: str | None = None
+    registry_version: int | None = None
 
 
 class Prediction(BaseModel):
@@ -88,7 +89,7 @@ class Drift(BaseModel):
 
 class RunSummary(BaseModel):
     request_id: UUID | None = None
-    mode: Literal["local", "synthetic"]
+    mode: Literal["local", "current", "synthetic"]
     issue_utc: AwareDatetime | None = None
     completed_at_utc: AwareDatetime | None = None
     forecast_status: str | None = None
@@ -102,7 +103,7 @@ class Overview(RunSummary):
     model_provenance: Provenance
     statuses: dict[Agent, str]
     source: Literal["sqlite", "bundled"]
-    data_status: Literal["historical", "synthetic", "unavailable"]
+    data_status: Literal["historical", "synthetic", "unavailable", "current", "modeled_inputs", "archived_current"]
     inference_enabled: bool
 
 

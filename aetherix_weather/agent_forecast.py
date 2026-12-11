@@ -68,6 +68,30 @@ class LocalForecastSource:
         self.dataset = root / "data/processed/features.csv"
         self.baselines = root / "artifacts/day3_5"
         self.manifest_path = root / "artifacts/day5c/champion_selection.json"
+        self.refresh_path = root / "outputs/model_refresh"
+
+    @cached_property
+    def refresh(self) -> tuple | None:
+        path = self.refresh_path / "active.json"
+        if not path.exists():
+            return None
+        receipt = json.loads(path.read_text(encoding="utf-8"))
+        digest = receipt["artifact_sha256"]
+        filename = f"{digest}.joblib"
+        if (receipt["artifact"] != filename or len(digest) != 64
+                or any(char not in "0123456789abcdef" for char in digest)
+                or receipt["scikit_learn_version"] != sklearn.__version__
+                or receipt["source_dataset_sha256"] != self.dataset_hash):
+            raise InputError("Active refresh receipt is incompatible with this runtime.")
+        artifact = self.refresh_path / filename
+        if sha256_file(artifact) != digest:
+            raise InputError("Active refresh artifact SHA-256 does not match its receipt.")
+        estimator = joblib.load(artifact)
+        columns = list(estimator.feature_names_in_)
+        if (columns != self.selections[("temperature_c", 24)]["feature_columns"]
+                or feature_schema_hash(columns) != receipt["feature_schema_sha256"]):
+            raise InputError("Active refresh feature schema does not match its receipt.")
+        return estimator, receipt
 
     @cached_property
     def metadata(self) -> dict:
@@ -133,11 +157,13 @@ class LocalForecastSource:
             raise InputError("Requested issue hour predates the end of model selection.")
         return int(result[0])
 
-    def _forecast_value(self, metric: str, hour: int, index: int, selected: dict) -> float:
+    def _forecast_value(self, metric: str, hour: int, index: int, selected: dict,
+                        frame: pd.DataFrame | None = None) -> float:
+        frame = self.frame if frame is None else frame
         name = selected["selected_model"]
         if name == "seasonal_naive":
             # Slice through issue time to enforce availability even on historical replay.
-            history = self.frame.iloc[max(0, index - 23):index + 1]
+            history = frame.iloc[max(0, index - 23):index + 1]
             values = seasonal_naive_values(history, np.array([len(history) - 1]), hour, metric)
             return float(values[0])
         columns = selected["feature_columns"]
@@ -145,7 +171,7 @@ class LocalForecastSource:
             col.startswith("target_") or "forecast" in col.lower() for col in columns
         ):
             raise InputError("Saved model declares invalid or leakage-prone predictors.")
-        features = self.frame.iloc[[index]].loc[:, columns]
+        features = frame.iloc[[index]].reindex(columns=columns).astype(float)
         estimator = self.estimators[f"{metric}|h{hour:02}"]
         if list(estimator.feature_names_in_) != columns:
             raise InputError("Estimator input order differs from the validated feature schema.")
@@ -168,13 +194,20 @@ class LocalForecastSource:
 
     def forecast(self, requested: str | None, horizon: int) -> dict:
         index = self.issue_index(requested)
-        issue = self.frame.at[index, "_timestamp_utc"]
-        row = self.frame.iloc[index]
+        return self.forecast_frame(self.frame, index, horizon, "historical_local")
+
+    def forecast_frame(self, frame: pd.DataFrame, index: int, horizon: int, mode: str) -> dict:
+        issue = frame.at[index, "_timestamp_utc"]
+        row = frame.iloc[index]
         manifest = self.manifest
         forecasts, gaps, fallbacks = [], [], []
         for metric in UNITS:
             for hour in range(1, horizon + 1):
                 target = {"metric": metric, "horizon": hour}
+                input_metric = "precipitation_mm" if metric == "rain_occurred" else metric
+                if mode != "historical_local" and pd.isna(row.get(input_metric)):
+                    gaps.append({**target, "reason": "Issue-hour source value is unavailable."})
+                    continue
                 selected = self.selections.get((metric, hour))
                 if selected is None:
                     gaps.append({**target, "reason": "No validated model selection."})
@@ -197,7 +230,18 @@ class LocalForecastSource:
                                  if name == "seasonal_naive" else "selected_models.joblib"),
                 }
                 try:
-                    value = self._forecast_value(metric, hour, index, selected)
+                    if mode != "historical_local" and (metric, hour) == ("temperature_c", 24) and self.refresh:
+                        estimator, receipt = self.refresh
+                        feature_row = frame.iloc[[index]].reindex(columns=selected["feature_columns"]).astype(float)
+                        value = float(estimator.predict(feature_row)[0])
+                        forecasts.append(prediction(metric, hour, issue, value, {
+                            **provenance, "name": receipt["model"], "artifact": receipt["artifact"],
+                            "dataset_sha256": receipt["training_rows_sha256"],
+                            "registry_version": receipt["registry_version"],
+                            "validation_score": receipt["validation_score"],
+                        }))
+                        continue
+                    value = self._forecast_value(metric, hour, index, selected, frame)
                     forecasts.append(prediction(metric, hour, issue, value, provenance))
                 except Exception as exc:
                     reason = str(exc) if isinstance(exc, InputError) else type(exc).__name__
@@ -209,7 +253,7 @@ class LocalForecastSource:
                     if fallback:
                         try:
                             value = self._forecast_value(
-                                metric, hour, index, {"selected_model": "seasonal_naive"}
+                                metric, hour, index, {"selected_model": "seasonal_naive"}, frame
                             )
                             forecasts.append(prediction(metric, hour, issue, value, {
                                 **provenance, "name": "seasonal_naive", "fallback_for": name,
@@ -228,7 +272,7 @@ class LocalForecastSource:
                 for metric in UNITS if metric != "rain_occurred"
             },
             "model_provenance": {
-                "mode": "historical_local", "dataset_sha256": self.dataset_hash,
+                "mode": mode, "dataset_sha256": self.dataset_hash,
                 "selection_source": "champion_manifest" if manifest is not None else "validated_baselines",
                 "sources": {col: str(row[col]) for col in SOURCE_COLUMNS if col in row},
             },

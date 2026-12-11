@@ -13,10 +13,10 @@ from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 import pandas as pd
 
-from dashboard.data import champion_rows, comparisons, read_object, replay, run_history
+from dashboard.data import champion_rows, comparisons, current_status, read_object, replay, run_history
 
 from .agent_reporting import AUDIENCES, PRECAUTIONS
 from .web_models import (
@@ -81,7 +81,7 @@ def create_app(root: Path = ROOT, db: Path | None = None) -> FastAPI:
                     raise HTTPException(404, "Saved run not found.")
                 return result, "sqlite"
             for row in history():
-                if (row["mode"] == "local" and row["completed_at_utc"]
+                if (row["mode"] in {"local", "current"} and row["completed_at_utc"]
                         and row["forecast_status"] in {"ok", "partial"}):
                     result = replay(db, row["request_id"])
                     if result:
@@ -99,7 +99,8 @@ def create_app(root: Path = ROOT, db: Path | None = None) -> FastAPI:
             forecast_status=state.get("statuses", {}).get("forecast"),
             drift_status=state.get("drift", {}).get("status"),
             data_status=("synthetic" if state["mode"] == "synthetic" else
-                         "historical" if state.get("issue_utc") and state.get("predictions") else "unavailable"),
+                         "unavailable" if not state.get("issue_utc") or not state.get("predictions") else
+                         current_status(state) if state["mode"] == "current" else "historical"),
             alerts=[dict(alert, precautions=dict(zip(AUDIENCES, PRECAUTIONS.get(alert["type"], ()))))
                     for alert in state.get("alerts", [])],
         )
@@ -171,6 +172,24 @@ def create_app(root: Path = ROOT, db: Path | None = None) -> FastAPI:
             validation_dataset_sha256=classical.get("dataset_sha256"),
             champion_dataset_sha256=manifest.get("dataset_sha256"),
         )
+
+    @app.get("/api/model-evidence")
+    def model_evidence() -> dict:
+        plots = sorted(path.stem for path in (artifacts / "day3_5/eda").glob("*.png"))
+        return {
+            "eda": read_object(root / "dashboard/eda_summary.json"),
+            "plots": plots,
+            "shap": read_object(root / "dashboard/shap_summary.json").get("explanations", []),
+        }
+
+    @app.get("/api/model-evidence/plots/{name}")
+    def evidence_plot(name: str) -> FileResponse:
+        if not name or any(char not in "abcdefghijklmnopqrstuvwxyz_" for char in name):
+            raise HTTPException(404, "EDA plot unavailable.")
+        path = artifacts / "day3_5/eda" / f"{name}.png"
+        if not path.is_file():
+            raise HTTPException(404, "EDA plot unavailable.")
+        return FileResponse(path, media_type="image/png")
 
     @app.get("/api/agents/history")
     def runs() -> list[RunSummary]:

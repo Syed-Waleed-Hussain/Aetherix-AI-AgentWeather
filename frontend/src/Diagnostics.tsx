@@ -2,10 +2,60 @@ import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Cloud, Database, Gauge, Package, RefreshCw, ShieldCheck, Waypoints } from 'lucide-react'
 import {
-  agentNames, archivedEvaluation, friendly, localTime, metricKeys, metrics, modelName, readApi,
+  agentNames, apiBase, archivedEvaluation, friendly, localTime, metricKeys, metrics, modelName, readApi,
   type Cohort, type Evaluation, type Metric, type Mlops as MlopsData, type Run, type RunSummary, type Score,
 } from './data'
 import { AgentFlow, Badge, Empty, Heading, JsonDetails, Provenance, providerNames } from './ViewParts'
+import edaSnapshot from '../../dashboard/eda_summary.json'
+import shapSnapshot from '../../dashboard/shap_summary.json'
+
+type Evidence = { eda?: Partial<typeof edaSnapshot>; plots: string[]; shap: typeof shapSnapshot.explanations }
+
+function ModelEvidence({ online }: { online: boolean }) {
+  const [selected, setSelected] = useState(0)
+  const [plot, setPlot] = useState('')
+  const query = useQuery({ queryKey: ['model-evidence'], enabled: online,
+    queryFn: ({ signal }) => readApi<Evidence>('model-evidence', signal) })
+  const eda = query.data?.eda?.dataset ? query.data.eda : edaSnapshot
+  const explanations = query.data?.shap.length ? query.data.shap : shapSnapshot.explanations
+  const shown = explanations[selected] ?? explanations[0]
+  const rows = [...shown.features].sort((a, b) => b.mean_absolute_shap - a.mean_absolute_shap).slice(0, 12)
+  const shownPlot = query.data?.plots.includes(plot) ? plot : query.data?.plots[0]
+  return <>
+    <section className="panel" data-enter>
+      <h2>Exploratory data analysis</h2>
+      <p>{eda.dataset?.row_count.toLocaleString()} hourly rows · {eda.dataset?.utc_start} to {eda.dataset?.utc_end}</p>
+      <div className="table-wrap"><table><thead><tr><th>Metric</th><th>Hours</th><th>Minimum</th><th>Maximum</th></tr></thead>
+        <tbody>{Object.entries(eda.metric_summary ?? {}).map(([key, row]) => <tr key={key}>
+          <td>{friendly(key)}</td><td>{row.count.toLocaleString()}</td>
+          <td>{'minimum' in row ? row.minimum.toFixed(2) : '—'}</td>
+          <td>{'maximum' in row ? row.maximum.toFixed(2) : '—'}</td>
+        </tr>)}</tbody></table></div>
+      <p>Hours with recorded rain · {eda.rain_occurrence?.positive_hours.toLocaleString()} of {eda.rain_occurrence?.valid_hours.toLocaleString()}</p>
+      {shownPlot && <><label>EDA plot<select value={shownPlot} onChange={event => setPlot(event.target.value)}>
+        {query.data?.plots.map(name => <option key={name} value={name}>{friendly(name)}</option>)}
+      </select></label>
+        <img style={{ display: 'block', width: '100%', marginTop: '1rem' }} src={apiBase + '/api/model-evidence/plots/' + shownPlot} alt={friendly(shownPlot)} />
+      </>}
+      <JsonDetails label="EDA provenance and correlations" value={{ dataset_sha256: eda.dataset_sha256, correlations: eda.core_metric_correlations }} />
+    </section>
+    <section className="panel" data-enter>
+      <h2>SHAP feature contributions</h2>
+      <label>Saved model<select value={selected} onChange={event => setSelected(Number(event.target.value))}>
+        {explanations.map((item, i) => <option value={i} key={item.metric}>{friendly(item.metric)} · +{item.horizon} h</option>)}
+      </select></label>
+      <p>{shown.method} · {shown.model} · {shown.evaluation_rows} held-out hours</p>
+      <div className="table-wrap"><table><thead><tr><th>Feature</th><th>Mean absolute SHAP</th></tr></thead>
+        <tbody>{rows.map(row => <tr key={row.name}><td>{row.name}</td><td>
+          <meter aria-label={row.name + ' mean absolute SHAP'} min={0} max={rows[0].mean_absolute_shap || 1} value={row.mean_absolute_shap} /> {row.mean_absolute_shap.toFixed(4)}
+        </td></tr>)}</tbody></table></div>
+      <p>{shown.limitations}</p>
+      <JsonDetails label="Explanation provenance" value={{ dataset_sha256: shown.dataset_sha256,
+        artifact_sha256: shown.artifact_sha256, feature_schema_sha256: shown.feature_schema_sha256,
+        max_additivity_error: shown.max_additivity_error }} />
+    </section>
+  </>
+}
 
 function bestValues(scores: Score[]) {
   const mae = scores.map(row => row.mae).filter((value): value is number => value !== null)
@@ -60,6 +110,7 @@ export function Models({ online }: { online: boolean }) {
         : <Empty>Champion selection for this metric requires the local manifest.</Empty>}
       {data.champions.length > 0 && <p className="mono wrap hash-line">Champion dataset SHA-256 · {data.champion_dataset_sha256 ?? 'Unavailable'}</p>}
     </section>
+    <ModelEvidence online={online} />
   </>
 }
 

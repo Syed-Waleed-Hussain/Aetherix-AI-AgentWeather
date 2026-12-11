@@ -65,7 +65,7 @@ def saved_state(history: list[dict], selected: str | None, snapshot: bool) -> di
     configured = os.environ.get("AETHERIX_SNAPSHOT_PATH")
     if configured:
         return read_object(Path(configured))
-    newest = next((row for row in history if row["mode"] == "local"
+    newest = next((row for row in history if row["mode"] in {"local", "current"}
                    and row["forecast_status"] in ("ok", "partial") and row["completed_at_utc"]), None)
     return replay(DB, newest["request_id"]) if newest else read_object(ROOT / "outputs/agents/local.json")
 
@@ -81,7 +81,7 @@ def controls(history, snapshot):
     chosen = st.sidebar.selectbox(
         "Saved run", [None, *runs],
         format_func=lambda key: (
-            f"{local_time(runs[key]['issue_utc'])} · {key[:8]}" if key else "Latest historical run"
+            f"{local_time(runs[key]['issue_utc'])} · {key[:8]}" if key else "Latest saved model run"
         ),
     )
     local_enabled = all(p.is_file() for p in LOCAL_INPUTS[:3]) and find_spec("langgraph") is not None
@@ -198,6 +198,36 @@ def report_page(state):
         st.info("A saved report is required.")
 
 
+def model_evidence(snapshot):
+    st.subheader("Exploratory data analysis")
+    eda = read_object(ROOT / "dashboard/eda_summary.json")
+    if eda:
+        data = eda["dataset"]
+        st.caption(f"{data['row_count']:,} rows · {data['utc_start']} to {data['utc_end']}")
+        st.dataframe(pd.DataFrame.from_dict(eda["metric_summary"], orient="index"))
+        st.write("Rain occurrence", eda["rain_occurrence"])
+        with st.expander("Correlations and data provenance"):
+            st.dataframe(pd.DataFrame(eda["core_metric_correlations"]))
+            st.code(eda["dataset_sha256"])
+    if not snapshot:
+        plots = sorted((ARTIFACTS / "day3_5/eda").glob("*.png"))
+        if plots:
+            plot = st.selectbox("EDA plot", plots, format_func=lambda path: path.stem.replace("_", " ").title())
+            st.image(str(plot))
+    st.subheader("SHAP feature contributions")
+    explanations = read_object(ROOT / "dashboard/shap_summary.json").get("explanations", [])
+    if explanations:
+        choices = {f"{METRICS[item['metric']][0]} · +{item['horizon']} h": item for item in explanations}
+        label = st.selectbox("Explain forecast model", list(choices))
+        result = choices[label]
+        st.caption(f"{result['method']} · {result['model']} · {result['evaluation_rows']} held-out hours")
+        contributions = pd.DataFrame(result["features"]).nlargest(12, "mean_absolute_shap")
+        st.bar_chart(contributions.set_index("name")["mean_absolute_shap"], horizontal=True)
+        st.caption(result["limitations"])
+        with st.expander("Explanation provenance"):
+            st.json({key: value for key, value in result.items() if key != "features"})
+
+
 def performance_page(state, snapshot):
     st.title("Model performance")
     family = st.selectbox("Matched test cohort", ["SARIMAX", "LSTM"])
@@ -209,6 +239,7 @@ def performance_page(state, snapshot):
         st.info("No verified common-cohort results are available for this selection.")
     else:
         st.dataframe(table, hide_index=True)
+    model_evidence(snapshot)
     if snapshot:
         st.caption("Saved matched-cohort scores. Full validation and training artifacts are available in the local workspace.")
         with st.expander("Data lineage and provenance"):
@@ -233,7 +264,7 @@ def performance_page(state, snapshot):
 
 def monitoring_page(state, history, snapshot):
     st.title("MLOps & agent monitoring")
-    latest = next((row for row in history if row["mode"] == "local"
+    latest = next((row for row in history if row["mode"] in {"local", "current"}
                    and row["forecast_status"] == "ok" and row["completed_at_utc"]), None)
     if snapshot:
         st.caption("Saved forecast execution · " + local_time(state.get("completed_at_utc")))
@@ -300,7 +331,8 @@ def main():
         state = {}
         st.warning("The selected run could not be read.")
     st.markdown(f'<div class="statusline">{data_status(state)}</div>', unsafe_allow_html=True)
-    st.caption("Live observation · UNAVAILABLE")
+    if state.get("mode") != "current":
+        st.caption("Live observation · UNAVAILABLE")
     if snapshot:
         st.caption("Read-only snapshot · Karachi historical demonstration")
         if not state:

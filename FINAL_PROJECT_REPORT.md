@@ -1,55 +1,62 @@
-# Aetherix AI AgentWeather
+# AETHERIX AI final project report
 
-Final internship report · 26 November 2026
+Audit date 11 December 2026 PKT. The supplied 10Pearls rubric yielded **38.2% original implementation**, **91.2% final implementation** and **64.7% final operational coverage**. Scores use 34 equally weighted criteria with credit for full passes only. The [audit matrix](docs/10PEARLS_COMPLIANCE_AUDIT.md) records the status, evidence and remaining limitation for each criterion.
 
-## Problem and architecture
+## Data and system
 
-AgentWeather forecasts eight hourly weather and air-quality metrics for Karachi at horizons 1–24. The dashboard presents forecasts with their issue and valid times, makes threshold-based alerts accessible to different audiences, and shows the evidence behind model selection and drift decisions.
+OpenWeather Current Weather and AQICN now have credential-safe adapters. Current samples retain provider timestamps and feed provenance. The hourly runner selects observations by UTC hour and field-level source priority, stores normalized raw samples in SQLite and applies the historical dataset's feature engineering. It preserves missing values and records provider failures separately. Open-Meteo modeled gap filling requires explicit selection. The preserved historical archive already used Open-Meteo and CAMS-backed air quality. This is a provider substitution for the original requirement, and the evaluator still needs to accept it or supply replacement history.
 
-```text
-Open-Meteo archive and air quality → aligned hourly data → versioned features
-                                  → validation-selected models and seasonal reference
-                                  → Forecast → Alert → Weather Report → Drift
-                                  → local SQLite replay and Streamlit dashboard
-                                  → reviewed read-only historical snapshot for hosting
-```
+The graph records Forecast, Alert, Weather Report and Drift decisions in one shared state. The first decision and all issued forecasts commit together in SQLite. Alerts apply configured thresholds, with circular wind shift evaluated only during strong winds. The report offers a deterministic template and optional Groq section ordering. LLM audit fields include the allowlisted prompt, approved layout, duration and classified failure. The dashboard shows a historical issue, observed current inputs, provider-modeled inputs or an archived current run based on actual provenance and age.
 
-## Data and features
+The hourly and daily workflows target a persistent self-hosted runner. The optional Hopsworks pipeline uses six offline groups for raw observations, processed feature vintages, forecast rows, agent steps, LLM audit and drift events. A local outbox preserves pending writes. Temperature refresh compares Ridge and Random Forest candidates on a new common validation cohort for the +24 h slot. It reads Feature Store rows, checks data quantity, excludes modeled temperatures as labels and prevents cross-split target availability. Activation requires a verified registry download. Daily and drift-triggered production refresh remain unverified.
 
-The validated feature dataset contains **17,448** consecutive UTC hours from 14 November 2024 at 19:00 UTC through 11 November 2026 at 18:00 UTC. The weather archive provides reanalysis estimates. The Air Quality API provides modeled US AQI, PM2.5, and cloud-aware UV where needed. Historical precipitation probability is kept apart because the archived series lacks reliable per-value issue times. The rain target is derived from precipitation. [Historical Weather API](https://open-meteo.com/en/docs/historical-weather-api) · [Air Quality API](https://open-meteo.com/en/docs/air-quality-api) · [Historical Forecast API](https://open-meteo.com/en/docs/historical-forecast-api)
+## Forecast quality
 
-The feature pipeline aligns timestamps in UTC and uses issue-time calendar features, lags, rolling summaries, and circular wind encoding. Training uses chronological partitions, with boundaries checked against target valid times. Imputers and scalers fit on training data. Validation selects the champion for each target and horizon. The held-out test period and expanding-window backtests serve different evaluation purposes.
++24 h archived test results for the served classical or seasonal selection. All rows below use 2,594 cases each. Wind direction uses circular degree errors. Rain occurrence uses probability error, and its displayed R² is relative to the constant observed-frequency predictor. The rain selection metric remains Brier score.
 
-## Models and evaluation
+| Metric | MAE | RMSE | R² |
+|---|---:|---:|---:|
+| Temperature | 0.594 | 0.852 | 0.8935 |
+| Relative humidity | 5.394 | 8.066 | 0.7974 |
+| Precipitation | 0.018 | 0.068 | -0.5071 |
+| Rain occurrence probability | 0.151 | 0.257 | 0.2701 |
+| Wind speed | 2.012 | 2.585 | 0.6180 |
+| Wind direction | 15.575° | 23.720° | — |
+| UV index | 0.217 | 0.594 | 0.9381 |
+| US AQI | 7.247 | 9.670 | 0.6432 |
 
-The local system uses Ridge, Random Forest regression, Random Forest classification for rain probability, and a previous-day seasonal reference. The statistical experiment evaluates SARIMAX. A CPU PyTorch LSTM evaluates 24 hourly temperature horizons. Wind direction uses circular error. Rain probability uses Brier score, alongside thresholded precision, recall, and F1. Precipitation amount retains the seasonal reference in the saved demo.
+The saved temperature comparison aligns the following models on the same 2,594 issue and target timestamps at +24 h. Test results assess the saved choices. Model promotion relies on validation.
 
-The following scores are from the matched temperature holdouts shipped with the demonstration. MAE is in °C. Compare models within a row.
+| Model | MAE °C | RMSE °C | R² |
+|---|---:|---:|---:|
+| Seasonal naive | 0.578 | 0.854 | 0.8930 |
+| Random Forest | 0.594 | 0.852 | 0.8935 |
+| SARIMAX | 0.612 | 0.909 | 0.8788 |
+| PyTorch LSTM | 0.731 | 1.058 | 0.8357 |
 
-| Experiment and horizon | Common hours | Seasonal naive | Ridge or Random Forest | SARIMAX | LSTM |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| SARIMAX h01 | 2,617 | — | 0.284 Ridge | 0.238 | — |
-| SARIMAX h24 | 2,594 | — | 0.594 Random Forest | 0.612 | — |
-| LSTM h01 | 2,594 | 0.573 | 0.284 Ridge | 0.237 | 0.464 |
-| LSTM h24 | 2,594 | 0.578 | 0.594 Random Forest | 0.612 | 0.731 |
+Source artifacts are artifacts/day3_5/test_predictions.csv and artifacts/day4b/model_comparison.csv in the trusted local archive. The negative precipitation R² and seasonal naive MAE are material limits. Model class complexity did not imply lower holdout error.
 
-SARIMAX led the displayed h01 comparison. The seasonal reference had the lowest h24 MAE on the LSTM cohort. The LSTM improved on the seasonal reference at h01 and trailed it at h24. Holdout performance varies by horizon and target. The dashboard exposes sample counts, MAE, RMSE, and R² across 24 horizons. The SARIMAX view verifies exact issue/target matches and equal observed values. The LSTM view verifies common timestamp fingerprints.
+## Agent performance and advisories
 
-## Agents and dashboard
+The historical run issued all 192 forecasts with successful statuses for all four agents. Forecast and drift took 24.624 s and 6.262 s in the recorded local run. Alert and report elapsed time rounded to 0.000 s at millisecond precision. The graph identified two advisory windows for that issue, humidity and UV. Drift evaluated 17 inputs and 192 recent errors, flagging eight features and 56 metric-horizon model checks. Those checks compare against historical validation and require review before attributing the changes to model degradation.
 
-1. **Forecast** uses saved estimators and validation selections to produce horizon-level values and model provenance.
-2. **Alert** groups consecutive threshold exceedances into explicitly timed windows for heat, heavy rain, wind, UV, and AQI. The dashboard changes precautions by audience.
-3. **Weather Report** summarizes forecast values and alerts. A deterministic provider works offline. Optional Groq formatting uses the same grounded facts.
-4. **Drift Detection** compares feature distributions and matured forecast errors against reference windows. It can request manual review. SQLite records decisions and supports replay without inference.
+The +24 h threshold comparison measures pointwise detections against archived values on the same 2,594 cases per metric. It evaluates the elevated thresholds. Results describe archived data, including modeled AQI.
 
-The six sections are Overview, 24-Hour Forecast, Weather Alerts, AI Weather Report, Model Performance, and MLOps & Agent Monitoring. The shipped issue was **11 November 2026, 23:00 PKT**. Its 192 predictions cover temperature, humidity, wind speed and direction, precipitation amount, rain probability, UV, and US AQI. It includes one elevated UV window and a historical drift result with eight feature flags and 56 target/horizon error flags.
+| Signal | Threshold | True positives | False positives | Missed positives |
+|---|---:|---:|---:|---:|
+| Humidity | 90% | 0 | 0 | 211 |
+| UV | 6 | 180 | 51 | 53 |
+| AQI | 101 | 202 | 84 | 89 |
+| Heat | 38°C | 0 | 0 | 0 |
+| Hourly precipitation | 7.5 mm | 0 | 0 | 0 |
+| Wind speed | 40 km/h | 0 | 0 | 0 |
 
-## Feature Store, Model Registry, and automation
+Humidity at +24 h missed all elevated observations in this cohort. Heat, heavy-rain and wind cases had zero reference exceedances at these thresholds, so their detection rates could not be estimated. Circular shift, rain probability and audience-specific precautions were covered by rule tests. Confirmed operational hazards and event-level advisory quality remain unmeasured.
 
-Hopsworks targets the offline Feature Group `aetherix_hourly_weather_features` version 1, keyed by city and event timestamp. The prepared LSTM registry package carries checkpoint, dataset, and feature-schema metadata. See [verification](FINAL_VERIFICATION.md) for the current remote status.
+## Explainability
 
-GitHub Actions checks the Open-Meteo feed each hour at minute 17 UTC and evaluates training eligibility daily at 01:47 UTC. Both allow manual dispatch. Ingestion checks the last 24 completed hours and writes ephemeral output. The daily gate checks persistent dataset, validation, and drift compatibility. Training and champion promotion require a reviewed workflow with durable data and versioned artifacts.
+EDA was regenerated for 17,448 hourly rows and produced eight plots. Forecast evidence includes exact interventional SHAP from the saved +24 h scalar Ridge wind-speed and AQI models. Each result uses 64 training background rows and 64 held-out positions. Maximum additivity residuals were 5.33e-15 and 4.26e-14 respectively. The method explains pre-clipping model output and has limits for correlated inputs. Forests, circular wind-direction models, SARIMAX, LSTM and seasonal naive are outside this implementation.
 
-## Limitations and future work
+## Release status
 
-Forecasts address one city. Reanalysis weather and modeled air quality introduce source limitations. The free hosted demonstration reads a fixed snapshot, and current observations and fresh model forecasts are unavailable there. A durable ingestion path with cross-run deduplication, reproducible inference features, and a verified registry would support a future live release.
+The workspace is ready for a local 10Pearls technical demonstration. Full submission still requires a working public endpoint, verified hosted workflows, production Feature Store and Registry evidence, live source qualification, and a decision on historical provider substitution. The current automation refreshes one forecast slot and does not meet the full multi-metric retraining objective. No production model retraining, cloud write, commit, push or deployment occurred. Total spend was PKR 0. See [verification details](FINAL_VERIFICATION.md) and [remaining work](docs/10PEARLS_REMAINING_WORK.md).

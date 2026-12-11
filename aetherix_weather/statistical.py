@@ -13,7 +13,7 @@ import joblib
 import numpy as np
 import pandas as pd
 import statsmodels
-from statsmodels.tsa.statespace.sarimax import SARIMAX
+from statsmodels.tsa.statespace.sarimax import SARIMAX, SARIMAXResultsWrapper
 
 from .modeling import (
     MAX_HORIZON_HOURS,
@@ -164,8 +164,10 @@ def _dump_joblib_atomic(path: Path, value: Any) -> None:
 
 
 def load_sarimax_artifact(path: Path | str) -> Any:
-    """Rebuild a filtered SARIMAX result from its compact saved parameters and history."""
+    """Read established fitted artifacts or rebuild newer compact snapshots."""
     payload = joblib.load(path)
+    if isinstance(payload, SARIMAXResultsWrapper):
+        return payload
     if not isinstance(payload, dict) or payload.get("format_version") != 1:
         raise ValueError("Unsupported or invalid SARIMAX artifact format.")
     raw_config = payload.get("config")

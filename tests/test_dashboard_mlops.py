@@ -1,4 +1,4 @@
-"""Saved dashboard data and non-writing workflow contracts."""
+"""Saved dashboard data and protected scheduled workflow contracts."""
 
 from datetime import datetime, timedelta, timezone
 import hashlib
@@ -145,20 +145,29 @@ def test_training_gate_checks_compatible_local_evidence_without_training(tmp_pat
 
 
 @pytest.mark.parametrize("file,command", [
-    ("hourly-ingestion.yml", "ingestion"),
-    ("daily-training-gate.yml", "training-gate"),
+    ("hourly-ingestion.yml", "hourly"),
+    ("daily-training-gate.yml", "report"),
 ])
-def test_workflow_yaml_read_only_and_bounded(file, command):
-    document = yaml.load((ROOT / ".github/workflows" / file).read_text(), Loader=yaml.BaseLoader)
+def test_workflow_yaml_requires_approved_runner_and_write_flags(file, command):
+    document = yaml.load((ROOT / ".github/workflows" / file).read_text(encoding="utf-8-sig"),
+                         Loader=yaml.BaseLoader)
     assert set(document["on"]) == {"schedule", "workflow_dispatch"}
     assert document["permissions"] == {"contents": "read"}
     assert document["concurrency"]["cancel-in-progress"] == "false"
     job = next(iter(document["jobs"].values()))
-    assert int(job["timeout-minutes"]) <= 5
-    assert job["steps"][0]["with"]["persist-credentials"] == "false"
-    assert any(step.get("run", "").startswith(f"python -m scripts.mlops_check {command}")
-               for step in job["steps"])
-    assert not any(word in json.dumps(job) for word in ("secrets.", "upload-artifact", "git push", "train_baselines"))
+    assert int(job["timeout-minutes"]) <= 30
+    assert "self-hosted" in job["runs-on"]
+    assert job["environment"] == "agentweather"
+    assert "refs/heads/main" in job["if"] and "AETHERIX_ENABLE_SCHEDULES == '1'" in job["if"]
+    script = job["steps"][0]["run"]
+    assert f"-m scripts.run_pipeline {command}" in script
+    assert "AETHERIX_CLOUD -eq '1'" in script and "AETHERIX_TRAIN -eq '1'" in script
+    assert "--execute-training --execute-cloud --confirm-write" in script
+    assert "GITHUB_SHA" in script and "git diff --quiet HEAD" in script
+    assert job["steps"][1]["if"] == "failure()"
+    assert all(value.startswith("${{ secrets.") for name, value in job["env"].items()
+               if name.endswith(("_KEY", "_TOKEN")))
+    assert not any(word in json.dumps(job) for word in ("upload-artifact", "git push", "train_baselines"))
 
 
 def test_streamlit_renders_all_sections_and_plotly_metrics(tmp_path, monkeypatch):

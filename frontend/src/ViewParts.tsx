@@ -22,6 +22,7 @@ export function Provenance({ run }: { run: Run }) {
   return <details className="detail-block"><summary>Forecast provenance</summary><dl className="facts">
     <dt>Issue time · UTC</dt><dd>{run.issue_utc ?? 'Unavailable'}</dd>
     <dt>Data source</dt><dd>{run.source === 'sqlite' ? 'Saved SQLite run' : 'Bundled historical snapshot'}</dd>
+    <dt>Input mode</dt><dd>{friendly(run.model_provenance.mode)}</dd>
     <dt>Dataset SHA-256</dt><dd>{run.model_provenance.dataset_sha256 ?? 'Unavailable'}</dd>
     <dt>Selection source</dt><dd>{friendly(run.model_provenance.selection_source)}</dd>
     {Object.entries(run.model_provenance.sources).map(([key, value]) => <div className="fact-pair" key={key}><dt>{friendly(key)}</dt><dd>{value}</dd></div>)}

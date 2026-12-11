@@ -78,7 +78,8 @@ export function Overview({ run }: { run: Run }) {
             max={300}
             label="US AQI"
             unit="AQI"
-            sublabel={issueWind != null ? `Wind ${issueWind.toFixed(1)} km/h` : 'Modeled CAMS'}
+            sublabel={issueWind != null ? `Wind ${issueWind.toFixed(1)} km/h` :
+              run.model_provenance.sources.us_aqi ?? run.model_provenance.sources.air_quality_source ?? 'Source unavailable'}
           />
         </article>
       </div>

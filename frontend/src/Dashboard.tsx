@@ -86,7 +86,10 @@ export default function Dashboard() {
         <div className="workspace-context">
           <div className="context-strip">
             <span className="context-city"><CloudSun size={17} /> Karachi, Pakistan</span>
-            <span className={'chip ' + (run?.data_status === 'historical' ? 'amber-chip' : '')}>{run?.data_status.toUpperCase() ?? 'LOADING'}</span>
+            <span className={'chip ' + (run?.data_status === 'historical' ? 'amber-chip' : '')}>{
+              run?.data_status === 'modeled_inputs' ? 'CURRENT · MODELED INPUTS' :
+                run?.data_status === 'archived_current' ? 'ARCHIVED' : run?.data_status.toUpperCase() ?? 'LOADING'
+            }</span>
             <span className="context-issue"><Archive size={15} /> Issue {localTime(run?.issue_utc)}</span>
           </div>
           {!online && <div className="archive-toolbar">

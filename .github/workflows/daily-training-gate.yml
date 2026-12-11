@@ -1,23 +1,48 @@
-name: Daily drift and training eligibility
+name: Daily weather report and model refresh
+
 on:
   schedule:
     - cron: "47 1 * * *"
   workflow_dispatch:
+
 permissions:
   contents: read
 concurrency:
-  group: weather-training-eligibility
+  group: aetherix-weather-production
   cancel-in-progress: false
+
 jobs:
-  evaluate:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
+  daily:
+    if: github.ref == 'refs/heads/main' && vars.AETHERIX_ENABLE_SCHEDULES == '1'
+    runs-on: [self-hosted, Windows, aetherix-weather]
+    environment: agentweather
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      AETHERIX_WORKSPACE: ${{ vars.AETHERIX_WORKSPACE }}
+      AETHERIX_CLOUD: ${{ vars.AETHERIX_ALLOW_CLOUD_WRITES }}
+      AETHERIX_TRAIN: ${{ vars.AETHERIX_ALLOW_TRAINING }}
+      HOPSWORKS_API_KEY: ${{ secrets.HOPSWORKS_API_KEY }}
+      HOPSWORKS_PROJECT: ${{ vars.HOPSWORKS_PROJECT }}
+      HOPSWORKS_HOST: ${{ vars.HOPSWORKS_HOST }}
     steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - run: python -m pip install "requests>=2.32,<3" "pandas>=2.2,<3" "tzdata>=2024.1"
-      - run: python -m scripts.mlops_check training-gate --output outputs/mlops/training-gate.json
+      - name: Publish the daily report to persistent runner storage and evaluate models
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Set-Location -LiteralPath $env:AETHERIX_WORKSPACE
+          if ((git rev-parse HEAD) -ne $env:GITHUB_SHA) { throw 'Persistent checkout revision differs from this workflow.' }
+          git diff --quiet HEAD --
+          if ($LASTEXITCODE -ne 0) { throw 'Persistent checkout has modified tracked files.' }
+          & .\.venv\Scripts\python.exe -m scripts.run_pipeline report
+          $reportExit = $LASTEXITCODE
+          if ($env:AETHERIX_CLOUD -eq '1' -and $env:AETHERIX_TRAIN -eq '1') {
+            & .\.venv\Scripts\python.exe -m scripts.train_feature_store --trigger daily --execute-training --execute-cloud --confirm-write
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          exit $reportExit
+      - name: Report daily pipeline failure
+        if: failure()
+        run: |
+          'Daily report or model refresh failed. The current champion remains active if refresh did not complete.' >> $env:GITHUB_STEP_SUMMARY

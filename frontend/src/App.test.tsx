@@ -86,6 +86,17 @@ describe('archived weather workspace', () => {
     expect(screen.getAllByText('2,617').length).toBeGreaterThan(0)
   })
 
+  it('shows bundled EDA and lets readers switch between saved SHAP explanations', async () => {
+    open('/dashboard/models')
+    expect(await screen.findByRole('heading', { name: 'Exploratory data analysis' })).toBeVisible()
+    expect(screen.getByRole('heading', { name: 'SHAP feature contributions' })).toBeVisible()
+    const model = screen.getByRole('combobox', { name: 'Saved model' })
+    expect(model).toHaveValue('0')
+    fireEvent.change(model, { target: { value: '1' } })
+    expect(model).toHaveValue('1')
+    expect(screen.getByText(/64 held-out hours/)).toBeVisible()
+  })
+
   it('renders archived statuses and the unverified cloud state', async () => {
     open('/dashboard/agents')
     expect(await screen.findByRole('heading', { name: 'Agent execution flow' })).toBeVisible()

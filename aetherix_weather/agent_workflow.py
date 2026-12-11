@@ -23,7 +23,7 @@ NODES = ("forecast", "alert", "weather_report", "drift_detection")
 class AgentState(TypedDict):
     request_id: str
     city: str
-    mode: Literal["local", "synthetic"]
+    mode: Literal["local", "current", "synthetic"]
     requested_issue: str | None
     issue_utc: str | None
     horizon: int
@@ -35,6 +35,7 @@ class AgentState(TypedDict):
     forecast_fallbacks: list[dict]
     alerts: list[dict]
     report: dict
+    llm_audit: dict
     drift: dict
     statuses: dict[str, str]
     errors: list[dict]
@@ -52,11 +53,32 @@ class DecisionStore:
         self.path = path
         path.parent.mkdir(parents=True, exist_ok=True)
         with closing(sqlite3.connect(path, timeout=5)) as db, db:
+            db.execute("BEGIN IMMEDIATE")
+            had_ledger = db.execute(
+                "SELECT 1 FROM sqlite_master WHERE name = 'forecast_ledger' AND type = 'table'"
+            ).fetchone()
             db.execute(
                 "CREATE TABLE IF NOT EXISTS agent_steps ("
                 "request_id TEXT NOT NULL, step INTEGER NOT NULL, agent TEXT NOT NULL, "
                 "state_json TEXT NOT NULL, PRIMARY KEY(request_id, step))"
             )
+            db.execute(
+                "CREATE TABLE IF NOT EXISTS forecast_ledger ("
+                "request_id TEXT NOT NULL, metric TEXT NOT NULL, horizon INTEGER NOT NULL, "
+                "issue_utc TEXT NOT NULL, valid_at_utc TEXT NOT NULL, mode TEXT NOT NULL, "
+                "value REAL NOT NULL, model_json TEXT NOT NULL, "
+                "PRIMARY KEY(request_id, metric, horizon))"
+            )
+            db.execute("CREATE INDEX IF NOT EXISTS forecast_valid_time ON forecast_ledger(valid_at_utc)")
+            if not had_ledger:
+                db.execute("""
+                    INSERT OR IGNORE INTO forecast_ledger
+                    SELECT s.request_id, p.value ->> '$.metric', p.value ->> '$.horizon',
+                           s.state_json ->> '$.issue_utc', p.value ->> '$.valid_at_utc',
+                           s.state_json ->> '$.mode', p.value ->> '$.value', p.value -> '$.model'
+                    FROM agent_steps AS s, json_each(s.state_json, '$.predictions') AS p
+                    WHERE s.agent = 'forecast' AND s.state_json ->> '$.mode' <> 'synthetic'
+                """)
 
     def append(self, agent: str, state: AgentState) -> None:
         payload = json.dumps(state, ensure_ascii=False, allow_nan=False)
@@ -65,6 +87,15 @@ class DecisionStore:
                 "INSERT INTO agent_steps VALUES (?, ?, ?, ?)",
                 (state["request_id"], len(state["decisions"]), agent, payload),
             )
+            if agent == "forecast" and state["mode"] != "synthetic":
+                db.executemany(
+                    "INSERT INTO forecast_ledger VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                    [
+                        (state["request_id"], row["metric"], row["horizon"], state["issue_utc"],
+                         row["valid_at_utc"], state["mode"], row["value"], json.dumps(row["model"]))
+                        for row in state["predictions"]
+                    ],
+                )
 
     def replay(self, request_id: str) -> list[dict]:
         with closing(sqlite3.connect(self.path, timeout=5)) as db:
@@ -125,10 +156,11 @@ def build_graph(
 
     def report(state: AgentState) -> tuple[dict, str, str, str | None]:
         summary, failure = build_report(state, provider)
+        audit = summary.pop("llm_audit", {})
         degraded = failure is not None or not state["predictions"] or state["statuses"]["alert"] == "failed"
         if state["statuses"]["alert"] == "failed":
             summary["text"] += "\nAlert evaluation failed for this run."
-        return {"report": summary}, "degraded" if degraded else "ok", summary["provider"], failure
+        return {"report": summary, "llm_audit": audit}, "degraded" if degraded else "ok", summary["provider"], failure
 
     def drift(state: AgentState) -> tuple[dict, str, str, str | None]:
         if state["mode"] == "synthetic":
@@ -136,7 +168,8 @@ def build_graph(
             recent = pd.DataFrame({"temperature_c": [42.0] * 40 + [None] * 8})
             result = drift_result(_feature_drift(reference, recent), [], state["issue_utc"])
         else:
-            result = monitor_local(source, state["requested_issue"])
+            result = (source.monitor(store) if state["mode"] == "current"
+                      else monitor_local(source, state["requested_issue"]))
         detail = result["status"]
         if result["retraining_review_requested"]:
             detail += "; manual retraining review requested"
@@ -179,6 +212,7 @@ def run_workflow(
     issue: str | None = None, synthetic: bool = False, audience: str = "general",
     thresholds: dict | None = None, provider: Callable[[bool], str] | None = None,
     source: LocalForecastSource | None = None,
+    current: bool = False,
 ) -> AgentState:
     if str(city).lower() != "karachi":
         raise InputError("The validated model bundle supports Karachi only.")
@@ -189,10 +223,11 @@ def run_workflow(
     # Store normalized arguments rather than untrusted raw input strings.
     issue = utc_hour(issue).isoformat() if issue is not None else None
     state: AgentState = {
-        "request_id": str(uuid4()), "city": "karachi", "mode": "synthetic" if synthetic else "local",
+        "request_id": str(uuid4()), "city": "karachi",
+        "mode": "synthetic" if synthetic else "current" if current else "local",
         "requested_issue": issue, "issue_utc": None, "horizon": horizon, "audience": audience,
         "weather_aqi_inputs": {}, "model_provenance": {}, "predictions": [], "coverage_gaps": [],
-        "forecast_fallbacks": [], "alerts": [], "report": {}, "drift": {}, "statuses": {},
+        "forecast_fallbacks": [], "alerts": [], "report": {}, "llm_audit": {}, "drift": {}, "statuses": {},
         "errors": [], "decisions": [], "started_at_utc": _now(), "completed_at_utc": None,
     }
     if synthetic:

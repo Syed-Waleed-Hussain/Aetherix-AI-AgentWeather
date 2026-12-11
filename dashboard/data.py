@@ -1,6 +1,7 @@
 """Read persisted graph outputs without importing model or cloud SDKs."""
 
 from contextlib import closing
+from datetime import datetime, timedelta, timezone
 import json
 from math import isfinite
 from pathlib import Path
@@ -63,7 +64,23 @@ def data_status(state: dict) -> str:
         return "SYNTHETIC · demonstration fixture"
     if state.get("mode") == "local" and state.get("issue_utc") and state.get("predictions"):
         return "HISTORICAL · archived model forecast"
+    if state.get("mode") == "current" and state.get("issue_utc") and state.get("predictions"):
+        return {
+            "current": "CURRENT · observation-backed model forecast",
+            "modeled_inputs": "CURRENT · model forecast using provider-modeled inputs",
+            "archived_current": "HISTORICAL · saved current-pipeline forecast",
+        }[current_status(state)]
     return "UNAVAILABLE · forecast data missing"
+
+
+def current_status(state: dict) -> str:
+    issue = datetime.fromisoformat(state["issue_utc"])
+    age = datetime.now(timezone.utc) - issue
+    if not timedelta(0) <= age < timedelta(hours=2):
+        return "archived_current"
+    if state["model_provenance"]["mode"] == "current_modeled_inputs":
+        return "modeled_inputs"
+    return "current"
 
 
 def local_time(value: str | None) -> str:

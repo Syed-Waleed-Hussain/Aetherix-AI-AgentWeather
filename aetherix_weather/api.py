@@ -50,6 +50,8 @@ def hourly_records(
     endpoint: str,
     fields: tuple[str, ...],
     timezone_name: str = TIMEZONE,
+    *,
+    expected_hours: int = HOURLY_FORECAST_HOURS,
 ) -> list[dict[str, datetime | float | None]]:
     """Validate hourly arrays and return aligned rows with local-aware times."""
     if payload.get("timezone") != timezone_name:
@@ -62,10 +64,10 @@ def hourly_records(
         raise OpenMeteoAPIError(f"{endpoint} response is missing hourly data.")
 
     times = hourly.get("time")
-    if not isinstance(times, list) or len(times) != HOURLY_FORECAST_HOURS:
+    if not isinstance(times, list) or len(times) != expected_hours:
         raise OpenMeteoAPIError(
             f"{endpoint} response must contain exactly "
-            f"{HOURLY_FORECAST_HOURS} hourly timestamps."
+            f"{expected_hours} hourly timestamps."
         )
 
     try:
