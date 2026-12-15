@@ -4,7 +4,6 @@ from functools import cached_property
 import json
 import math
 from pathlib import Path
-
 import joblib
 import numpy as np
 import pandas as pd
@@ -28,10 +27,8 @@ UNITS = {
 }
 SOURCE_COLUMNS = ("weather_source", "air_quality_source", "uv_index_source")
 
-
 class InputError(ValueError):
     """An error with a fixed, credential-free explanation."""
-
 
 def utc_hour(value: str) -> pd.Timestamp:
     try:
