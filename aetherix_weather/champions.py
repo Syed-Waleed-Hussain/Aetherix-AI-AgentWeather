@@ -3,11 +3,8 @@
 import math
 from pathlib import Path
 from typing import Any
-
 import pandas as pd
-
 from aetherix_weather.model_registry import _read_json, feature_schema_hash
-
 
 def validation_metric(target: str) -> str:
     return {
