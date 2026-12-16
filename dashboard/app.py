@@ -8,7 +8,6 @@ import sqlite3
 import subprocess
 import sys
 from threading import Lock
-
 import pandas as pd
 import streamlit as st
 
@@ -33,7 +32,6 @@ LOCAL_INPUTS = tuple(ROOT / entry for entry in (
 ))
 AUDIENCES = {"General public": "general", "Outdoor workers": "outdoor_workers",
              "Children and sensitive groups": "sensitive_groups"}
-
 
 @st.cache_resource(max_entries=1)
 def runtime(_root: Path, version: tuple):
