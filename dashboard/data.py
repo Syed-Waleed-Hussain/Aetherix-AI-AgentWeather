@@ -29,13 +29,11 @@ def read_object(path: Path) -> dict:
     except (ValueError, OSError):
         return {}
 
-
 def _db_query(path: Path, query: str, parameters: tuple = ()) -> list:
     if not path.is_file():
         return []
     with closing(sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True, timeout=3)) as db:
         return db.execute(query, parameters).fetchall()
-
 
 def run_history(path: Path) -> list[dict]:
     rows = _db_query(
