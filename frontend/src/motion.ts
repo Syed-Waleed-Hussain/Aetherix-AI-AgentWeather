@@ -30,11 +30,9 @@ export function useStoryMotion(scope: RefObject<HTMLElement | null>) {
   const reduced = useReducedMotion()
   useGSAP(() => {
     if (reduced) return
-    const lines = gsap.utils.toArray<HTMLElement>('.hero-line > span')
-    const intro = gsap.timeline({ defaults: { ease: 'power4.out' } })
-    if (lines.length) intro.from(lines, { yPercent: 114, opacity: 0, duration: .78, stagger: .06, clearProps: 'transform,opacity' })
-    intro.from('[data-hero]:not(h1)', { opacity: 0, y: 20, duration: .56, stagger: .065, clearProps: 'opacity,transform' }, lines.length ? '-=.62' : 0)
-    intro.from('[data-globe]', { opacity: .35, duration: .8, clearProps: 'opacity' }, 0)
+    gsap.from('[data-hero]', {
+      opacity: 0, y: 12, duration: .55, stagger: .08, ease: 'power3.out', clearProps: 'opacity,transform',
+    })
     gsap.utils.toArray<HTMLElement>('[data-story]').forEach(section => {
       section.querySelectorAll('[data-reveal]').forEach(element => {
         gsap.from(element, {
@@ -47,7 +45,7 @@ export function useStoryMotion(scope: RefObject<HTMLElement | null>) {
     media.add('(min-width: 651px)', () => {
       gsap.to('[data-globe]', {
         yPercent: 4, scale: 1.01, ease: 'none',
-        scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: .6 },
+        scrollTrigger: { trigger: '.earth-intro', start: 'top bottom', end: 'bottom top', scrub: .6 },
       })
     })
     gsap.from('[data-progress]', {
@@ -66,7 +64,6 @@ export function useStoryMotion(scope: RefObject<HTMLElement | null>) {
       })
     })
     return () => {
-      intro.kill()
       media.revert()
       counters.forEach(element => { element.textContent = element.dataset.count ?? '' })
     }

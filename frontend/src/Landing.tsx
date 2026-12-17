@@ -1,6 +1,6 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Activity, ArrowDown, ChevronRight, Crosshair, Globe2, Layers3, RadioTower, ShieldAlert, Workflow } from 'lucide-react'
+import { Activity, ArrowUpRight, ChevronLeft, ChevronRight, Droplets, History, MapPin, Moon, Sun, Wind, Layers3, RadioTower, ShieldAlert, Workflow } from 'lucide-react'
 import { Brand } from './App'
 import { RingGauge, TelemetryBars, TerrainWaveArtwork } from './BotanicalVisuals'
 import Globe from './Globe'
@@ -21,47 +21,100 @@ const sample = temp.map(p => [(p.horizon - 1) / Math.max(1, archivedRun.horizon 
 const trace = sample.map(([x, y], i) => (i === 0 ? 'M' : 'L') + x + ',' + y).join(' ')
 const currentHumidity = archivedRun.weather_aqi_inputs.relative_humidity_percent
 
+function ForecastScene() {
+  const [hour, setHour] = useState(15)
+  const point = temp[hour]
+  const details = [
+    ['relative_humidity_percent', Droplets],
+    ['wind_speed_kmh', Wind],
+    ['us_aqi', Activity],
+  ] as const
+  const stride = 3
+  const offset = hour % stride
+  const slots = temp.filter((_, index) => index % stride === offset)
+  const x = (i: number) => ((i - offset) / stride + .5) * 100 / slots.length
+  const curve = sample.map(([, y], i) => (i ? 'L' : 'M') + x(i) + ',' + y).join(' ')
+  return <section className="coast" aria-label="Karachi weather forecast">
+    <img className="coast-image" src="/karachi-coast.webp" alt="" fetchPriority="high" />
+    <div className="coast-content">
+      <header className="coast-header">
+        <Brand />
+        <nav aria-label="Main navigation">
+          <a href="#intelligence">Intelligence</a>
+          <a href="#architecture">Architecture</a>
+          <Link to="/dashboard/alerts">Alerts</Link>
+          <Link to="/dashboard/reports">AI reports</Link>
+        </nav>
+        <Link className="coast-open" to="/dashboard">Open Dashboard <ArrowUpRight size={17} /></Link>
+      </header>
+      <div className="coast-summary" aria-live="polite" aria-atomic="true">
+        <div className="coast-city" data-hero>
+          <span className="archive-pill"><History size={15} /> Historical forecast</span>
+          <h1><MapPin aria-hidden="true" /> Karachi, Pakistan</h1>
+          <div className="coast-reading">{number('temperature_c', point.value)}<span>°C</span></div>
+          <time dateTime={point.valid_at_utc}>{localTime(point.valid_at_utc)}</time>
+          <p>High {number('temperature_c', Math.max(...temp.map(row => row.value)))}° <span /> Low {number('temperature_c', low)}°</p>
+        </div>
+        <dl className="coast-details" data-hero>
+          {details.map(([key, Icon]) => {
+            const value = series(archivedRun, key).find(row => row.horizon === point.horizon)?.value
+            return <div key={key}>
+              <dt><Icon size={23} strokeWidth={1.6} />{metrics[key][0]}</dt>
+              <dd>{number(key, value)} <small>{metrics[key][1]}</small></dd>
+            </div>
+          })}
+        </dl>
+      </div>
+      <section className="coast-hours" data-hero aria-label="Hourly temperature">
+        <div className="hours-head">
+          <h2>Hourly forecast</h2>
+          <Link to="/dashboard/forecast">Full forecast <ChevronRight size={16} /></Link>
+          <button type="button" aria-label="Previous hour" disabled={!hour} onClick={() => setHour(hour - 1)}><ChevronLeft size={17} /></button>
+          <button type="button" aria-label="Next hour" disabled={hour === temp.length - 1} onClick={() => setHour(hour + 1)}><ChevronRight size={17} /></button>
+        </div>
+        <div className="hours-grid">
+          <svg viewBox="0 0 100 58" preserveAspectRatio="none" aria-hidden="true">
+            <defs><linearGradient id="coast-fill" x2="0" y2="1">
+              <stop stopColor="#97edff" stopOpacity=".34" />
+              <stop offset="1" stopColor="#97edff" stopOpacity="0" />
+            </linearGradient></defs>
+            <path d={curve + ' L' + x(temp.length - 1) + ',58 L' + x(0) + ',58 Z'} fill="url(#coast-fill)" />
+            <path d={curve} fill="none" stroke="#b7f3ff" strokeWidth="2" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
+          </svg>
+          {slots.map((row, index) => {
+            const i = offset + index * stride
+            const clock = localTime(row.valid_at_utc, true)
+            const hourOfDay = Number(clock.slice(0, 2))
+            const Icon = hourOfDay < 6 || hourOfDay >= 18 ? Moon : Sun
+            return <button key={row.horizon} type="button" aria-pressed={i === hour} onClick={() => setHour(i)}>
+              <span>{clock}</span>
+              <strong><Icon aria-hidden="true" size={19} />{number('temperature_c', row.value)}°</strong>
+              <i aria-hidden="true" style={{ top: 'calc(var(--labels) + ' + sample[i][1] / 58 + ' * var(--curve))' }} />
+            </button>
+          })}
+        </div>
+      </section>
+    </div>
+  </section>
+}
+
 export default function Landing() {
   const page = useRef<HTMLDivElement>(null)
   useStoryMotion(page)
   return <div className="landing" ref={page}>
     <a className="skip" href="#main">Skip to content</a>
-    <header className="site-header"><div className="site-inner">
-      <Brand />
-      <nav className="site-nav" aria-label="Main navigation"><a href="#intelligence"><span>Intelligence</span></a><a href="#architecture"><span>Architecture</span></a></nav>
-      <Link className="button nav-button" to="/dashboard"><Crosshair size={16} /> Dashboard</Link>
-    </div></header>
     <main id="main">
-      <section className="hero">
-        <div className="hero-grid" />
-        <div className="hero-aura" aria-hidden="true" />
-        <div className="hero-inner">
-          <div className="hero-copy">
-            <div className="eyebrow" data-hero><span className="signal" /> AGENTIC WEATHER INTELLIGENCE</div>
-            <h1 data-hero aria-label="Intelligence Beyond the Forecast.">
-              <span className="hero-line"><span>Intelligence</span></span>
-              <span className="hero-line"><span>Beyond the</span></span>
-              <span className="hero-line"><span><em>Forecast.</em></span></span>
-            </h1>
-            <p data-hero>Explore 24 hours of archived Karachi predictions across eight signals, with threshold-based alerts and four auditable AI agents.</p>
-            <div className="hero-actions" data-hero>
-              <a className="button primary" href="#intelligence">Explore Intelligence <ArrowDown size={16} /></a>
-              <Link className="button secondary" to="/dashboard">Open Dashboard</Link>
-            </div>
-          </div>
-          <div className="hero-portal-frame">
-            <Globe />
-          </div>
-        </div>
-        <div className="hero-strip">
-          <span className="hero-coverage"><Globe2 size={15} /> KARACHI, PAKISTAN</span>
-          <span><b>08</b> FORECAST METRICS</span><span><b>24H</b> PREDICTIVE HORIZON</span>
-          <span><b>04</b> LANGGRAPH AGENTS</span>
-          <Link to="/dashboard"><span className="signal amber" /> HISTORICAL DEMO <ChevronRight size={13} /></Link>
-        </div>
-      </section>
+      <ForecastScene />
       <section className="story container" id="intelligence" data-story>
-        <div className="story-heading" data-reveal><p className="eyebrow"><Activity size={15} /> FORECAST TELEMETRY</p><h2>Intelligence in motion.</h2><p>Follow the archived Karachi temperature forecast from one hour ahead to the end of the 24-hour prediction window.</p></div>
+        <div className="earth-intro">
+          <div className="story-heading" data-reveal>
+            <p className="eyebrow"><Activity size={15} /> WEATHER INTELLIGENCE</p>
+            <h2>Intelligence Beyond the Forecast.</h2>
+            <p>Explore eight weather and air quality signals for Karachi. Follow the temperature curve, review alert windows and see how four AI agents produced the outlook.</p>
+            <Link className="button secondary" to="/dashboard/agents">Explore agent operations <ArrowUpRight size={16} /></Link>
+          </div>
+          <Globe />
+        </div>
         <div className="signal-bento" data-reveal>
           <div className="signal-story">
             <div className="signal-text">

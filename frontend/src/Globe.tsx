@@ -50,7 +50,7 @@ export default function Globe() {
   return <div className={'globe-assembly' + (enhanced ? ' enhanced' : '')} ref={ref} data-globe>
     <div className="orbit-ring orbit-outer" aria-hidden="true" /><div className="orbit-ring orbit-inner" aria-hidden="true" />
     <div className="globe-static">
-      <img src="/earth-fallback.webp" alt="Illustrated Earth centered on South Asia" width="840" height="840" fetchPriority="high" />
+      <img src="/earth-fallback.webp" alt="Illustrated Earth centered on South Asia" width="840" height="840" loading="lazy" />
       <span className="static-pin" aria-hidden="true"><i /> Karachi</span>
     </div>
     {supported && started && !reduced && <div className="globe-canvas">
