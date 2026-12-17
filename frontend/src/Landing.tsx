@@ -15,9 +15,11 @@ const steps = [
 ]
 const temp = series(archivedRun, 'temperature_c')
 const humidity = series(archivedRun, 'relative_humidity_percent')
-const sample = temp.map((p, i) => [i / (temp.length - 1) * 100, (32 - p.value) * 4 + 5])
+const low = Math.min(...temp.map(row => row.value))
+const spread = Math.max(...temp.map(row => row.value)) - low || 1
+const sample = temp.map(p => [(p.horizon - 1) / Math.max(1, archivedRun.horizon - 1) * 100, 51 - (p.value - low) / spread * 44])
 const trace = sample.map(([x, y], i) => (i === 0 ? 'M' : 'L') + x + ',' + y).join(' ')
-const currentHumidity = archivedRun.weather_aqi_inputs.relative_humidity_percent ?? humidity[0]?.value ?? 69
+const currentHumidity = archivedRun.weather_aqi_inputs.relative_humidity_percent
 
 export default function Landing() {
   const page = useRef<HTMLDivElement>(null)
@@ -63,7 +65,7 @@ export default function Landing() {
         <div className="signal-bento" data-reveal>
           <div className="signal-story">
             <div className="signal-text">
-              <div className="signal-chip-row"><span className="chip amber-chip">HISTORICAL</span><span className="signal-caption">ISSUE HOUR</span></div>
+              <div className="signal-chip-row"><span className="chip amber-chip">HISTORICAL</span><span className="signal-caption">{localTime(temp[0]?.valid_at_utc)}</span></div>
               <h3>Karachi temperature</h3>
               <strong>{number('temperature_c', temp[0]?.value)}<small> °C</small></strong>
               <p>First forecast hour</p>
@@ -75,13 +77,13 @@ export default function Landing() {
               <svg viewBox="0 0 100 58" preserveAspectRatio="none" aria-hidden="true">
                 <defs>
                   <linearGradient id="trace-fill" x2="0" y2="1">
-                    <stop stopColor="#6fd4a0" stopOpacity=".38" />
-                    <stop offset=".65" stopColor="#e3b375" stopOpacity=".14" />
-                    <stop offset="1" stopColor="#e3b375" stopOpacity="0" />
+                    <stop stopColor="#50ddff" stopOpacity=".38" />
+                    <stop offset=".65" stopColor="#5894ff" stopOpacity=".14" />
+                    <stop offset="1" stopColor="#5894ff" stopOpacity="0" />
                   </linearGradient>
                   <linearGradient id="trace-stroke" x1="0" y1="0" x2="1" y2="0">
-                    <stop offset="0%" stopColor="#6fd4a0" />
-                    <stop offset="100%" stopColor="#e3b375" />
+                    <stop offset="0%" stopColor="#50ddff" />
+                    <stop offset="100%" stopColor="#5894ff" />
                   </linearGradient>
                 </defs>
                 <path d={trace + ' L100,58 L0,58 Z'} fill="url(#trace-fill)" />
@@ -90,14 +92,14 @@ export default function Landing() {
               <div className="trace-labels"><span>{localTime(temp[0]?.valid_at_utc, true)}</span><span>{localTime(temp.at(-1)?.valid_at_utc, true)} PKT</span></div>
             </div>
           </div>
-          <aside className="signal-side-bento" aria-hidden="true">
+          <aside className="signal-side-bento">
             <div className="bento-mini-card">
-              <span className="bento-mini-label">HUMIDITY BALANCE</span>
+              <span className="bento-mini-label">RELATIVE HUMIDITY</span>
               <RingGauge value={currentHumidity} max={100} label="Relative humidity" unit="%" sublabel="Issue hour" />
             </div>
             <div className="bento-mini-card">
-              <span className="bento-mini-label">12H THERMAL RHYTHM</span>
-              <TelemetryBars values={temp.map(p => p.value)} secondaryValues={humidity.map(p => p.value)} />
+              <span className="bento-mini-label">FIRST 12 HOURS</span>
+              <TelemetryBars temperature={temp} humidity={humidity} horizon={archivedRun.horizon} />
             </div>
           </aside>
         </div>

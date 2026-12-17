@@ -26,10 +26,13 @@ function ScrollProgress() {
       bar.current?.style.setProperty('--scroll-progress', String(max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0))
     }
     const queue = () => { if (!frame) frame = window.requestAnimationFrame(paint) }
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(queue)
+    observer?.observe(document.body)
     paint()
     window.addEventListener('scroll', queue, { passive: true })
     window.addEventListener('resize', queue)
     return () => {
+      observer?.disconnect()
       if (frame) window.cancelAnimationFrame(frame)
       window.removeEventListener('scroll', queue)
       window.removeEventListener('resize', queue)
@@ -42,8 +45,8 @@ export default function App() {
   const { pathname, hash } = useLocation()
   useEffect(() => {
     if (hash) document.getElementById(hash.slice(1))?.scrollIntoView()
-    else window.scrollTo(0, 0)
-    document.title = pathname.startsWith('/dashboard') ? 'Workspace | Aetherix AI' : 'Aetherix AI | Weather Intelligence'
+    else window.scrollTo({ top: 0, behavior: 'instant' })
+    if (!pathname.startsWith('/dashboard')) document.title = 'Aetherix AI | Weather Intelligence'
   }, [pathname, hash])
   return <>
     <ScrollProgress />

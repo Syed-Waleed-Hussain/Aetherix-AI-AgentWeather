@@ -3,9 +3,10 @@ import { useReducedMotion } from './motion'
 
 const GlobeScene = lazy(() => import('./GlobeScene'))
 
-class SceneBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+class SceneBoundary extends Component<{ children: ReactNode; onFailure: () => void }, { failed: boolean }> {
   state = { failed: false }
   static getDerivedStateFromError() { return { failed: true } }
+  componentDidCatch() { this.props.onFailure() }
   render() { return this.state.failed ? null : this.props.children }
 }
 
@@ -17,7 +18,7 @@ export default function Globe() {
   const [started, setStarted] = useState(false)
   const [ready, setReady] = useState(false)
   useEffect(() => {
-    if (reduced) return
+    if (reduced) { setReady(false); return }
     try {
       const context = document.createElement('canvas').getContext('webgl2')
       if (!context) return
@@ -31,11 +32,19 @@ export default function Globe() {
       return
     }
     const observer = new IntersectionObserver(([entry]) => {
-      setVisible(entry.isIntersecting)
+      setVisible(entry.isIntersecting && !document.hidden)
       if (entry.isIntersecting) setStarted(true)
     })
     observer.observe(node)
-    return () => observer.disconnect()
+    const syncVisibility = () => {
+      if (document.hidden) setVisible(false)
+      else { observer.unobserve(node); observer.observe(node) }
+    }
+    document.addEventListener('visibilitychange', syncVisibility)
+    return () => {
+      observer.disconnect()
+      document.removeEventListener('visibilitychange', syncVisibility)
+    }
   }, [reduced])
   const enhanced = !reduced && supported && started && ready
   return <div className={'globe-assembly' + (enhanced ? ' enhanced' : '')} ref={ref} data-globe>
@@ -45,7 +54,7 @@ export default function Globe() {
       <span className="static-pin" aria-hidden="true"><i /> Karachi</span>
     </div>
     {supported && started && !reduced && <div className="globe-canvas">
-      <SceneBoundary><Suspense fallback={null}><GlobeScene visible={visible} setReady={setReady} /></Suspense></SceneBoundary>
+      <SceneBoundary onFailure={() => setReady(false)}><Suspense fallback={null}><GlobeScene visible={visible} setReady={setReady} /></Suspense></SceneBoundary>
     </div>}
     <div className="globe-coordinates"><span>24.8607° N</span><span>67.0011° E</span></div>
   </div>

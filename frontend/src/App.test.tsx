@@ -50,6 +50,11 @@ describe('archived weather workspace', () => {
     }
     fireEvent.change(screen.getByRole('combobox', { name: 'Horizon' }), { target: { value: '6' } })
     expect(screen.getByRole('img', { name: 'Air quality forecast chart' })).toHaveAttribute('data-points', '6')
+    fireEvent.click(screen.getByRole('button', { name: 'Temperature' }))
+    const readings = series(archivedRun, 'temperature_c', 6).map(row => row.value)
+    const range = screen.getByLabelText('Forecast value range')
+    expect(range).toHaveTextContent('LOW' + Math.min(...readings).toFixed(1))
+    expect(range).toHaveTextContent('HIGH' + Math.max(...readings).toFixed(1))
   })
 
   it('switches the responsive metric selector to the archived precipitation series', async () => {
@@ -66,6 +71,9 @@ describe('archived weather workspace', () => {
     expect(screen.getByText('Use shade during breaks and wear protective clothing.')).toBeVisible()
     fireEvent.change(screen.getByRole('combobox', { name: 'Severity' }), { target: { value: 'high' } })
     expect(screen.getByText('No alert windows match these filters.')).toBeVisible()
+    fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }))
+    expect(screen.getByText('1 alert window')).toBeVisible()
+    expect(screen.getByRole('combobox', { name: 'Audience' })).toHaveValue('outdoor_workers')
   })
 
   it('retains the saved report and provider label', async () => {

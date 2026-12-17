@@ -40,11 +40,11 @@ void main() {
   float wave = sin((uv.x*12.0 + sin(uv.y*16.0)*.32) * 6.283 - time*.06 + sin(uv.y*53.)*.48);
   float cloud = smoothstep(.74,1.,wave) * smoothstep(.0,.3,sin(uv.y*44.+uv.x*6.)) * day;
   vec3 surface = field * (.28 + day*.94);
-  vec3 night = vec3(.045,.075,.062) + field * .08;
+  vec3 night = vec3(.014,.04,.11) + field * .08;
   vec3 tone = mix(night, surface, day);
-  tone += vec3(.05,.12,.09) * cloud;
-  tone += vec3(.32,.72,.52) * limb * (.18 + day*.42);
-  tone += vec3(.88,.76,.52) * pow(day, 7.0) * .06;
+  tone += vec3(.04,.11,.18) * cloud;
+  tone += vec3(.18,.66,1.) * limb * (.18 + day*.42);
+  tone += vec3(.42,.74,1.) * pow(day, 7.0) * .06;
   gl_FragColor = vec4(tone,1.);
 }`
 const atmosphereShader = `
@@ -54,7 +54,7 @@ void main() {
   vec3 normal = normalize(vNormal);
   vec3 viewDir = normalize(vView);
   float rim = pow(1.0 - abs(dot(normal,viewDir)), 2.7);
-  vec3 color = mix(vec3(.18,.48,.35), vec3(.58,.88,.70), rim);
+  vec3 color = mix(vec3(.08,.34,.85), vec3(.34,.85,1.), rim);
   gl_FragColor = vec4(color, rim * .50);
 }`
 
@@ -74,6 +74,7 @@ function Model({ setReady, lightweight }: { setReady: (value: boolean) => void; 
   const material = useRef<ShaderMaterial>(null)
   const stars = useRef<Group>(null)
   const rendered = useRef(false)
+  const time = useRef(0)
   const { gl } = useThree()
   const map = useTexture('/earth-map.webp')
   const uniforms = useMemo(() => ({ map: { value: map }, time: { value: 0 } }), [map])
@@ -98,12 +99,14 @@ function Model({ setReady, lightweight }: { setReady: (value: boolean) => void; 
       gl.domElement.removeEventListener('webglcontextlost', lost)
     }
   }, [gl, setReady])
-  useFrame(({ pointer, clock, camera }, delta) => {
+  useFrame(({ pointer, camera }, frameDelta) => {
+    const delta = Math.min(frameDelta, .08)
     if (!rendered.current && !gl.getContext().isContextLost()) {
       rendered.current = true
       setReady(true)
     }
-    const elapsed = clock.getElapsedTime()
+    time.current += delta
+    const elapsed = time.current
     if (globe.current) {
       globe.current.rotation.x = MathUtils.damp(globe.current.rotation.x, .402 - pointer.y * .075, 2.4, delta)
       globe.current.rotation.y = MathUtils.damp(globe.current.rotation.y, pointer.x * .2 + Math.sin(elapsed * .18) * .055, 2.2, delta)
@@ -131,16 +134,16 @@ function Model({ setReady, lightweight }: { setReady: (value: boolean) => void; 
       <mesh renderOrder={2}><sphereGeometry args={[radius * 1.085, lightweight ? 40 : 56, lightweight ? 28 : 40]} />
         <shaderMaterial transparent depthWrite={false} side={BackSide} blending={AdditiveBlending}
           vertexShader={vertexShader} fragmentShader={atmosphereShader} /></mesh>
-      <Html position={karachi} center><span className="scene-pin" aria-hidden="true"><i /> Karachi</span></Html>
+      <Html position={karachi} center zIndexRange={[2, 1]} style={{ pointerEvents: 'none' }}><span className="scene-pin" aria-hidden="true"><i /> Karachi</span></Html>
     </group>
   </>
 }
 
 export default function GlobeScene({ visible, setReady }: { visible: boolean; setReady: (value: boolean) => void }) {
   const lightweight = useMemo(() => window.matchMedia('(max-width: 800px), (pointer: coarse)').matches || navigator.hardwareConcurrency <= 4, [])
-  return <Canvas dpr={[1, lightweight ? 1.15 : 1.45]} frameloop={visible ? lightweight ? 'demand' : 'always' : 'never'} camera={{ position: [0, 0, 5.85], fov: 42 }}
+  return <Canvas dpr={[1, lightweight ? 1.15 : 1.45]} frameloop={visible ? 'demand' : 'never'} camera={{ position: [0, 0, 5.85], fov: 42 }}
     gl={{ alpha: true, antialias: true, powerPreference: 'low-power' }} fallback={null}>
-    {lightweight && <FrameBudget active={visible} />}
+    <FrameBudget active={visible} />
     <Suspense fallback={null}><Model setReady={setReady} lightweight={lightweight} /></Suspense>
   </Canvas>
 }

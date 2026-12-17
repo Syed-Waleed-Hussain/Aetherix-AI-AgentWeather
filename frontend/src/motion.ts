@@ -19,13 +19,9 @@ export function useRouteMotion(scope: RefObject<HTMLElement | null>, route: stri
   const reduced = useReducedMotion()
   useGSAP(() => {
     if (reduced) return
-    const root = scope.current
-    if (root) {
-      gsap.fromTo(root, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: .42, ease: 'power2.out', clearProps: 'opacity,transform' })
-    }
     gsap.from('[data-enter]', {
-      opacity: 0, y: 16, duration: .55, ease: 'power3.out', stagger: { amount: .2 },
-      delay: .06, clearProps: 'opacity,transform',
+      opacity: .25, y: 8, duration: .32, ease: 'power2.out',
+      stagger: { amount: .1 }, clearProps: 'opacity,transform',
     })
   }, { scope, dependencies: [route, reduced], revertOnUpdate: true })
 }
@@ -36,21 +32,21 @@ export function useStoryMotion(scope: RefObject<HTMLElement | null>) {
     if (reduced) return
     const lines = gsap.utils.toArray<HTMLElement>('.hero-line > span')
     const intro = gsap.timeline({ defaults: { ease: 'power4.out' } })
-    if (lines.length) intro.from(lines, { yPercent: 114, opacity: 0, duration: 1.08, stagger: .085, clearProps: 'transform,opacity' })
-    intro.from('[data-hero]:not(h1)', { opacity: 0, y: 20, duration: .8, stagger: .09, clearProps: 'opacity,transform' }, lines.length ? '-=.82' : 0)
-    intro.from('[data-globe]', { opacity: 0, scale: .965, duration: 1.2, clearProps: 'opacity,transform' }, '-=1.1')
+    if (lines.length) intro.from(lines, { yPercent: 114, opacity: 0, duration: .78, stagger: .06, clearProps: 'transform,opacity' })
+    intro.from('[data-hero]:not(h1)', { opacity: 0, y: 20, duration: .56, stagger: .065, clearProps: 'opacity,transform' }, lines.length ? '-=.62' : 0)
+    intro.from('[data-globe]', { opacity: .35, duration: .8, clearProps: 'opacity' }, 0)
     gsap.utils.toArray<HTMLElement>('[data-story]').forEach(section => {
       section.querySelectorAll('[data-reveal]').forEach(element => {
         gsap.from(element, {
-          opacity: 0, y: 26, duration: .72, ease: 'power3.out', clearProps: 'opacity,transform',
-          scrollTrigger: { trigger: element, start: 'top 91%', once: true },
+          opacity: 0, y: 14, duration: .5, ease: 'power3.out', clearProps: 'opacity,transform',
+          scrollTrigger: { trigger: element, start: 'top 96%', once: true },
         })
       })
     })
     const media = gsap.matchMedia()
     media.add('(min-width: 651px)', () => {
       gsap.to('[data-globe]', {
-        yPercent: 8, scale: 1.02, ease: 'none',
+        yPercent: 4, scale: 1.01, ease: 'none',
         scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: .6 },
       })
     })

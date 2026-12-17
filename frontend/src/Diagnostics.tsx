@@ -9,6 +9,13 @@ import { AgentFlow, Badge, Empty, Heading, JsonDetails, Provenance, providerName
 import edaSnapshot from '../../dashboard/eda_summary.json'
 import shapSnapshot from '../../dashboard/shap_summary.json'
 
+const evidenceLabels: Record<string, string> = {
+  pm2_5_ug_m3: 'PM2.5 (µg/m³)', precipitation_mm: 'Precipitation (mm)',
+  relative_humidity_percent: 'Humidity (%)', temperature_c: 'Temperature (°C)',
+  us_aqi: 'US AQI', uv_index: 'UV index', wind_direction_degrees: 'Wind direction (°)',
+  wind_speed_kmh: 'Wind speed (km/h)',
+}
+
 type Evidence = { eda?: Partial<typeof edaSnapshot>; plots: string[]; shap: typeof shapSnapshot.explanations }
 
 function ModelEvidence({ online }: { online: boolean }) {
@@ -16,36 +23,41 @@ function ModelEvidence({ online }: { online: boolean }) {
   const [plot, setPlot] = useState('')
   const query = useQuery({ queryKey: ['model-evidence'], enabled: online,
     queryFn: ({ signal }) => readApi<Evidence>('model-evidence', signal) })
-  const eda = query.data?.eda?.dataset ? query.data.eda : edaSnapshot
-  const explanations = query.data?.shap.length ? query.data.shap : shapSnapshot.explanations
+  const evidence = online ? query.data : undefined
+  const [failedPlot, setFailedPlot] = useState('')
+  const eda = evidence?.eda?.dataset ? evidence.eda : edaSnapshot
+  const explanations = evidence?.shap.length ? evidence.shap : shapSnapshot.explanations
   const shown = explanations[selected] ?? explanations[0]
   const rows = [...shown.features].sort((a, b) => b.mean_absolute_shap - a.mean_absolute_shap).slice(0, 12)
-  const shownPlot = query.data?.plots.includes(plot) ? plot : query.data?.plots[0]
+  const shownPlot = evidence?.plots.includes(plot) ? plot : evidence?.plots[0]
   return <>
-    <section className="panel" data-enter>
-      <h2>Exploratory data analysis</h2>
-      <p>{eda.dataset?.row_count.toLocaleString()} hourly rows · {eda.dataset?.utc_start} to {eda.dataset?.utc_end}</p>
+    {online && query.isError && <p className="notice" role="status">Local evidence unavailable. Showing bundled summaries.</p>}
+    <section className="panel evidence" data-enter>
+      <div className="panel-head"><h2>Exploratory data analysis</h2><span className="chip">{eda === edaSnapshot ? 'Bundled summary' : 'Local summary'}</span></div>
+      <p>{eda.dataset?.row_count.toLocaleString()} hourly rows · {localTime(eda.dataset?.utc_start)} to {localTime(eda.dataset?.utc_end)}</p>
       <div className="table-wrap"><table><thead><tr><th>Metric</th><th>Hours</th><th>Minimum</th><th>Maximum</th></tr></thead>
         <tbody>{Object.entries(eda.metric_summary ?? {}).map(([key, row]) => <tr key={key}>
-          <td>{friendly(key)}</td><td>{row.count.toLocaleString()}</td>
+          <td>{evidenceLabels[key] ?? friendly(key)}</td><td>{row.count.toLocaleString()}</td>
           <td>{'minimum' in row ? row.minimum.toFixed(2) : '—'}</td>
           <td>{'maximum' in row ? row.maximum.toFixed(2) : '—'}</td>
         </tr>)}</tbody></table></div>
       <p>Hours with recorded rain · {eda.rain_occurrence?.positive_hours.toLocaleString()} of {eda.rain_occurrence?.valid_hours.toLocaleString()}</p>
       {shownPlot && <><label>EDA plot<select value={shownPlot} onChange={event => setPlot(event.target.value)}>
-        {query.data?.plots.map(name => <option key={name} value={name}>{friendly(name)}</option>)}
+        {evidence?.plots.map(name => <option key={name} value={name}>{friendly(name)}</option>)}
       </select></label>
-        <img style={{ display: 'block', width: '100%', marginTop: '1rem' }} src={apiBase + '/api/model-evidence/plots/' + shownPlot} alt={friendly(shownPlot)} />
+        {failedPlot === shownPlot ? <Empty>Plot unavailable. The summary above is still available.</Empty> :
+          <img key={shownPlot} loading="lazy" onError={() => setFailedPlot(shownPlot)} style={{ display: 'block', width: '100%', marginTop: '1rem' }} src={apiBase + '/api/model-evidence/plots/' + shownPlot} alt={friendly(shownPlot)} />}
       </>}
       <JsonDetails label="EDA provenance and correlations" value={{ dataset_sha256: eda.dataset_sha256, correlations: eda.core_metric_correlations }} />
     </section>
-    <section className="panel" data-enter>
-      <h2>SHAP feature contributions</h2>
-      <label>Saved model<select value={selected} onChange={event => setSelected(Number(event.target.value))}>
-        {explanations.map((item, i) => <option value={i} key={item.metric}>{friendly(item.metric)} · +{item.horizon} h</option>)}
+    <section className="panel evidence" data-enter>
+      <div className="panel-head"><h2>SHAP feature contributions</h2><span className="chip">{explanations === shapSnapshot.explanations ? 'Bundled summary' : 'Local summary'}</span></div>
+      <p>Larger bars indicate a stronger average influence on this model’s output. They do not show the direction of the effect.</p>
+      <label>Saved model<select value={explanations[selected] ? selected : 0} onChange={event => setSelected(Number(event.target.value))}>
+        {explanations.map((item, i) => <option value={i} key={item.metric + item.horizon}>{evidenceLabels[item.metric] ?? friendly(item.metric)} · +{item.horizon} h</option>)}
       </select></label>
-      <p>{shown.method} · {shown.model} · {shown.evaluation_rows} held-out hours</p>
-      <div className="table-wrap"><table><thead><tr><th>Feature</th><th>Mean absolute SHAP</th></tr></thead>
+      <p>{shown.method} · {modelName(shown.model)} · {shown.evaluation_rows} held-out hours</p>
+      <div className="table-wrap"><table className="shap-table"><thead><tr><th>Feature</th><th>Mean absolute SHAP</th></tr></thead>
         <tbody>{rows.map(row => <tr key={row.name}><td>{row.name}</td><td>
           <meter aria-label={row.name + ' mean absolute SHAP'} min={0} max={rows[0].mean_absolute_shap || 1} value={row.mean_absolute_shap} /> {row.mean_absolute_shap.toFixed(4)}
         </td></tr>)}</tbody></table></div>
@@ -105,7 +117,7 @@ export function Models({ online }: { online: boolean }) {
     </section>
     <section className="panel" data-enter><div className="panel-head"><div><p className="eyebrow">VALIDATION SELECTION</p><h2>Champion manifest</h2></div>
       <label>Champion metric<select value={metric} onChange={e => setMetric(e.target.value as Metric)}>{metricKeys.map(key => <option value={key} key={key}>{metrics[key][0]}</option>)}</select></label></div>
-      {data.champions.length ? <div className="table-wrap"><table><thead><tr><th>Horizon</th><th>Champion</th><th>Validation measure</th><th>Score</th><th>Selection decision</th></tr></thead>
+      {data.champions.some(row => row.hour === hour) ? <div className="table-wrap"><table><thead><tr><th>Horizon</th><th>Champion</th><th>Validation measure</th><th>Score</th><th>Selection decision</th></tr></thead>
         <tbody>{data.champions.filter(row => row.hour === hour).map(row => <tr key={row.hour}><td>+{row.hour} h</td><td>{modelName(row.name)}</td><td>{friendly(row.metric)}</td><td className="numeric">{row.score.toFixed(3)}</td><td>{friendly(row.reason)}</td></tr>)}</tbody></table></div>
         : <Empty>Champion selection for this metric requires the local manifest.</Empty>}
       {data.champions.length > 0 && <p className="mono wrap hash-line">Champion dataset SHA-256 · {data.champion_dataset_sha256 ?? 'Unavailable'}</p>}
@@ -125,7 +137,6 @@ function Drift({ run }: { run: Run }) {
       <div><small>MANUAL REVIEW</small><strong className="small">{drift.retraining_review_requested == null ? 'Unavailable' : drift.retraining_review_requested ? 'Requested' : 'Not requested'}</strong></div>
     </div>
     {drift.recommended_action && <p>{drift.recommended_action}</p>}
-    <p>Manual retraining review · {drift.retraining_review_requested == null ? 'Decision unavailable' : drift.retraining_review_requested ? 'Requested' : 'No request recorded'}</p>
     {Boolean(drift.features?.length || drift.forecast_errors?.length) && <JsonDetails label="Measurements and thresholds" value={{ thresholds: drift.thresholds, features: drift.features, forecast_errors: drift.forecast_errors }} />}
   </section>
 }
@@ -141,7 +152,7 @@ export function Operations({ run, history, online, select }: { run: Run; history
         <div><small>ALERT WINDOWS</small><strong>{run.alerts.length}</strong></div>
         <div><small>REPORT</small><strong className="small">{run.report ? providerNames[run.report.provider] : 'Unavailable'}</strong></div>
       </div>
-      <p>Started {localTime(run.started_at_utc)} · Completed {localTime(run.completed_at_utc)}</p>
+      <p>{run.started_at_utc && <>Started {localTime(run.started_at_utc)} · </>}Completed {localTime(run.completed_at_utc)}</p>
       <JsonDetails label="Saved workflow inputs" value={run.weather_aqi_inputs} />
     </section>
     <section className="panel" data-enter><div className="panel-head"><div><p className="eyebrow">AUDIT TRAIL</p><h2>Decision history</h2></div></div>
@@ -160,6 +171,7 @@ export function Mlops({ run, history, online }: { run: Run; history?: RunSummary
   const data = online ? query.data : undefined
   return <>
     <Heading section="MLOPS MONITOR" title="Data and model operations">Inspect archived lineage, drift evidence and recorded pipeline decisions.</Heading>
+    {online && query.isPending && <p className="notice" role="status">Loading local pipeline records…</p>}
     {online && query.isError && <p className="notice">Local MLOps status is unavailable.</p>}
     <div className="panel-grid ops-grid">
       <article className="panel ops-card" data-enter><div className="ops-head"><span className="ops-icon"><Cloud size={19} /></span><p className="eyebrow">HOPSWORKS FEATURE STORE</p></div><h2>Cloud verification</h2><Badge status={data?.cloud_verification ?? 'unverified'} /><p>Connectivity and full feature sync are unverified.</p></article>
@@ -170,7 +182,7 @@ export function Mlops({ run, history, online }: { run: Run; history?: RunSummary
     <section className="panel gate-panel" data-enter><div className="panel-head"><div><p className="eyebrow">PROMOTION CONTROL</p><h2>Training gate</h2></div><ShieldCheck size={20} /></div>{data?.training_gate ? <>
       <Badge status={data.training_gate.decision} /><p>Recorded {localTime(data.training_gate.run_at_utc)} · Manual review {data.training_gate.manual_review_requested ? 'requested' : 'unrequested'}</p>
       <div className="gate-stats">
-        <div><small>TRAINING</small><strong className="small">{data.training_gate.training_executed ? 'Executed' : 'Blocked'}</strong></div>
+        <div><small>TRAINING</small><strong className="small">{data.training_gate.training_executed ? 'Executed' : 'Not executed'}</strong></div>
         <div><small>CHAMPION CHANGE</small><strong className="small">{data.training_gate.champion_changed ? 'Recorded' : 'None recorded'}</strong></div>
         <div><small>DRIFT STATUS</small><strong className="small">{friendly(data.training_gate.drift_status)}</strong></div>
       </div></> : <Empty>A local training-gate record is required.</Empty>}</section>

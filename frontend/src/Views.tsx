@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { Activity, ArrowUpRight, CloudRain, Droplets, FileText, Navigation, ShieldAlert, Sun, Thermometer, Wind } from 'lucide-react'
 import { AtmosphericLandscape, RingGauge, TelemetryBars, TerrainWaveArtwork } from './BotanicalVisuals'
 import {
-  audiences, localTime, metricKeys, metrics, modelName, number, precaution, series,
+  audiences, friendly, localTime, metricKeys, metrics, modelName, number, precaution, series,
   type Audience, type Metric, type Run,
 } from './data'
 import { AgentFlow, Badge, Empty, Heading, JsonDetails, Provenance, providerNames } from './ViewParts'
@@ -39,8 +39,7 @@ function Sparkline({ values, color }: { values: number[]; color: string }) {
   </svg>
 }
 
-function valueBounds(run: Run, metric: Metric) {
-  const rows = series(run, metric, run.horizon)
+function valueBounds(rows: Run['predictions']) {
   if (!rows.length) return null
   const values = rows.map(row => row.value)
   return { low: Math.min(...values), high: Math.max(...values), count: rows.length }
@@ -51,34 +50,33 @@ export function Overview({ run }: { run: Run }) {
   const humiditySeries = useMemo(() => series(run, 'relative_humidity_percent'), [run])
   const bounds = temp.map(row => row.value)
   const highlight = run.alerts.find(alert => alert.severity === 'high') ?? run.alerts[0]
-  const hazardRatio = highlight ? Math.max(0, Math.min(1, highlight.peak / Math.max(highlight.threshold, 1))) : 0
-  const issueTemp = run.weather_aqi_inputs.temperature_c ?? temp[0]?.value ?? null
-  const issueHumidity = run.weather_aqi_inputs.relative_humidity_percent ?? humiditySeries[0]?.value ?? null
+  const issueTemp = run.weather_aqi_inputs.temperature_c ?? null
+  const issueHumidity = run.weather_aqi_inputs.relative_humidity_percent ?? null
   const issueAqi = run.weather_aqi_inputs.us_aqi ?? null
   const issueWind = run.weather_aqi_inputs.wind_speed_kmh ?? null
 
   return <>
-    <Heading section="INTELLIGENCE OVERVIEW" title="Karachi weather intelligence">Review saved issue-hour inputs, forecast outlook and the latest recorded agent outcomes.</Heading>
+    <Heading section="INTELLIGENCE OVERVIEW" title="Karachi weather intelligence">Review saved issue-hour inputs, forecast outlook and the selected run’s agent outcomes.</Heading>
     <section className="bento-hub" aria-label="Atmospheric summary" data-enter>
       <div className="bento-col">
         <article className="panel bento-gauge-card">
-          <div className="panel-head"><div><p className="eyebrow">MOISTURE</p><h2>Humidity index</h2></div></div>
+          <div className="panel-head"><div><p className="eyebrow">ISSUE INPUT</p><h2>Humidity</h2></div></div>
           <RingGauge
-            value={issueHumidity ?? 0}
+            value={issueHumidity}
             max={100}
             label="Relative humidity"
             unit="%"
-            sublabel="Saved issue input"
+            sublabel={issueHumidity == null ? "Input unavailable" : "At issue time"}
           />
         </article>
         <article className="panel bento-gauge-card">
-          <div className="panel-head"><div><p className="eyebrow">AIR QUALITY</p><h2>Particulate load</h2></div></div>
+          <div className="panel-head"><div><p className="eyebrow">ISSUE INPUT</p><h2>Air quality</h2></div></div>
           <RingGauge
-            value={issueAqi ?? 0}
+            value={issueAqi}
             max={300}
             label="US AQI"
             unit="AQI"
-            sublabel={issueWind != null ? `Wind ${issueWind.toFixed(1)} km/h` :
+            sublabel={issueAqi == null ? 'Input unavailable' : issueWind != null ? `Wind ${issueWind.toFixed(1)} km/h` :
               run.model_provenance.sources.us_aqi ?? run.model_provenance.sources.air_quality_source ?? 'Source unavailable'}
           />
         </article>
@@ -86,7 +84,7 @@ export function Overview({ run }: { run: Run }) {
 
       <article className="panel bento-portal-card">
         <div className="panel-head">
-          <div><p className="eyebrow">ATMOSPHERIC PORTAL</p><h2>Karachi basin</h2></div>
+          <div><p className="eyebrow">ISSUE CONDITIONS</p><h2>Karachi</h2></div>
           <span className="chip">{run.horizon}H HORIZON</span>
         </div>
         <AtmosphericLandscape
@@ -104,18 +102,17 @@ export function Overview({ run }: { run: Run }) {
       <div className="bento-col">
         <article className="panel bento-bars-card">
           <div className="panel-head">
-            <div><p className="eyebrow">THERMAL RHYTHM</p><h2>12-hour profile</h2></div>
-            <Link className="icon-link" to="/dashboard/forecast" aria-label="Inspect 12-hour forecast"><ArrowUpRight size={17} /></Link>
+            <div><p className="eyebrow">TEMPERATURE &amp; HUMIDITY</p><h2>{Math.min(12, run.horizon)}-hour profile</h2></div>
+            <Link className="icon-link" to="/dashboard/forecast" aria-label="Inspect hourly forecast"><ArrowUpRight size={17} /></Link>
           </div>
-          <TelemetryBars values={temp.map(r => r.value)} secondaryValues={humiditySeries.map(r => r.value)} />
-          <p className="bento-caption">Hourly temperature cadence layered with relative humidity.</p>
+          <TelemetryBars temperature={temp} humidity={humiditySeries} horizon={run.horizon} />
         </article>
         <article className="panel bento-status-card">
-          <div className="panel-head"><div><p className="eyebrow">AGENT PIPELINE</p><h2>Node health</h2></div><span className="chip good">4 NODES</span></div>
+          <div className="panel-head"><div><p className="eyebrow">AGENT PIPELINE</p><h2>Run summary</h2></div><span className="chip">4 NODES</span></div>
           <div className="bento-mini-stats">
             <div><small>PREDICTIONS</small><strong>{run.predictions.length}</strong></div>
             <div><small>ALERTS</small><strong>{run.alerts.length}</strong></div>
-            <div><small>DRIFT</small><strong>{run.drift.status ?? 'ok'}</strong></div>
+            <div><small>DRIFT</small><strong>{friendly(run.drift.status)}</strong></div>
           </div>
         </article>
       </div>
@@ -135,9 +132,9 @@ export function Overview({ run }: { run: Run }) {
           </div>
           <div className="metric-readout">
             <p className="metric-number">{number(metric, value)} <small>{value == null ? '' : metrics[metric][1]}</small></p>
-            <Sparkline values={values} color={metrics[metric][3]} />
+            {values.length === run.horizon && <Sparkline values={values} color={metrics[metric][3]} />}
           </div>
-          <p className="metric-caption">{metric === 'rain_occurred' ? 'First forecast hour' : metric === 'us_aqi' ? 'Saved modeled AQI' : 'Saved input'}</p>
+          <p className="metric-caption">{metric === 'rain_occurred' ? 'First forecast hour' : value == null ? 'Input unavailable' : metric === 'us_aqi' && run.model_provenance.sources.air_quality_source?.includes('modeled') ? 'Saved modeled AQI' : 'Saved input'}</p>
         </article>
       })}
     </section>
@@ -159,7 +156,6 @@ export function Overview({ run }: { run: Run }) {
             <div><small>PEAK</small><strong>{highlight.peak} <span>{highlight.unit}</span></strong></div>
             <div><small>THRESHOLD</small><strong>{highlight.threshold} <span>{highlight.unit}</span></strong></div>
           </div>
-          <div className="hazard-meter" aria-hidden="true"><i style={{ width: Math.round(hazardRatio * 100) + '%' }} /></div>
         </> : <Empty>{run.statuses.alert === 'ok' ? 'No alert windows were recorded.' : 'Alert coverage is unavailable.'}</Empty>}
         <Link to="/dashboard/alerts">Open alert center <ArrowUpRight size={16} /></Link>
       </section>
@@ -175,7 +171,7 @@ export function Forecast({ run }: { run: Run }) {
   const horizon = Math.min(limit, run.horizon)
   const rows = series(run, metric, horizon)
   const flat = rows.length > 1 && rows.every(row => row.value === rows[0].value)
-  const bounds = valueBounds(run, metric)
+  const bounds = valueBounds(rows)
   return <>
     <Heading section="FORECAST INTELLIGENCE" title={run.horizon + '-hour forecast'}>Inspect hourly predictions in Karachi time. The data table includes UTC timestamps and model metadata.</Heading>
     <section className="panel chart-panel" data-enter>
@@ -193,7 +189,7 @@ export function Forecast({ run }: { run: Run }) {
         const Icon = icons[index]
         return <button key={key} className={key === metric ? 'selected' : ''} aria-pressed={key === metric} onClick={() => setMetric(key)}><Icon size={14} aria-hidden="true" />{metrics[key][0]}</button>
       })}</div>
-      <div className="chart-meta-row">
+      <div className="chart-meta-row" aria-live="polite">
         <p className="chart-meta">{rows.length} of {horizon} hours · {metrics[metric][1]} · Asia/Karachi</p>
         {bounds && <div className="chart-stats" aria-label="Forecast value range">
           <span><small>LOW</small>{number(metric, bounds.low)}</span>
@@ -229,6 +225,7 @@ export function Alerts({ run }: { run: Run }) {
         <label>Metric<select value={metric} onChange={e => setMetric(e.target.value)}><option value="all">All metrics</option>{metricKeys.map(key => <option value={key} key={key}>{metrics[key][0]}</option>)}</select></label>
         <label>Audience<select value={audience} onChange={e => setAudience(e.target.value as Audience)}>{Object.entries(audiences).map(([id, text]) => <option value={id} key={id}>{text}</option>)}</select></label>
       </div>
+      {(severity !== 'all' || metric !== 'all') && <button className="text-button" onClick={() => { setSeverity('all'); setMetric('all') }}>Clear filters</button>}
     </div>
     <p className="result-count" aria-live="polite">{rows.length} alert {rows.length === 1 ? 'window' : 'windows'}</p>
     {rows.length ? <ol className="alert-timeline">{rows.map(alert =>
@@ -252,7 +249,7 @@ export function Reports({ run }: { run: Run }) {
     <Heading section="AI WEATHER REPORTS" title="Karachi weather outlook">Read the Weather Report Agent’s saved narrative with its original forecast and alert context.</Heading>
     <article className="panel report-panel" data-enter>
       <div className="panel-head"><div className="report-identity"><span className="report-icon"><FileText size={22} /></span><div><p className="eyebrow">EXECUTIVE OUTLOOK</p><h2>Weather brief</h2></div></div><Badge status={run.statuses.weather_report} /></div>
-      {report ? <><div className="report-meta"><span className="chip">{providerNames[report.provider] ?? 'Provider unavailable'}</span><span>{report.alert_count} recorded alert windows</span><span>Report timestamps in UTC</span></div>
+      {report ? <><div className="report-meta"><span className="chip">{providerNames[report.provider] ?? 'Provider unavailable'}</span><span>{report.alert_count} recorded alert {report.alert_count === 1 ? 'window' : 'windows'}</span><span>Report timestamps in UTC</span></div>
         <div className="report-text">{report.text.split('\n').filter(Boolean).map((line, index) => <p key={index}>{line}</p>)}</div></> : <Empty>No report has been saved for this run.</Empty>}
     </article>
     <section className="panel" data-enter><div className="panel-head"><div><p className="eyebrow">SIGNAL REVIEW</p><h2>Risk highlights</h2></div><Link className="icon-link-text" to="/dashboard/alerts">Alert center <ArrowUpRight size={15} /></Link></div>

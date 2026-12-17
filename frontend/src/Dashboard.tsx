@@ -31,18 +31,29 @@ export default function Dashboard() {
   const [audience, setAudience] = useState<Audience>('general')
   const menuTrigger = useRef<HTMLButtonElement>(null)
   const menuClose = useRef<HTMLButtonElement>(null)
+  const restoreFocus = useRef(false)
   function closeMenu() {
     setMenu(false)
-    menuTrigger.current?.focus()
+    restoreFocus.current = true
   }
   useEffect(() => {
-    if (!menu) return
+    if (!menu) {
+      if (restoreFocus.current) menuTrigger.current?.focus()
+      restoreFocus.current = false
+      return
+    }
     menuClose.current?.focus()
     function escape(event: KeyboardEvent) {
       if (event.key === 'Escape') closeMenu()
     }
+    const desktop = window.matchMedia('(min-width: 801px)')
+    const dismiss = () => { if (desktop.matches) setMenu(false) }
+    desktop.addEventListener('change', dismiss)
     window.addEventListener('keydown', escape)
-    return () => window.removeEventListener('keydown', escape)
+    return () => {
+      desktop.removeEventListener('change', dismiss)
+      window.removeEventListener('keydown', escape)
+    }
   }, [menu])
   const client = useQueryClient()
   const base = useQuery({ queryKey: ['workspace'], queryFn: ({ signal }) => readWorkspace(AbortSignal.any([signal, AbortSignal.timeout(8000)])), enabled: Boolean(apiBase) })
@@ -62,12 +73,16 @@ export default function Dashboard() {
       void client.invalidateQueries({ queryKey: ['workspace'] })
     },
   })
-  const run = online ? (selected ? replay.data ?? null : base.data!) : archivedRun
+  const connecting = Boolean(apiBase && base.isPending)
+  const run = online ? (selected ? replay.data : base.data) : connecting ? undefined : archivedRun
   const localEnabled = Boolean(online && base.data?.inference_enabled)
   const mode = online ? 'Local workspace' : apiBase ? base.isPending ? 'Connecting to local API' : 'Offline · bundled archive' : 'Hosted demo'
   const active = navigation.find(([path]) => '/dashboard' + path === pathname.replace(/\/$/, ''))?.[1]
+  useEffect(() => {
+    document.title = (active ?? 'Page unavailable') + ' | Aetherix AI'
+  }, [active])
   return <div className="workspace">
-    <a className="skip" href="#workspace-main">Skip to content</a>
+    <a inert={menu} className="skip" href="#workspace-main">Skip to content</a>
     <aside className={'sidebar' + (menu ? ' is-open' : '')} id="workspace-nav">
       <div className="sidebar-brand"><Brand /><button className="icon-button mobile-only" ref={menuClose} aria-label="Close navigation" onClick={closeMenu}><X size={19} /></button></div>
       <div className="side-context"><span className="side-context-icon"><Orbit size={19} /></span><div>Karachi workspace<small>WEATHER INTELLIGENCE</small></div><span className="side-context-dot" aria-hidden="true" /></div>
@@ -77,7 +92,7 @@ export default function Dashboard() {
       <div className="sidebar-bottom"><span className="signal" /><div>{mode}<small>{online ? 'LOOPBACK API' : 'ARCHIVED FORECASTS'}</small></div></div>
     </aside>
     {menu && <button aria-label="Close navigation overlay" tabIndex={-1} className="menu-overlay" onClick={closeMenu} />}
-    <div className="workspace-body">
+    <div className="workspace-body" inert={menu}>
       <header className="workspace-top">
         <div className="breadcrumb"><button className="icon-button mobile-only" ref={menuTrigger} onClick={() => setMenu(!menu)} aria-expanded={menu} aria-controls="workspace-nav" aria-label="Open workspace navigation"><Menu size={22} /></button><span className="desktop-label">Workspace</span><ChevronRight size={14} className="desktop-label" /><strong>{active ?? 'Page unavailable'}</strong></div>
         <div className="top-mode"><span className={'mode-dot' + (online ? ' is-live' : '')} aria-hidden="true" /><Activity size={15} /><span>{mode}</span></div>
@@ -88,11 +103,11 @@ export default function Dashboard() {
             <span className="context-city"><CloudSun size={17} /> Karachi, Pakistan</span>
             <span className={'chip ' + (run?.data_status === 'historical' ? 'amber-chip' : '')}>{
               run?.data_status === 'modeled_inputs' ? 'CURRENT · MODELED INPUTS' :
-                run?.data_status === 'archived_current' ? 'ARCHIVED' : run?.data_status.toUpperCase() ?? 'LOADING'
+                run?.data_status === 'archived_current' ? 'ARCHIVED' : run?.data_status.toUpperCase() ?? (replay.isError ? 'UNAVAILABLE' : 'LOADING')
             }</span>
-            <span className="context-issue"><Archive size={15} /> Issue {localTime(run?.issue_utc)}</span>
+            <span className="context-issue"><Archive size={15} /> {run ? 'Issue ' + localTime(run.issue_utc) : replay.isError ? 'Issue unavailable' : 'Issue time pending'}</span>
           </div>
-          {!online && <div className="archive-toolbar">
+          {!online && !connecting && <div className="archive-toolbar">
             <button className="button secondary" disabled aria-describedby="read-only-reason"><Play size={14} />Run forecast</button>
             <small id="read-only-reason">Local API required</small>
           </div>}
@@ -129,7 +144,12 @@ export default function Dashboard() {
           <Route path="mlops" element={<Mlops run={run} history={history.data} online={online} />} />
           <Route path="*" element={<section className="panel"><h1>Page unavailable</h1><Link to="/dashboard">Return to overview</Link></section>} />
           </Routes></RouteContent>
-        </Suspense> : <div className="notice" role="status">{replay.isError ? 'Saved run unavailable.' : 'Loading saved run…'}</div>}
+        </Suspense> : replay.isError ? <div className="notice" role="alert">
+          Saved run unavailable. <button onClick={() => setSelected('')}>Return to latest forecast</button>
+        </div> : <div className="view-loading route-placeholder" role="status">
+          <p>{connecting ? 'Connecting to local API…' : 'Loading saved run…'}</p>
+          <span className="skeleton skeleton-title" /><span className="skeleton skeleton-panel" />
+        </div>}
         <footer className="workspace-footer"><Brand /><span>Asia/Karachi · UTC+05:00</span></footer>
       </main>
     </div>
