@@ -37,7 +37,7 @@ export type Alert = {
   precaution: string; precautions?: Partial<Record<Audience, string>>; models: ModelRef[]
 }
 export type Score = { model: string; n: number; mae: number | null; rmse: number | null; r2: number | null }
-export type RunSummary = { request_id?: string | null; mode: 'local' | 'current' | 'synthetic'; issue_utc?: string | null; completed_at_utc?: string | null; forecast_status?: string | null; drift_status?: string | null }
+export type RunSummary = { request_id?: string | null; mode: 'local' | 'current' | 'synthetic'; issue_utc?: string | null; completed_at_utc?: string | null; forecast_status?: string | null; drift_status?: string | null; llm_failure?: string | null; llm_latency_ms?: number | null }
 export type Run = RunSummary & {
   city: string; horizon: number; source: 'sqlite' | 'bundled'; data_status: 'historical' | 'synthetic' | 'unavailable' | 'current' | 'modeled_inputs' | 'archived_current'
   inference_enabled: boolean; started_at_utc?: string | null

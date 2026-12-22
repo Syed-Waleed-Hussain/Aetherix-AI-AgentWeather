@@ -36,6 +36,8 @@ class Provenance(BaseModel):
     dataset_sha256: str | None = None
     selection_source: str | None = None
     sources: dict[str, str] = Field(default_factory=dict)
+    field_lineage: dict[str, dict[str, str | int]] = Field(default_factory=dict)
+    provider_failures: dict[str, str] = Field(default_factory=dict)
 
 
 class Alert(BaseModel):
@@ -94,6 +96,8 @@ class RunSummary(BaseModel):
     completed_at_utc: AwareDatetime | None = None
     forecast_status: str | None = None
     drift_status: str | None = None
+    llm_failure: str | None = None
+    llm_latency_ms: FiniteFloat | None = None
 
 
 class Overview(RunSummary):

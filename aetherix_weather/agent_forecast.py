@@ -67,25 +67,43 @@ class LocalForecastSource:
         self.manifest_path = root / "artifacts/day5c/champion_selection.json"
         self.refresh_path = root / "outputs/model_refresh"
 
+    def scope_path(self, metric, hour):
+        if metric not in UNITS or hour not in range(1, 25):
+            raise InputError("Unknown model scope.")
+        if (metric, hour) == ("temperature_c", 24):
+            return self.refresh_path
+        return self.refresh_path / f"{metric}-h{hour:02}"
+
     @cached_property
-    def refresh(self) -> tuple | None:
-        path = self.refresh_path / "active.json"
+    def refreshes(self):
+        return {}
+
+    def refresh_for(self, metric, hour):
+        key = metric, hour
+        if key not in self.refreshes:
+            self.refreshes[key] = self._load_refresh(metric, hour)
+        return self.refreshes[key]
+
+    def _load_refresh(self, metric, hour):
+        folder = self.scope_path(metric, hour)
+        path = folder / "active.json"
         if not path.exists():
             return None
         receipt = json.loads(path.read_text(encoding="utf-8"))
         digest = receipt["artifact_sha256"]
         filename = f"{digest}.joblib"
-        if (receipt["artifact"] != filename or len(digest) != 64
+        if ((receipt["metric"], receipt["horizon"]) != (metric, hour)
+                or receipt["artifact"] != filename or len(digest) != 64
                 or any(char not in "0123456789abcdef" for char in digest)
                 or receipt["scikit_learn_version"] != sklearn.__version__
                 or receipt["source_dataset_sha256"] != self.dataset_hash):
             raise InputError("Active refresh receipt is incompatible with this runtime.")
-        artifact = self.refresh_path / filename
+        artifact = folder / filename
         if sha256_file(artifact) != digest:
             raise InputError("Active refresh artifact SHA-256 does not match its receipt.")
         estimator = joblib.load(artifact)
         columns = list(estimator.feature_names_in_)
-        if (columns != self.selections[("temperature_c", 24)]["feature_columns"]
+        if (columns != self.selections[(metric, hour)]["feature_columns"]
                 or feature_schema_hash(columns) != receipt["feature_schema_sha256"]):
             raise InputError("Active refresh feature schema does not match its receipt.")
         return estimator, receipt
@@ -181,6 +199,10 @@ class LocalForecastSource:
         )
         if not compatible:
             raise InputError("Saved estimator family differs from the selected model.")
+        return self.predict_one(estimator, metric, features)
+
+    @staticmethod
+    def predict_one(estimator, metric, features):
         values = _candidate_predictions(estimator, metric, features)
         if metric == "wind_direction_degrees":
             sine, cosine = values[0]
@@ -223,14 +245,14 @@ class LocalForecastSource:
                 provenance = {
                     "name": name, "dataset_sha256": self.dataset_hash,
                     "feature_schema_sha256": schema, "selection": "validation",
-                    "artifact": ("historical_features"
+                    "artifact": ("seasonal_history"
                                  if name == "seasonal_naive" else "selected_models.joblib"),
                 }
                 try:
-                    if mode != "historical_local" and (metric, hour) == ("temperature_c", 24) and self.refresh:
-                        estimator, receipt = self.refresh
+                    if mode != "historical_local" and self.refresh_for(metric, hour):
+                        estimator, receipt = self.refresh_for(metric, hour)
                         feature_row = frame.iloc[[index]].reindex(columns=selected["feature_columns"]).astype(float)
-                        value = float(estimator.predict(feature_row)[0])
+                        value = self.predict_one(estimator, metric, feature_row)
                         forecasts.append(prediction(metric, hour, issue, value, {
                             **provenance, "name": receipt["model"], "artifact": receipt["artifact"],
                             "dataset_sha256": receipt["training_rows_sha256"],
@@ -254,7 +276,7 @@ class LocalForecastSource:
                             )
                             forecasts.append(prediction(metric, hour, issue, value, {
                                 **provenance, "name": "seasonal_naive", "fallback_for": name,
-                                "artifact": "historical_features",
+                                "artifact": "seasonal_history",
                             }))
                             fallbacks.append({**target, "model": name, "reason": reason})
                             continue

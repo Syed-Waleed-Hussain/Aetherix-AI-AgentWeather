@@ -63,13 +63,9 @@ def create_app(root: Path = ROOT, db: Path | None = None) -> FastAPI:
     def enabled() -> bool:
         return os.getenv("AETHERIX_ENABLE_INFERENCE") == "1" and all(p.is_file() for p in local_inputs)
 
-    def history(with_drift=False) -> list[dict]:
+    def history() -> list[dict]:
         try:
-            rows = run_history(db)
-            if with_drift:
-                for row in rows:
-                    row["drift_status"] = replay(db, row["request_id"]).get("drift", {}).get("status")
-            return rows
+            return run_history(db)
         except (sqlite3.Error, ValueError) as exc:
             raise HTTPException(503, "Local run history could not be read.") from exc
 
@@ -101,6 +97,8 @@ def create_app(root: Path = ROOT, db: Path | None = None) -> FastAPI:
             data_status=("synthetic" if state["mode"] == "synthetic" else
                          "unavailable" if not state.get("issue_utc") or not state.get("predictions") else
                          current_status(state) if state["mode"] == "current" else "historical"),
+            llm_failure=state.get("llm_audit", {}).get("failure"),
+            llm_latency_ms=state.get("llm_audit", {}).get("latency_ms"),
             alerts=[dict(alert, precautions=dict(zip(AUDIENCES, PRECAUTIONS.get(alert["type"], ()))))
                     for alert in state.get("alerts", [])],
         )
@@ -193,7 +191,7 @@ def create_app(root: Path = ROOT, db: Path | None = None) -> FastAPI:
 
     @app.get("/api/agents/history")
     def runs() -> list[RunSummary]:
-        return history(with_drift=True)
+        return history()
 
     @app.get("/api/agents/runs/{request_id}")
     def saved_run(request_id: UUID) -> RunView:

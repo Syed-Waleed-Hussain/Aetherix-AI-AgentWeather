@@ -22,9 +22,11 @@ $env:AETHERIX_HOPSWORKS_LIVE_READ='1'
 Remove-Item Env:AETHERIX_HOPSWORKS_LIVE_READ
 ```
 
-The existing sample test requires a previously uploaded sample. The audit could reach none of the configured Hopsworks services because Windows DNS returned 11001.
+The existing sample test requires a previously uploaded sample. The 22 December read-only check matched the existing 24 rows. Six operational groups and both registry entries still need authorized creation.
 
 ## Explicitly authorized external writes
+
+Before any write confirm a free project, free job allowance, storage and bandwidth in the operator console. Provide AETHERIX_FREE_QUOTA_DATE as the current UTC date YYYY-MM-DD, AETHERIX_FREE_BYTES as the approved remaining storage budget in bytes and AETHERIX_FREE_JOBS as the approved operation budget. Set them in the process environment. Use the same workspace for sequential runs. The local reservation journal charges four times estimated payload size and a job unit per group, registration or checkpoint operation. This is an additional limit, not a metering API. Count retries and external activity when choosing conservative values. Recheck before resuming after a failure.
 
 Use a runtime with both project requirements and the Hopsworks SDK. Install the SDK into the runner's .venv when the read-only tests and dependency checks pass. AQICN prohibits redistribution of cached or archived data. Confirm permitted station data storage and attribution before selecting cloud storage for station-derived records. The flag represents operator confirmation of those rights. [AQICN terms](https://aqicn.org/api/)
 
@@ -36,7 +38,7 @@ Use a runtime with both project requirements and the Hopsworks SDK. Install the 
 .\.venv\Scripts\python.exe -m scripts.train_feature_store --trigger daily --execute-training --execute-cloud --confirm-write
 ```
 
-Omit --allow-aqicn-storage for payloads with no AQICN-derived data. The first command queues a payload before sending. The sync command retries pending payloads with stable keys. The refresh command consumes recent eligible Feature Store vintages, limits training to +24 h temperature, and retains the incumbent if sample gates, comparison, registration or hash verification fail. The original classical, LSTM and SARIMAX artifacts stay in their versioned local directories. See operator flags for historical Feature Store and LSTM registry workflows.
+Omit --allow-aqicn-storage for payloads with no AQICN-derived data. The first command queues a payload before sending. The sync command retries pending payloads with stable keys. The refresh command consumes recent eligible Feature Store vintages, rotates through eight metrics at horizons 1 to 24, and retains the incumbent if sample gates, comparison, registration or hash verification fail. The original classical, LSTM and SARIMAX artifacts stay in their versioned local directories. See operator flags for historical Feature Store and LSTM registry workflows.
 
 ```powershell
 .\.venv-hopsworks\Scripts\python.exe -m scripts.sync_hopsworks_features --help
@@ -56,8 +58,6 @@ For the preserved historical inference feature group, start with the 24-row samp
 
 ## GitHub Actions after scheduling authorization
 
-Register an existing Windows self-hosted runner with the aetherix-weather label. Use a dedicated runner for the trusted main branch and a protected agentweather environment. Provision a persistent checkout with the same commit as GITHUB_SHA, a clean tracked tree, the trusted artifacts, PowerShell 7 and .venv. Both workflows verify the checkout before using it. Update the persistent checkout through the normal repository release process when main changes.
+Use the [remaining-work checklist](docs/10PEARLS_REMAINING_WORK.md) for the private baseline path, protected environment, dated budgets and bootstrap. Both jobs run on ubuntu-latest with Python 3.12 and a shared concurrency group. They restore HopsFS state and retain a rolling SQLite window, pending batches, reports, refresh receipts, active artifacts and evaluation cursors. Only the older of two checkpoint slots is rewritten. Each write is downloaded and compared before success. A missing or corrupt latest checkpoint requires operator investigation. Keep the last verified slot and the authentication key available.
 
-Set AETHERIX_WORKSPACE to that absolute checkout path. After approving the schedule, set AETHERIX_ENABLE_SCHEDULES=1. Map OpenWeather, AQICN, Groq and Hopsworks credentials to the workflow's GitHub secrets. Model, project and host values are configuration variables. Set AETHERIX_ALLOW_CLOUD_WRITES=1 and AETHERIX_ALLOW_TRAINING=1 only after separate approval. AETHERIX_ALLOW_AQICN_STORAGE, AETHERIX_ALLOW_OPEN_METEO_MODELED and AETHERIX_ALLOW_FREE_GROQ separately authorize those data and provider choices.
-
-Hourly execution is scheduled at minute 17 UTC. Daily reporting and refresh are scheduled at 01:47 UTC (06:47 PKT). The hourly job evaluates the optional performance-drift trigger. GitHub schedules are best effort. Inspect workflow run summaries and verify the local ledger, retained daily report, cloud read-back and registry activation separately. This checkout has no verified hosted run.
+The hourly run starts at minute 17 UTC. The daily run starts at 01:47 UTC. Job limits are 20 and 30 minutes respectively. Smaller training step timeouts constrain CPU work. Check the actual transfer and materialization cost of a single authorized dispatch before allowing a recurring schedule. If allowances do not fit, leave schedules off.

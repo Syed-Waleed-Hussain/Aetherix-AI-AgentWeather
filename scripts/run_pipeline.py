@@ -31,8 +31,11 @@ def run_hourly(root, db, now, *, modeled=False, groq=False):
     store = DecisionStore(db)
     state = run_workflow(root, store, current=True, source=CurrentForecastSource(root, features),
                          provider=groq_report_layout if groq else None)
-    keys = {(kind, row["source"], row["source_timestamp"]) for kind, row in fetched}
-    canonical = [(kind, row) for kind, row in raw if (kind, row["source"], row["source_timestamp"]) in keys]
+    def identity(kind, row):
+        return kind, row["source"], row["source_timestamp"], row.get("station_id")
+
+    keys = {identity(*entry) for entry in fetched}
+    canonical = [entry for entry in raw if identity(*entry) in keys]
     return canonical, features, state, failures
 
 
@@ -43,10 +46,15 @@ def main():
     parser.add_argument("--out", type=Path, default=ROOT / "outputs/pipeline")
     parser.add_argument("--allow-open-meteo-modeled", action="store_true")
     parser.add_argument("--groq-free", action="store_true")
+    parser.add_argument("--queue-only", action="store_true")
     parser.add_argument("--execute-cloud", action="store_true")
     parser.add_argument("--confirm-write", action="store_true")
     parser.add_argument("--allow-aqicn-storage", action="store_true")
     args = parser.parse_args()
+    from dotenv import load_dotenv
+    load_dotenv(ROOT / ".env", interpolate=False)
+    if args.queue_only and (args.action != "hourly" or args.execute_cloud):
+        parser.error("Queue-only is for local hourly staging.")
     if args.execute_cloud != args.confirm_write:
         parser.error("Use --execute-cloud and --confirm-write together.")
     if args.action == "sync" and not args.execute_cloud:
@@ -62,20 +70,22 @@ def main():
             raw, features, state, failures = run_hourly(ROOT, args.db, now,
                                                          modeled=args.allow_open_meteo_modeled,
                                                          groq=args.groq_free)
-            healthy = state["statuses"]["forecast"] in {"ok", "partial"}
+            healthy = (state["statuses"]["forecast"] == "ok" and len(state["predictions"]) == 192
+                       and "failed" not in state["statuses"].values())
             snapshot = args.out / "last-hourly.json"
             write_json_atomic(snapshot, {"provider_failures": failures, "state": state})
-            if args.execute_cloud:
+            if args.execute_cloud or args.queue_only:
                 # Save the exact payload first. Retries reuse the original IDs.
                 write_json_atomic(outbox / f'{state["request_id"]}.json', export_records(raw, features[-1:], state))
             print(json.dumps({"request_id": state["request_id"], "provider_failures": failures,
                               "predictions": len(state["predictions"]), "agents": state["statuses"]}))
         elif args.action == "report":
             latest = next((run for run in run_history(args.db)
-                           if run["mode"] == "current" and run["forecast_status"] in {"ok", "partial"}), None)
+                           if run["mode"] == "current" and run["forecast_status"] == "ok" and run["completed_at_utc"]), None)
             state = replay(args.db, latest["request_id"]) if latest else {}
             issue = state.get("issue_utc")
-            healthy = bool(issue and now - datetime.fromisoformat(issue) <= timedelta(days=1))
+            healthy = bool(issue and timedelta(0) <= now - datetime.fromisoformat(issue) <= timedelta(days=1)
+                           and len(state.get("predictions", [])) == 192 and state.get("report"))
             if not healthy:
                 print("No successful current forecast issued within the last 24 hours.")
                 return 1
@@ -85,10 +95,13 @@ def main():
             healthy = True
         if args.execute_cloud:
             try:
-                for pending in sorted(outbox.glob("*.json")):
+                for pending in sorted(outbox.glob("*.json"), key=lambda p: p.stat().st_mtime)[:3]:
                     persist(json.loads(pending.read_text(encoding="utf-8")), authorized=True,
                             allow_aqicn_storage=args.allow_aqicn_storage)
                     pending.unlink()
+                if any(outbox.glob("*.json")):
+                    print("More pending batches remain.")
+                    return 2
             except Exception as exc:
                 print(f"Cloud sync incomplete ({type(exc).__name__}). Pending payload retained.")
                 return 2 if healthy else 1

@@ -12,37 +12,56 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  daily:
-    if: github.ref == 'refs/heads/main' && vars.AETHERIX_ENABLE_SCHEDULES == '1'
-    runs-on: [self-hosted, Windows, aetherix-weather]
+  pipeline:
+    if: github.ref == 'refs/heads/main' && ((github.event_name == 'schedule' && vars.AETHERIX_ENABLE_SCHEDULES == '1') || (github.event_name == 'workflow_dispatch' && vars.AETHERIX_ALLOW_DISPATCH == '1')) && vars.AETHERIX_ALLOW_CLOUD_WRITES == '1' && vars.AETHERIX_FREE_RUNNER == '1'
+    runs-on: ubuntu-latest
     environment: agentweather
     timeout-minutes: 30
-    defaults:
-      run:
-        shell: pwsh
     env:
-      AETHERIX_WORKSPACE: ${{ vars.AETHERIX_WORKSPACE }}
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
       AETHERIX_CLOUD: ${{ vars.AETHERIX_ALLOW_CLOUD_WRITES }}
       AETHERIX_TRAIN: ${{ vars.AETHERIX_ALLOW_TRAINING }}
+      AETHERIX_FREE_QUOTA_DATE: ${{ vars.AETHERIX_FREE_QUOTA_DATE }}
+      AETHERIX_FREE_BYTES: ${{ vars.AETHERIX_FREE_BYTES }}
+      AETHERIX_FREE_JOBS: ${{ vars.AETHERIX_FREE_JOBS }}
+      AETHERIX_BASELINE_SHA256: ${{ vars.AETHERIX_BASELINE_SHA256 }}
+      AETHERIX_STATE_KEY: ${{ secrets.AETHERIX_STATE_KEY }}
       HOPSWORKS_API_KEY: ${{ secrets.HOPSWORKS_API_KEY }}
       HOPSWORKS_PROJECT: ${{ vars.HOPSWORKS_PROJECT }}
       HOPSWORKS_HOST: ${{ vars.HOPSWORKS_HOST }}
     steps:
-      - name: Publish the daily report to persistent runner storage and evaluate models
+      - name: Require a current free allowance
         run: |
-          $ErrorActionPreference = 'Stop'
-          Set-Location -LiteralPath $env:AETHERIX_WORKSPACE
-          if ((git rev-parse HEAD) -ne $env:GITHUB_SHA) { throw 'Persistent checkout revision differs from this workflow.' }
-          git diff --quiet HEAD --
-          if ($LASTEXITCODE -ne 0) { throw 'Persistent checkout has modified tracked files.' }
-          & .\.venv\Scripts\python.exe -m scripts.run_pipeline report
-          $reportExit = $LASTEXITCODE
-          if ($env:AETHERIX_CLOUD -eq '1' -and $env:AETHERIX_TRAIN -eq '1') {
-            & .\.venv\Scripts\python.exe -m scripts.train_feature_store --trigger daily --execute-training --execute-cloud --confirm-write
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          }
-          exit $reportExit
-      - name: Report daily pipeline failure
+          test "$AETHERIX_CLOUD" = 1
+          test "$AETHERIX_FREE_QUOTA_DATE" = "$(date -u +%F)"
+          test "$AETHERIX_FREE_BYTES" -gt 0
+          test "$AETHERIX_FREE_JOBS" -gt 0
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install CPU inference and cloud clients
+        run: |
+          python -m pip install --no-cache-dir -r requirements.txt -r requirements-day5-hopsworks.txt scikit-learn==1.9.1
+          python -m pip check
+      - name: Restore trusted baseline and signed state
+        id: restore
+        env:
+          AETHERIX_BOOTSTRAP: ${{ github.event_name == 'workflow_dispatch' && vars.AETHERIX_BOOTSTRAP || '0' }}
+        run: python -m scripts.managed_state restore
+      - name: Publish recent complete report
+        run: python -m scripts.run_pipeline report
+      - name: Evaluate daily refresh
+        if: always() && !cancelled() && steps.restore.outcome == 'success' && env.AETHERIX_TRAIN == '1'
+        timeout-minutes: 10
+        run: python -m scripts.train_feature_store --trigger daily --execute-training --execute-cloud --confirm-write
+      - name: Persist and verify updated state
+        if: always() && steps.restore.outcome == 'success'
+        run: python -m scripts.managed_state save --confirm-write
+      - name: Report pipeline failure
         if: failure()
-        run: |
-          'Daily report or model refresh failed. The current champion remains active if refresh did not complete.' >> $env:GITHUB_STEP_SUMMARY
+        run: echo 'Review provider coverage, remaining quota and the last verified checkpoint.' >> "$GITHUB_STEP_SUMMARY"

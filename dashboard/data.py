@@ -41,11 +41,15 @@ def run_history(path: Path) -> list[dict]:
         """SELECT request_id, json_extract(state_json, '$.mode'),
                   json_extract(state_json, '$.issue_utc'),
                   json_extract(state_json, '$.completed_at_utc'),
-                  json_extract(state_json, '$.statuses.forecast')
+                  json_extract(state_json, '$.statuses.forecast'),
+                  json_extract(state_json, '$.drift.status'),
+                  json_extract(state_json, '$.llm_audit.failure'),
+                  json_extract(state_json, '$.llm_audit.latency_ms')
            FROM agent_steps WHERE rowid IN (SELECT MAX(rowid) FROM agent_steps GROUP BY request_id)
            ORDER BY rowid DESC LIMIT 50""",
     )
-    keys = ("request_id", "mode", "issue_utc", "completed_at_utc", "forecast_status")
+    keys = ("request_id", "mode", "issue_utc", "completed_at_utc", "forecast_status",
+            "drift_status", "llm_failure", "llm_latency_ms")
     return [dict(zip(keys, row)) for row in rows]
 
 

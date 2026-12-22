@@ -95,8 +95,14 @@ def aqicn(session, now):
     except (TypeError, KeyError, ValueError):
         raise ProviderUnavailable("aqicn_invalid_timestamp") from None
     row = _observation(stamp.timestamp(), now, "aqicn")
-    aqi = _value(body.get("aqi"), 0, 1000)
+    raw_aqi = body.get("aqi")
+    if isinstance(raw_aqi, str) and raw_aqi.isascii() and raw_aqi.isdigit() and len(raw_aqi) <= 4:
+        raw_aqi = int(raw_aqi)
+    aqi = _value(raw_aqi, 0, 1000)
     if aqi is None:
         raise ProviderUnavailable("aqicn_invalid_aqi")
     # Individual AQICN pollutant indices are dimensionless, not concentrations.
-    return row | {"us_aqi": aqi, "station_id": body.get("idx")}
+    station = body.get("idx")
+    if type(station) is not int or station <= 0:
+        raise ProviderUnavailable("aqicn_invalid_station")
+    return row | {"us_aqi": aqi, "station_id": station}

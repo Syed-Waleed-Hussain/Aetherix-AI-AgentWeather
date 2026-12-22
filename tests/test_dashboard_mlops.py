@@ -156,15 +156,15 @@ def test_workflow_yaml_requires_approved_runner_and_write_flags(file, command):
     assert document["concurrency"]["cancel-in-progress"] == "false"
     job = next(iter(document["jobs"].values()))
     assert int(job["timeout-minutes"]) <= 30
-    assert "self-hosted" in job["runs-on"]
+    assert job["runs-on"] == "ubuntu-latest"
     assert job["environment"] == "agentweather"
     assert "refs/heads/main" in job["if"] and "AETHERIX_ENABLE_SCHEDULES == '1'" in job["if"]
-    script = job["steps"][0]["run"]
+    script = "\n".join(step.get("run", "") for step in job["steps"])
     assert f"-m scripts.run_pipeline {command}" in script
-    assert "AETHERIX_CLOUD -eq '1'" in script and "AETHERIX_TRAIN -eq '1'" in script
+    assert "AETHERIX_CLOUD" in script and "AETHERIX_TRAIN" in json.dumps(job)
     assert "--execute-training --execute-cloud --confirm-write" in script
-    assert "GITHUB_SHA" in script and "git diff --quiet HEAD" in script
-    assert job["steps"][1]["if"] == "failure()"
+    assert "scripts.managed_state restore" in script and "scripts.managed_state save --confirm-write" in script
+    assert job["steps"][-1]["if"] == "failure()"
     assert all(value.startswith("${{ secrets.") for name, value in job["env"].items()
                if name.endswith(("_KEY", "_TOKEN")))
     assert not any(word in json.dumps(job) for word in ("upload-artifact", "git push", "train_baselines"))
@@ -182,6 +182,9 @@ def test_streamlit_renders_all_sections_and_plotly_metrics(tmp_path, monkeypatch
                         SimpleNamespace(new_event_loop=asyncio.BaseEventLoop))
     path = tmp_path / "decisions.sqlite3"
     state = run_workflow(tmp_path, DecisionStore(path), synthetic=True)
+    with sqlite3.connect(path) as db:
+        db.execute("""UPDATE agent_steps SET state_json=json_set(state_json,
+                   '$.llm_audit.failure', 'groq_rate_limited', '$.llm_audit.latency_ms', 125) WHERE step=4""")
     snapshot = tmp_path / "snapshot.json"
     snapshot.write_text(json.dumps(state), encoding="utf-8")
     monkeypatch.setenv("AETHERIX_SNAPSHOT_PATH", str(snapshot))
@@ -192,6 +195,8 @@ def test_streamlit_renders_all_sections_and_plotly_metrics(tmp_path, monkeypatch
     for page in app.sidebar.radio[0].options[1:]:
         app.sidebar.radio[0].set_value(page).run()
         assert not app.exception
+        if page == app.sidebar.radio[0].options[-1]:
+            assert any(item.value == "Failed LLM calls" for item in app.subheader)
         if page == "24-Hour Forecast":
             for metric in METRICS:
                 app.selectbox(key="forecast_metric").set_value(metric).run()

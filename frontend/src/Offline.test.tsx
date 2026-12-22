@@ -3,6 +3,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, expect, it, vi } from 'vitest'
 import Dashboard from './Dashboard'
+import { Operations } from './Diagnostics'
+import { archivedRun } from './data'
 
 vi.mock('./data', async (importOriginal) => ({
   ...await importOriginal<typeof import('./data')>(), apiBase: 'http://127.0.0.1:8000',
@@ -26,4 +28,12 @@ it('falls back to the archive when the workspace response is malformed', async (
   render(<QueryClientProvider client={client}><MemoryRouter initialEntries={['/agents']}><Dashboard /></MemoryRouter></QueryClientProvider>)
   expect(await screen.findByText(/local API unavailable/i)).toBeVisible()
   expect(screen.getByText('HISTORICAL')).toBeVisible()
+})
+
+it('exposes failed Groq calls with sanitized timing in agent operations', () => {
+  render(<MemoryRouter><Operations run={archivedRun} online select={vi.fn()} history={[
+    { request_id: 'recorded', mode: 'current', llm_failure: 'groq_rate_limited', llm_latency_ms: 125 },
+  ]} /></MemoryRouter>)
+  expect(screen.getByRole('heading', { name: 'Failed LLM calls' })).toBeVisible()
+  expect(screen.getByText(/rate limited.*125 ms/i)).toBeVisible()
 })

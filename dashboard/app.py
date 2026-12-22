@@ -270,6 +270,10 @@ def monitoring_page(state, history, snapshot):
         st.caption("Last successful local forecast · " + local_time(latest["completed_at_utc"] if latest else None))
     if history:
         st.dataframe(history, hide_index=True)
+    failures = [row for row in history if row.get("llm_failure")]
+    if failures:
+        st.subheader("Failed LLM calls")
+        st.dataframe(failures, hide_index=True)
     st.subheader("Decision trail")
     if state.get("decisions"):
         st.dataframe(state["decisions"], hide_index=True)

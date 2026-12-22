@@ -15,6 +15,24 @@ function open(path = '/') {
 }
 
 describe('archived weather workspace', () => {
+  it('keeps the landing forecast synchronized with the selected Karachi hour', () => {
+    open()
+    const summary = screen.getByRole('region', { name: 'Karachi weather forecast' })
+    const hours = screen.getByRole('region', { name: 'Hourly temperature' })
+    const previous = within(hours).getByRole('button', { name: 'Previous hour' })
+    fireEvent.click(within(hours).getByRole('button', { name: /00:00/ }))
+    expect(previous).toBeDisabled()
+    fireEvent.click(within(hours).getByRole('button', { name: 'Next hour' }))
+    expect(previous).toBeEnabled()
+    const point = series(archivedRun, 'temperature_c')[1]
+    expect(within(summary).getByText(localTime(point.valid_at_utc))).toBeVisible()
+    expect(within(summary).getByText(number('temperature_c', point.value))).toBeVisible()
+    expect(within(summary).getAllByRole('definition').map(item => item.textContent)).toEqual(
+      (['relative_humidity_percent', 'wind_speed_kmh', 'us_aqi'] as const).map(key =>
+        number(key, series(archivedRun, key)[1].value) + ' ' + metrics[key][1]),
+    )
+  })
+
   it('renders the landing, reduced-motion artwork and dashboard navigation', async () => {
     open()
     expect(screen.getByRole('heading', { name: /intelligence beyond the forecast/i })).toBeVisible()

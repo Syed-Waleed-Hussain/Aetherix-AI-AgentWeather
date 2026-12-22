@@ -556,6 +556,9 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Remote offline row count: {count}; sample and all existing rows verified.")
         return 0
 
+    if args.execute:
+        from aetherix_weather.quota import reserve
+        reserve(payload_bytes, (len(selected) + FULL_BATCH_SIZE - 1) // FULL_BATCH_SIZE)
     if not args.execute:
         print("Execution: dry run only; no Hopsworks connection or remote writes.")
         if args.sample:

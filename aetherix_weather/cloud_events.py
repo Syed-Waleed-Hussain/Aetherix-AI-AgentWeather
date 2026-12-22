@@ -2,6 +2,8 @@
 
 import hashlib
 import json
+from time import sleep
+from .quota import reserve
 
 import pandas as pd
 
@@ -26,6 +28,8 @@ def export_records(raw, features, state):
     groups = {name: [] for name in GROUPS}
     for kind, row in raw:
         identity = "|".join((kind, row["source"], row["source_timestamp"]))
+        if row.get("station_id") is not None:
+            identity += f'|{row["station_id"]}'
         groups["raw_observations"].append(event(identity, row["timestamp_utc"], row | {"kind": kind}))
     for row in features:
         stamp = row["timestamp_utc"]
@@ -36,6 +40,7 @@ def export_records(raw, features, state):
         groups["forecast_ledger"].append(event(identity, issue, row | {
             "request_id": request_id, "issue_utc": issue, "issued_at_utc": state["decisions"][0]["finished_at_utc"],
             "mode": state["mode"], "sources": state["model_provenance"].get("sources", {}),
+            "feature_event_id": groups["processed_features"][-1]["event_id"] if features else None,
         }))
     for row in state["decisions"]:
         groups["agent_log"].append(event(f'{request_id}|{row["agent"]}', row["finished_at_utc"], row | {
@@ -55,6 +60,7 @@ def persist(groups, *, authorized=False, allow_aqicn_storage=False):
     if not allow_aqicn_storage and any('"aqicn"' in item["record_json"]
                                       for records in groups.values() for item in records):
         raise PermissionError("Confirm AQICN data storage rights before syncing station-derived records.")
+    reserve(len(json.dumps(groups).encode()), sum(bool(rows) for rows in groups.values()))
     from hsfs.feature import Feature
 
     project = _connect_to_project()
@@ -63,30 +69,51 @@ def persist(groups, *, authorized=False, allow_aqicn_storage=False):
         if not rows:
             continue
         name = GROUPS[kind]
-        frame = pd.DataFrame(rows).drop_duplicates("event_id")
+        frame = pd.DataFrame(rows).drop_duplicates()
+        if not frame["event_id"].is_unique:
+            raise ValueError("Conflicting event IDs.")
         frame["event_timestamp"] = pd.to_datetime(frame["event_timestamp"], utc=True, format="mixed")
         group = _quiet_sdk_call(lambda: fs.get_or_create_feature_group(
             name=name, version=1, primary_key=["event_id"], event_time="event_timestamp",
             online_enabled=False, time_travel_format="HUDI", stream=True, statistics_config=False,
             features=[Feature(name=key, type=value) for key, value in COLUMNS.items()],
         ))
+        if (list(group.primary_key) != ["event_id"] or group.event_time != "event_timestamp"
+                or group.online_enabled is not False or group.time_travel_format != "HUDI"
+                or group.stream is not True or getattr(group, "sink_enabled", False)
+                or getattr(group, "transformation_functions", ())
+                or {f.name: f.type for f in group.features} != COLUMNS):
+            raise ValueError("Incompatible event group.")
         _quiet_sdk_call(lambda: group.insert(
             frame, overwrite=False, operation="upsert", storage="offline",
             write_options={"start_offline_materialization": True, "wait_for_job": True,
                            "wait_for_online_ingestion": False},
         ))
-        existing = _quiet_sdk_call(lambda: group.filter(
-            group.event_timestamp >= frame["event_timestamp"].min().to_pydatetime()
-        ).read(dataframe_type="pandas"))
-        values = existing.set_index("event_id")["record_json"]
-        if not values.index.is_unique or any(values.get(row.event_id) != row.record_json
-                                             for row in frame.itertuples(index=False)):
+        for delay in (0, 2, 5):
+            if delay:
+                sleep(delay)
+            existing = _quiet_sdk_call(lambda: group.filter(
+                (group["event_timestamp"] >= frame["event_timestamp"].min().floor("s").to_pydatetime())
+                & (group["event_timestamp"] <= frame["event_timestamp"].max().ceil("s").to_pydatetime())
+            ).read(dataframe_type="pandas"))
+            if verified(frame, existing):
+                break
+        else:
             raise ValueError(f"Offline read-back verification failed for {name}.")
+
+
+def verified(expected, actual):
+    if actual.empty or not actual["event_id"].is_unique:
+        return False
+    indexed = actual.set_index("event_id").reindex(expected["event_id"])
+    stamps = pd.to_datetime(indexed["event_timestamp"], utc=True, format="mixed")
+    return (indexed["record_json"].tolist() == expected["record_json"].tolist()
+            and stamps.dt.floor("ms").tolist() == expected["event_timestamp"].dt.floor("ms").tolist())
 
 
 def read_events(fs, kind, since=None):
     group = _quiet_sdk_call(lambda: fs.get_feature_group(GROUPS[kind], version=1))
-    query = group if since is None else group.filter(group.event_timestamp >= since)
+    query = group if since is None else group.filter(group["event_timestamp"] >= since)
     frame = _quiet_sdk_call(lambda: query.read(dataframe_type="pandas"))
     return [(row.event_id, json.loads(row.record_json)) for row in frame.itertuples(index=False)]
 

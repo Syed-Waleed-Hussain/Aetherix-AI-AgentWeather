@@ -69,7 +69,8 @@ def persist_raw(db_path: Path, rows: list, start: str, end: str) -> list:
             kind TEXT, source TEXT, utc_hour TEXT, source_timestamp TEXT, row_json TEXT NOT NULL,
             PRIMARY KEY (kind, source, utc_hour, source_timestamp))""")
         db.executemany("INSERT OR IGNORE INTO raw_observations VALUES (?,?,?,?,?)", [
-            (kind, row["source"], row["timestamp_utc"], row["source_timestamp"], json.dumps(row, allow_nan=False))
+            (kind, row["source"] + (f'|{row["station_id"]}' if row.get("station_id") is not None else ""),
+             row["timestamp_utc"], row["source_timestamp"], json.dumps(row, allow_nan=False))
             for kind, row in rows
         ])
         return [(kind, json.loads(payload)) for kind, payload in db.execute(
@@ -94,20 +95,28 @@ def fuse(rows, start, end, allow_modeled):
     for kind, row in rows:
         if row["source"] == "open_meteo_modeled" and not allow_modeled:
             continue
-        key = (kind, pd.Timestamp(row["timestamp_utc"]))
+        observed = pd.Timestamp(row["source_timestamp"])
+        hour = pd.Timestamp(row["timestamp_utc"])
+        if observed.tzinfo is None or observed.floor("h") != hour:
+            raise ValueError("Provider observation and UTC bucket disagree.")
+        key = (kind, hour)
         candidates.setdefault(key, []).append(row)
 
     def ordered(kind, columns):
         output = []
         for stamp in stamps:
             group = sorted(candidates.get((kind, stamp), []),
-                           key=lambda r: (PRIORITY[r["source"]], r["source_timestamp"]), reverse=True)
-            row = {"timestamp_utc": stamp.isoformat(), "field_sources": {}}
+                           key=lambda r: (PRIORITY[r["source"]], pd.Timestamp(r["source_timestamp"])), reverse=True)
+            row = {"timestamp_utc": stamp.isoformat(), "field_sources": {}, "field_lineage": {}}
             for column in columns:
                 candidate = next((item for item in group if item.get(column) is not None), None)
                 if candidate is not None:
                     row[column] = candidate[column]
                     row["field_sources"][column] = candidate["source"]
+                    row["field_lineage"][column] = {
+                        key: candidate[key] for key in ("source", "source_timestamp", "ingested_at_utc", "station_id")
+                        if key in candidate
+                    }
             if group:
                 row.update({key: group[0][key] for key in ("source", "source_timestamp", "ingested_at_utc")})
                 row["source"] = "+".join(sorted(set(row["field_sources"].values())))
@@ -119,6 +128,7 @@ def fuse(rows, start, end, allow_modeled):
     aligned, _ = align_hourly(weather, air)
     for row, weather_row, air_row in zip(aligned, weather, air):
         row["field_sources"] = weather_row["field_sources"] | air_row["field_sources"]
+        row["field_lineage"] = weather_row["field_lineage"] | air_row["field_lineage"]
         row["uv_index_source"] = row["field_sources"].get("uv_index")
     return create_features(handle_missing(aligned, max_forward_fill_hours=0)[0])
 
@@ -139,13 +149,16 @@ class CurrentForecastSource(LocalForecastSource):
         modeled = any("open_meteo_modeled" in row["field_sources"].values() for row in self.records)
         mode = "current_modeled_inputs" if modeled else "current_observed_inputs"
         result = self.forecast_frame(self.recent, len(self.recent) - 1, horizon, mode)
-        result["model_provenance"]["sources"] = sources
+        result["model_provenance"].update(
+            sources=sources, field_lineage=self.records[-1]["field_lineage"],
+            provider_failures=self.records[-1].get("provider_failures", {}),
+        )
         return result
 
     def monitor(self, store):
         current = self.recent.copy()
         train_end = self.metadata["split"]["train_end_index_exclusive"]
-        features = _feature_drift(self.frame.iloc[:train_end], current)
+        features = _feature_drift(self.frame.iloc[:train_end], current.loc[self.recent["field_sources"].map(bool)])
         # Modeled estimates and absent provider fields are excluded as observed truth.
         for metric in WEATHER.values():
             is_observed = [row["field_sources"].get(metric) == "openweather" for row in self.records]
@@ -167,13 +180,14 @@ class CurrentForecastSource(LocalForecastSource):
         archive = archive.drop_duplicates(["metric", "forecast_horizon_hours", "target_time_utc", "model_dataset"])
         original = archive.loc[archive["model_dataset"].eq(self.dataset_hash)]
         errors = _forecast_error_checks(original, current, self.selections)
-        if self.refresh:
-            _, receipt = self.refresh
+        for key, active in self.refreshes.items():
+            if not active:
+                continue
+            _, receipt = active
             refreshed = archive.loc[archive["model_dataset"].eq(receipt["training_rows_sha256"])
                                     & archive["target_time_utc"].gt(receipt["last_observed_utc"])]
-            selections = {("temperature_c", 24): {
+            errors.extend(_forecast_error_checks(refreshed, current, {key: {
                 "selected_model": receipt["model"], "validation_score": receipt["validation_score"],
-                "selection_metric": "mae",
-            }}
-            errors.extend(_forecast_error_checks(refreshed, current, selections))
+                "selection_metric": receipt.get("selection_metric", "mae"),
+            }}))
         return drift_result(features, errors, current["timestamp_utc"].iloc[-1])

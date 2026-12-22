@@ -2,7 +2,7 @@
 
 Karachi weather and air-quality forecasting with a React, Three.js and GSAP frontend, a loopback FastAPI service, and a legacy Streamlit dashboard. The four LangGraph agents issue forecasts, evaluate advisories, write reports and monitor drift.
 
-The bundled demonstration is a historical forecast issued at 18:00 UTC on 11 November 2026. The audit verified local historical inference and recorded-input current-pipeline execution. The live provider, Hopsworks, production scheduling and public dashboard checks remain open.
+The bundled demonstration is a historical forecast issued at 18:00 UTC on 11 November 2026. The 22 December audit verified 192 current predictions using explicitly enabled live Open-Meteo modeled inputs and matched 24 historical Hopsworks rows. Named provider calls, cloud publication, hosted execution and the signed-out dashboard remain open.
 
 ## Start locally
 
@@ -26,6 +26,8 @@ React starts with the bundled forecast, matched model scores, EDA and SHAP. To c
 
 Set AETHERIX_MODE=snapshot for the Streamlit read-only demonstration. Restore the trusted ignored data/ and artifacts/ directories to reproduce offline model inference. The core paths are data/processed/features.csv, artifacts/day3_5/selected_models.json, artifacts/day3_5/selected_models.joblib, artifacts/day3_5/test_predictions.csv and artifacts/day5c/champion_selection.json. Use trusted joblib files because loading one runs pickle deserialization. The bundled views work without these files.
 
+For the verified inference bundle, obtain outputs/baseline.zip from the trusted project owner privately. In a clean checkout, put it at that same ignored path. Set AETHERIX_BASELINE_SHA256 from the independently trusted digest in the [audit](docs/10PEARLS_COMPLIANCE_AUDIT.md) and run `python -m scripts.managed_state install` with the project environment. Installation refuses occupied paths. The four-file bundle supports inference and current drift. The optional test_predictions.csv supplies archived error checks. An owner with validated artifacts can create a new bundle using `python -m scripts.managed_state package` and distribute its new digest separately. Keep the archive and model files out of Git.
+
 ```powershell
 .\.venv\Scripts\python.exe -m scripts.run_agents --db outputs/agents/decisions.sqlite3
 .\.venv\Scripts\python.exe -m scripts.explain_models
@@ -36,7 +38,7 @@ For PyTorch checkpoint verification or LSTM development, install the CPU package
 
 ## Current data and scheduling
 
-Export OPENWEATHER_API_KEY and AQICN_API_TOKEN into the runner process. The hourly command collects normalized samples into SQLite, computes point-in-time features, invokes the graph and retains the decisions and issued predictions. If a required source fails, coverage is reported per metric. The modeled fallback is an explicit option and is labeled in the dashboard.
+Set OPENWEATHER_API_KEY and AQICN_API_TOKEN in the runner process or ignored root .env. The hourly command collects normalized samples into SQLite, computes point-in-time features, invokes the graph and retains the decisions and issued predictions. If a required source fails, coverage is reported per metric. The modeled fallback is an explicit option and is labeled in the dashboard.
 
 ```powershell
 .\.venv\Scripts\python.exe -m scripts.run_pipeline hourly
@@ -47,4 +49,4 @@ The historical archive uses Open-Meteo weather and CAMS-based air quality. The c
 
 Optional free-tier Groq layout selection uses GROQ_API_KEY, GROQ_MODEL and --groq-free. The report remains grounded in verified graph state. Only the fixed prompt, accepted layout, latency and sanitized error categories enter the audit. [Groq tier limits](https://console.groq.com/docs/rate-limits)
 
-[Deployment and operating guide](DEPLOYMENT_GUIDE.md) covers approved Hopsworks writes, self-hosted GitHub Actions, and public snapshot hosting. See the [compliance matrix](docs/10PEARLS_COMPLIANCE_AUDIT.md), [verification record](FINAL_VERIFICATION.md) and [remaining work](docs/10PEARLS_REMAINING_WORK.md).
+[Deployment and operating guide](DEPLOYMENT_GUIDE.md) covers approved Hopsworks writes, GitHub-hosted Actions, and public snapshot hosting. See the [compliance matrix](docs/10PEARLS_COMPLIANCE_AUDIT.md), [verification record](FINAL_VERIFICATION.md) and [remaining work](docs/10PEARLS_REMAINING_WORK.md).

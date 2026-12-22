@@ -162,6 +162,12 @@ export function Operations({ run, history, online, select }: { run: Run; history
     </section>
     {online && <section className="panel" data-enter><div className="panel-head"><div><p className="eyebrow">REPLAY</p><h2>Saved runs</h2></div></div>{history?.length ? <div className="table-wrap"><table><thead><tr><th>Run</th><th>Forecast issue</th><th>Mode</th><th>Forecast</th></tr></thead>
       <tbody>{history.map(item => item.request_id && <tr key={item.request_id}><td><button className="text-button" onClick={() => select(item.request_id!)}>{item.request_id.slice(0, 8)}</button></td><td>{localTime(item.issue_utc)}</td><td>{item.mode}</td><td><Badge status={item.forecast_status ?? undefined} /></td></tr>)}</tbody></table></div> : <Empty>No saved runs are available.</Empty>}</section>}
+    {history?.some(item => item.llm_failure) && <section className="panel">
+      <h2>Failed LLM calls</h2>
+      {history.filter(item => item.llm_failure).map(item => <p key={item.request_id}>
+        {localTime(item.completed_at_utc)} · Groq · {friendly(item.llm_failure)} · {item.llm_latency_ms} ms · Deterministic fallback
+      </p>)}
+    </section>}
     <Drift run={run} />
   </>
 }

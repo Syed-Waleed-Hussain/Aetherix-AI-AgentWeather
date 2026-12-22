@@ -76,6 +76,9 @@ def test_current_fusion_and_forecast_audit(tmp_path):
     strict = fuse(stored, begin, ISSUE, False)[-1]
     records = fuse(stored, begin, ISSUE, True)
     assert strict["uv_index"] is None
+    assert records[-1]["field_lineage"]["uv_index"]["source"] == "open_meteo_modeled"
+    with pytest.raises(ValueError, match="UTC bucket"):
+        fuse([("weather", real | {"source_timestamp": begin.isoformat()})], begin, ISSUE, True)
     assert records[-1]["temperature_c"] == 30 and records[-1]["uv_index"] == 5
     assert records[-1]["field_sources"] == {
         "temperature_c": "openweather", "uv_index": "open_meteo_modeled", "us_aqi": "aqicn",
@@ -183,7 +186,12 @@ def test_training_on_a_common_purged_cohort_and_registry_gate(tmp_path):
     assert candidate(source, rows, {})[0]["status"] == "no_observed_temperature_targets"
 
 
-def test_registry_round_trip_failure_preserves_activation_receipt(tmp_path):
+def test_registry_round_trip_failure_preserves_activation_receipt(tmp_path, monkeypatch):
+    monkeypatch.setattr("scripts.train_feature_store.reserve", lambda *_: None)
+    evidence = {"validation_score": 0.5, "selection_metric": "mae", "metric": "temperature_c",
+                "status": "validated_candidate", "validation": 24, "validation_timestamps_sha256": "fixture",
+                "incumbent_metrics": {"mae": 1}, "candidates": {"ridge": {"mae": 0.5}},
+                "model": "ridge", "horizon": 24}
     class Registry:
         def __init__(self):
             self.payload = None
@@ -201,6 +209,7 @@ def test_registry_round_trip_failure_preserves_activation_receipt(tmp_path):
             return self
 
         def save(self, path):
+            self.metadata = (Path(path) / "metadata.json").read_bytes()
             self.payload = (Path(path) / "candidate.joblib").read_bytes()
             return self
 
@@ -212,6 +221,7 @@ def test_registry_round_trip_failure_preserves_activation_receipt(tmp_path):
             (Path(directory) / "candidate.joblib").write_bytes(
                 b"invalid model download" if self.fail_readback else self.payload
             )
+            (Path(directory) / "metadata.json").write_bytes(self.metadata)
             return directory
 
     registry = Registry()
@@ -219,11 +229,11 @@ def test_registry_round_trip_failure_preserves_activation_receipt(tmp_path):
     receipt.write_text('{"artifact":"previous.joblib"}', encoding="utf-8")
     estimator = Ridge().fit(pd.DataFrame({"temperature_c": [20, 25, 30]}), [18, 23, 31])
     with pytest.raises(ValueError, match="digest differs"):
-        register_and_activate(registry, tmp_path, {"validation_score": 0.5}, estimator, authorized=True)
+        register_and_activate(registry, tmp_path, evidence, estimator, authorized=True)
     assert json.loads(receipt.read_text())["artifact"] == "previous.joblib"
     assert not list(tmp_path.glob("*.joblib"))
     registry.fail_readback = False
-    register_and_activate(registry, tmp_path, {"validation_score": 0.5}, estimator, authorized=True)
+    register_and_activate(registry, tmp_path, evidence, estimator, authorized=True)
     active = json.loads(receipt.read_text())
     assert active["registry_version"] == 3 and (tmp_path / active["artifact"]).is_file()
 

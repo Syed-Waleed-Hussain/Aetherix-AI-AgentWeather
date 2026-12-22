@@ -94,6 +94,9 @@ def main(argv: list[str] | None = None) -> int:
             print(f"Verified local LSTM checkpoint, SHA-256: {digest}")
             print(f"Registry metadata: {args.output}")
             print(f"Champion manifest: {manifest_path} ({len(manifest['decisions'])} decisions)")
+            if args.execute:
+                from aetherix_weather.quota import reserve
+                reserve(sum(item.stat().st_size for item in package.iterdir()), 1)
             if args.check_remote or args.execute:
                 project = _connect_to_project()
                 try:
