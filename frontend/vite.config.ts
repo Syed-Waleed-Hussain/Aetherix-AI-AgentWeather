@@ -5,7 +5,7 @@ import react from '@vitejs/plugin-react'
 import tailwind from '@tailwindcss/vite'
 
 const snapshotId = 'virtual:aetherix-snapshot'
-const snapshotPath = new URL('../dashboard/demo_snapshot.json', import.meta.url)
+const snapshotPath = new URL('./src/data/demo_snapshot.json', import.meta.url)
 
 export default defineConfig({
   plugins: [
