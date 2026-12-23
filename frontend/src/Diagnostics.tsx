@@ -6,8 +6,8 @@ import {
   type Cohort, type Evaluation, type Metric, type Mlops as MlopsData, type Run, type RunSummary, type Score,
 } from './data'
 import { AgentFlow, Badge, Empty, Heading, JsonDetails, Provenance, providerNames } from './ViewParts'
-import edaSnapshot from '../../dashboard/eda_summary.json'
-import shapSnapshot from '../../dashboard/shap_summary.json'
+import edaSnapshot from './data/eda_summary.json'
+import shapSnapshot from './data/shap_summary.json'
 
 const evidenceLabels: Record<string, string> = {
   pm2_5_ug_m3: 'PM2.5 (µg/m³)', precipitation_mm: 'Precipitation (mm)',
