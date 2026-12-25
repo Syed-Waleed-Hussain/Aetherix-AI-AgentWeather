@@ -2,7 +2,9 @@
 
 [Vercel dashboard](https://aetherix-ai.vercel.app/) · [Streamlit dashboard](https://aetherix-ai-agentweather-ehmuptrinjmjlnjuhnunin.streamlit.app/)
 
-[Technical report](FINAL_PROJECT_REPORT.md) · [Verification and limitations](FINAL_VERIFICATION.md) · [GitHub Actions](https://github.com/Syed-Waleed-Hussain/Aetherix-AI-AgentWeather/actions)
+**Historical demos.** Both public dashboards show the November snapshot. The December forecast ran locally.
+
+[Submission checklist](docs/FINAL_SUBMISSION_CHECKLIST.md) | [Technical report](FINAL_PROJECT_REPORT.md) · [Verification and limitations](FINAL_VERIFICATION.md) · [GitHub Actions](https://github.com/Syed-Waleed-Hussain/Aetherix-AI-AgentWeather/actions)
 
 AETHERIX forecasts the next 24 hours for Karachi. Each hour includes temperature, humidity, precipitation amount, rain probability, wind speed, wind direction, UV index and US AQI. Four LangGraph agents share forecasts, issue rule-based alerts for three audiences, write a weather report and check drift.
 

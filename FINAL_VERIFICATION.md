@@ -21,7 +21,7 @@ The local evidence files `outputs/live-test/last-hourly.json` and `outputs/agent
 
 | Check | Result |
 |---|---|
-| Python suite | 153 passed, 1 skipped. The opt-in Hopsworks live read was disabled. |
+| Python suite | Earlier full suite before the smoke tests were added: 153 passed, 1 skipped. Final focused rerun: 28 passed. The opt-in Hopsworks live read was disabled. |
 | Frontend | 15 Vitest tests passed. TypeScript and the Vite production build passed. |
 | Model quality | Recalculated +24-hour scores and threshold counts from 2,594 archived cases per metric. The [report](FINAL_PROJECT_REPORT.md) includes precipitation R² of −0.5071 and 211 missed humidity exceedances. |
 | Explainability | Ridge SHAP for wind speed and AQI used 64 background and 64 test rows each. Both maximum additivity errors were below 5 × 10⁻¹⁴. |
@@ -38,7 +38,7 @@ git diff --check
 
 ## Hosted execution and outstanding checks
 
-The [public repository](https://github.com/Syed-Waleed-Hussain/Aetherix-AI-AgentWeather) showed commit `8b80ad5` during the audit. [Push CI passed](https://github.com/Syed-Waleed-Hussain/Aetherix-AI-AgentWeather/actions/runs/51264111671). Eight [hourly](https://github.com/Syed-Waleed-Hussain/Aetherix-AI-AgentWeather/actions/runs/51714402776) and three [daily](https://github.com/Syed-Waleed-Hussain/Aetherix-AI-AgentWeather/actions/runs/51752620900) scheduled runs were skipped. GitHub-hosted Ubuntu jobs have yet to demonstrate ingestion, report publication, checkpoint recovery or training.
+The [public repository](https://github.com/Syed-Waleed-Hussain/Aetherix-AI-AgentWeather) was at `a537e9f`. [Push CI](https://github.com/Syed-Waleed-Hussain/Aetherix-AI-AgentWeather/actions/runs/51776335621) passed both test and frontend jobs. No schedule or manual dispatch was recorded for this commit at review. On `8b80ad5`, nine [hourly](https://github.com/Syed-Waleed-Hussain/Aetherix-AI-AgentWeather/actions/runs/51771120210) and three [daily](https://github.com/Syed-Waleed-Hussain/Aetherix-AI-AgentWeather/actions/runs/51752620900) runs were skipped. See the [submission checklist](docs/FINAL_SUBMISSION_CHECKLIST.md) for gates and the local-only pilot dependencies.
 
 Hopsworks SDK 5.2.3 targets `aetherix_agentweather`. The previously verified 24 rows belong to the historical Feature Group only. A fresh sandbox inventory failed at login with `ConnectionError`. Production event counts, registry activation and live dashboard updates remain unverified.
 

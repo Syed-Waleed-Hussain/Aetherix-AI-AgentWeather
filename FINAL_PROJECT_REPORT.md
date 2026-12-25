@@ -80,7 +80,7 @@ The input checks flag a Kolmogorov–Smirnov statistic of at least 0.25 or a mis
 
 ## Automation and release status
 
-GitHub-hosted Ubuntu workflows are configured for minute 17 hourly and 01:47 UTC daily. The hourly path collects data, runs the graph and queues cloud events. The daily report step saves a recent complete report. All 11 scheduled runs reviewed for commit `8b80ad5` were skipped. The workflow gates include explicit permissions and a dated quota budget that expires at UTC midnight.
+GitHub-hosted Ubuntu workflows are configured for minute 17 hourly and 01:47 UTC daily. The hourly path collects data, runs the graph and queues cloud events. The daily report step saves a recent complete report. All 12 scheduled runs reviewed for commit `8b80ad5` were skipped. Push CI passed on `a537e9f`, which had no scheduled run at the final check. The workflow gates include explicit permissions and a dated quota budget that expires at UTC midnight.
 
 The refresh script can evaluate 192 metric and horizon combinations using recent Feature Store rows. It limits work by time, resumes from a cursor and permits at most two promotions per run. Performance drift narrows evaluation to affected models. Training needs at least 48 training and 24 unseen validation labels, including wet and dry cases for rain. Activation requires strict improvement on matched validation data and a verified registry download. Daily refresh, team notification and drift-triggered training still need hosted evidence.
 
