@@ -31,6 +31,147 @@ from scripts.train_feature_store import candidate, register_and_activate
 
 ROOT = Path(__file__).resolve().parents[1]
 ISSUE = pd.Timestamp("2026-10-01T12:00:00Z")
+LOCAL = {"name": "Karachi, Pakistan", "geo": [24.86, 67.01]}
+
+
+@pytest.mark.parametrize("scenario", ["wrong_city", "stale", "fresh", "absent", "mismatch", "redirect"])
+def test_karachi_station_search(monkeypatch, scenario):
+    monkeypatch.setenv("AQICN_API_TOKEN", "fixture")
+    far = {"name": "Karachi", "geo": [23.041137, 72.456691]}
+    calls = []
+
+    def get(url, params, **kwargs):
+        calls.append(url)
+        if "/search/" in url:
+            assert params["keyword"] == "Karachi"
+            hits = [{"uid": 13747, "station": far}, {"uid": 4, "station": LOCAL}]
+            if scenario == "fresh":
+                hits.append({"uid": 5, "station": LOCAL})
+            if scenario == "wrong_city":
+                hits = hits[:1]
+            return SimpleNamespace(status_code=200, json=lambda: {
+                "status": "ok", "data": [] if scenario == "absent" else hits})
+        geo = "/geo:" in url
+        assert geo or "/@4/" in url or "/@5/" in url
+        uid = 13747 if geo else (4 if "/@4/" in url else 5)
+        age = 7201 if uid == 4 and scenario in ("fresh", "stale") else 60
+        body = {"idx": 99 if scenario == "mismatch" and not geo else uid,
+                "city": far if geo or scenario == "redirect" else LOCAL, "aqi": 70,
+                "time": {"iso": (ISSUE - timedelta(seconds=age)).isoformat()}}
+        return SimpleNamespace(status_code=200, json=lambda: {"status": "ok", "data": body})
+
+    session = SimpleNamespace(get=get)
+    info = {}
+    if scenario == "fresh":
+        row = aqicn(session, ISSUE, diagnostics=info)
+        assert row["station_id"] == 5 and info["station_coordinates"] == LOCAL["geo"]
+        assert info["rejected"][1]["error"] == "aqicn_stale"
+    else:
+        reason = {"stale": "aqicn_stale", "mismatch": "aqicn_station_mismatch",
+                  "absent": "aqicn_station_unavailable"}.get(scenario, "aqicn_no_verified_karachi_station")
+        with pytest.raises(ProviderUnavailable, match=reason):
+            aqicn(session, ISSUE, diagnostics=info)
+    assert info["rejected"][0]["distance_km"] > 500
+    assert all("@13747" not in url for url in calls)
+
+
+def test_unverified_cached_station_cannot_override_modeled_air():
+    rows = [("air", observation("aqicn", station_id=13747, us_aqi=99)),
+            ("air", observation("open_meteo_modeled", us_aqi=72))]
+    latest = fuse(rows, ISSUE - timedelta(hours=48), ISSUE, True)[-1]
+    assert latest["us_aqi"] == 72 and latest["field_sources"]["us_aqi"] == "open_meteo_modeled"
+
+
+def test_provider_missing_fields_offset_and_future(monkeypatch):
+    monkeypatch.setenv("AQICN_API_TOKEN", "fixture")
+    monkeypatch.setenv("OPENWEATHER_API_KEY", "fixture")
+    data = {"dt": ISSUE.timestamp()}
+    session = SimpleNamespace(get=lambda *_a, **_k: SimpleNamespace(status_code=200, json=lambda: data))
+    with pytest.raises(ProviderUnavailable, match="no_valid_fields"):
+        openweather(session, ISSUE)
+    clock = {"s": "2026-10-01 16:45:00", "tz": "+05:00"}
+    data = {"status": "ok", "data": {"time": clock, "aqi": "87", "idx": 2, "city": LOCAL}}
+    row = aqicn(session, ISSUE)
+    assert row["timestamp_utc"] == "2026-10-01T11:00:00+00:00"
+    clock["iso"] = "2026-10-01T17:01:00+05:00"
+    with pytest.raises(ProviderUnavailable, match="aqicn_future"):
+        aqicn(session, ISSUE)
+    clock.clear()
+    with pytest.raises(ProviderUnavailable, match="invalid_timestamp"):
+        aqicn(session, ISSUE)
+
+
+@pytest.mark.parametrize("seconds,error", [(0, None), (7200, None), (7201, "stale"), (-1, "future")])
+def test_provider_utc_age_and_station_diagnostics(monkeypatch, seconds, error):
+    monkeypatch.setenv("OPENWEATHER_API_KEY", "fixture")
+    monkeypatch.setenv("AQICN_API_TOKEN", "fixture")
+    stamp = ISSUE.to_pydatetime() - timedelta(seconds=seconds)
+    pkt = timezone(timedelta(hours=5))
+    weather = {"dt": int(stamp.timestamp()), "timezone": 18000, "main": {"temp": 27}}
+    air = {"status": "ok", "data": {"idx": 123, "city": LOCAL,
+           "aqi": 74, "time": {"iso": stamp.astimezone(pkt).isoformat()}}}
+    session = SimpleNamespace(get=lambda url, **kw: SimpleNamespace(
+        status_code=200, headers={"Date": "Thu, 01 Oct 2026 11:59:59 GMT"},
+        json=lambda: weather if "openweathermap" in url else air))
+    for provider in (openweather, aqicn):
+        info = {}
+        now = ISSUE.to_pydatetime().astimezone(pkt)
+        if error:
+            with pytest.raises(ProviderUnavailable, match=f"^{provider.__name__}_{error}$"):
+                provider(session, now, diagnostics=info)
+            if provider is aqicn:
+                info = info["rejected"][0]
+        else:
+            row = provider(session, now, diagnostics=info)
+            assert row["source_timestamp"] == stamp.isoformat()
+            assert row["ingested_at_utc"] == ISSUE.isoformat()
+        assert info["age_seconds"] == seconds
+        assert info["local_minus_http_seconds"] == 1
+        if provider is aqicn:
+            assert info["station_id"] == 123 and info["station_coordinates"] == [24.86, 67.01]
+
+
+def test_live_response_uses_receipt_clock_and_preserves_modeled_provenance(monkeypatch):
+    from aetherix_weather.current_pipeline import collect
+    monkeypatch.setenv("OPENWEATHER_API_KEY", "fixture")
+    monkeypatch.setenv("AQICN_API_TOKEN", "fixture")
+    received = ISSUE.to_pydatetime() + timedelta(seconds=3)
+    monkeypatch.setattr("aetherix_weather.current_providers.datetime",
+                        type("Clock", (datetime,), {"now": staticmethod(lambda tz: received)}))
+    weather = {"dt": int(ISSUE.timestamp()) + 2, "main": {"temp": 28}}
+    air = {"status": "ok", "data": {"idx": 3, "city": LOCAL, "aqi": 90, "time": {"iso": "2026-10-01T09:00:00Z"}}}
+    session = SimpleNamespace(get=lambda url, **kw: SimpleNamespace(
+        status_code=200, json=lambda: weather if "openweathermap" in url else air))
+    monkeypatch.setattr("aetherix_weather.current_pipeline.modeled_hours",
+                        lambda *args: [observation("open_meteo_modeled", us_aqi=81, uv_index=4)])
+    rows, failures = collect(session, ISSUE, True)
+    assert failures == {"air": "aqicn_stale"}
+    latest = fuse(rows, ISSUE - timedelta(hours=48), ISSUE, True)[-1]
+    assert latest["field_sources"] == {"temperature_c": "openweather", "us_aqi": "open_meteo_modeled",
+                                       "uv_index": "open_meteo_modeled"}
+
+
+def test_hourly_grid_rejects_duplicates_stale_and_misaligned_values():
+    from scripts.run_pipeline import complete_forecast
+    from aetherix_weather.agent_forecast import UNITS
+    rows = [prediction(metric, hour, ISSUE, 0., {}) for metric in UNITS for hour in range(1, 25)]
+    state = {"issue_utc": ISSUE.isoformat(), "predictions": rows}
+    assert len(rows) == 192 and complete_forecast(state, ISSUE)
+    assert not complete_forecast(state, ISSUE + timedelta(hours=1))
+    for bad in [rows[0], rows[-1] | {"valid_at_utc": ISSUE.isoformat()},
+                rows[-1] | {"value": float("nan")}, rows[-1] | {"unit": "wrong"}]:
+        assert not complete_forecast(state | {"predictions": rows[:-1] + [bad]})
+
+
+def test_modeled_missing_uv_and_wrong_units_preserve_valid_fields(monkeypatch):
+    times = [(ISSUE - timedelta(hours=i)).isoformat() for i in reversed(range(72))]
+    payload = {"timezone": "GMT", "hourly_units": {"temperature_2m": "°F", "precipitation": "mm"},
+               "hourly": {"time": times, "temperature_2m": [80] * 72, "precipitation": [0] * 72}}
+    monkeypatch.setattr("aetherix_weather.current_pipeline.request_json", lambda *_a, **_k: payload)
+    from aetherix_weather.current_pipeline import WEATHER
+    row = modeled_hours(None, ISSUE, "fixture", WEATHER)[-1]
+    assert row["source"] == "open_meteo_modeled" and row["precipitation_mm"] == 0
+    assert "temperature_c" not in row and "uv_index" not in row
 
 
 def observation(source, stamp=ISSUE, **fields):
@@ -43,7 +184,7 @@ def test_provider_units_station_age_and_redaction(monkeypatch):
     monkeypatch.setenv("AQICN_API_TOKEN", "token-for-unit-test")
     t = ISSUE.to_pydatetime()
     weather = {"dt": int(t.timestamp()), "main": {"temp": 31, "humidity": 80}, "wind": {"speed": 5}}
-    station = {"status": "ok", "data": {"time": {"iso": t.isoformat()}, "aqi": 105, "idx": 102,
+    station = {"status": "ok", "data": {"time": {"iso": t.isoformat()}, "aqi": 105, "idx": 102, "city": LOCAL,
                                        "iaqi": {"pm25": {"v": 62}}}}
     session = SimpleNamespace(get=lambda url, **_: SimpleNamespace(
         status_code=200, json=lambda: weather if "openweathermap" in url else station
@@ -52,7 +193,7 @@ def test_provider_units_station_age_and_redaction(monkeypatch):
     assert openweather(session, t)["precipitation_mm"] is None
     item = aqicn(session, t)
     assert item["us_aqi"] == 105 and "pm2_5_ug_m3" not in item
-    with pytest.raises(ProviderUnavailable, match="aqicn_stale_or_future"):
+    with pytest.raises(ProviderUnavailable, match="aqicn_stale"):
         aqicn(session, t + timedelta(hours=3))
 
     def leaked(*_args, **_kwargs):
@@ -67,7 +208,7 @@ def test_provider_units_station_age_and_redaction(monkeypatch):
 def test_current_fusion_and_forecast_audit(tmp_path):
     modeled = observation("open_meteo_modeled", temperature_c=25, uv_index=5)
     real = observation("openweather", temperature_c=30)
-    air = observation("aqicn", us_aqi=145)
+    air = observation("aqicn", us_aqi=145, station_id=2, station_coordinates=LOCAL["geo"])
     raw = [("weather", modeled), ("weather", real), ("air", air)]
     db = tmp_path / "data.sqlite3"
     begin = ISSUE - pd.Timedelta(48, unit="h")

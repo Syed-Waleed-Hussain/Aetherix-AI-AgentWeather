@@ -3,6 +3,7 @@
 import argparse
 from datetime import datetime, timedelta, timezone
 import json
+import math
 from pathlib import Path
 
 from aetherix_weather.cloud_events import export_records, inventory, persist, _connect_to_project
@@ -10,6 +11,27 @@ from aetherix_weather.storage import write_json_atomic
 from dashboard.data import replay, run_history
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def complete_forecast(state, expected_issue=None):
+    """Check the complete time grid, including replayed runs, before publication."""
+    from aetherix_weather.agent_forecast import UNITS
+
+    if not state.get("issue_utc") or state.get("coverage_gaps"):
+        return False
+    issue = datetime.fromisoformat(state["issue_utc"])
+    if (issue.utcoffset() != timedelta(0) or issue.minute or issue.second or issue.microsecond
+            or (expected_issue is not None and issue != expected_issue)):
+        return False
+    remaining = {(metric, hour) for metric in UNITS for hour in range(1, 25)}
+    for row in state["predictions"]:
+        metric, hour = row["metric"], row["horizon"]
+        if (type(hour) is not int or (metric, hour) not in remaining
+                or row["unit"] != UNITS[metric] or not math.isfinite(row["value"])
+                or row["valid_at_utc"] != (issue + timedelta(hours=hour)).isoformat()):
+            return False
+        remaining.remove((metric, hour))
+    return not remaining
 
 
 def run_hourly(root, db, now, *, modeled=False, groq=False):
@@ -26,7 +48,7 @@ def run_hourly(root, db, now, *, modeled=False, groq=False):
     raw = persist_raw(db, fetched, start.isoformat(), end.isoformat())
     features = fuse(raw, start, end, modeled)
     features[-1]["provider_failures"] = failures
-    features[-1]["feature_generated_at_utc"] = now.isoformat()
+    features[-1]["feature_generated_at_utc"] = datetime.now(timezone.utc).isoformat()
     persist_features(db, features[-1])
     store = DecisionStore(db)
     state = run_workflow(root, store, current=True, source=CurrentForecastSource(root, features),
@@ -41,7 +63,7 @@ def run_hourly(root, db, now, *, modeled=False, groq=False):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("hourly", "report", "inventory", "sync"))
+    parser.add_argument("action", choices=("hourly", "report", "inventory", "sync", "pilot"))
     parser.add_argument("--db", type=Path, default=ROOT / "outputs/agents/decisions.sqlite3")
     parser.add_argument("--out", type=Path, default=ROOT / "outputs/pipeline")
     parser.add_argument("--allow-open-meteo-modeled", action="store_true")
@@ -62,6 +84,28 @@ def main():
 
     try:
         now = datetime.now(timezone.utc)
+        if args.action == "pilot":
+            import os
+            from aetherix_weather.cloud_events import reviewed_pilot
+            counts = {}
+            try:
+                batch = reviewed_pilot(ROOT / "outputs/pilot-review/outbox/forecast.json")
+                if args.allow_aqicn_storage:
+                    raise PermissionError("No station data allowed.")
+                if not args.execute_cloud:
+                    print("LOCAL PASS, payload bytes:", len(json.dumps(batch).encode()), "remote read-back: not run")
+                    return 0
+                for key in ("AETHERIX_FREE_QUOTA_DATE", "AETHERIX_FREE_BYTES", "AETHERIX_FREE_JOBS"):
+                    if not os.getenv(key):
+                        os.environ[key] = input(f"Confirmed free budget {key} (blank aborts): ").strip()
+                        if not os.environ[key]:
+                            raise PermissionError("Missing allowance.")
+                persist(batch, authorized=args.confirm_write, read_counts=counts)
+            except Exception as exc:
+                print("FAIL", type(exc).__name__, "read-back rows:", counts.get("forecast_ledger", "unavailable"))
+                return 1
+            print("PASS verified read-back rows:", counts["forecast_ledger"])
+            return 0
         if args.action == "inventory":
             print(json.dumps(inventory(_connect_to_project())))
             return 0
@@ -70,7 +114,8 @@ def main():
             raw, features, state, failures = run_hourly(ROOT, args.db, now,
                                                          modeled=args.allow_open_meteo_modeled,
                                                          groq=args.groq_free)
-            healthy = (state["statuses"]["forecast"] == "ok" and len(state["predictions"]) == 192
+            healthy = (state["statuses"]["forecast"] == "ok"
+                       and complete_forecast(state, now.replace(minute=0, second=0, microsecond=0))
                        and "failed" not in state["statuses"].values())
             snapshot = args.out / "last-hourly.json"
             write_json_atomic(snapshot, {"provider_failures": failures, "state": state})
@@ -78,6 +123,7 @@ def main():
                 # Save the exact payload first. Retries reuse the original IDs.
                 write_json_atomic(outbox / f'{state["request_id"]}.json', export_records(raw, features[-1:], state))
             print(json.dumps({"request_id": state["request_id"], "provider_failures": failures,
+                              "issue_utc": state["issue_utc"], "complete": healthy,
                               "predictions": len(state["predictions"]), "agents": state["statuses"]}))
         elif args.action == "report":
             latest = next((run for run in run_history(args.db)
@@ -85,7 +131,7 @@ def main():
             state = replay(args.db, latest["request_id"]) if latest else {}
             issue = state.get("issue_utc")
             healthy = bool(issue and timedelta(0) <= now - datetime.fromisoformat(issue) <= timedelta(days=1)
-                           and len(state.get("predictions", [])) == 192 and state.get("report"))
+                           and complete_forecast(state) and state.get("report"))
             if not healthy:
                 print("No successful current forecast issued within the last 24 hours.")
                 return 1

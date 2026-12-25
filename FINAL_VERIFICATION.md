@@ -1,53 +1,45 @@
-# Final verification
+# Final verification | 25 December 2026
 
-Verified on 11 December 2026 PKT from the AgentWeather main checkout with Python 3.12.10. GitHub and the public dashboard were checked separately from the local application.
+[Vercel dashboard](https://aetherix-ai.vercel.app/) · [Streamlit dashboard](https://aetherix-ai-agentweather-ehmuptrinjmjlnjuhnunin.streamlit.app/) · [Project report](FINAL_PROJECT_REPORT.md) · [Setup](README.md)
 
-## Regression suite and runtime checks
+**Local forecast verified. Hosted automation remains incomplete.** This record distinguishes the saved local run, live provider checks, public demonstrations and GitHub execution history.
 
-| Check | Result | Evidence |
-|---|---|---|
-| Python project suite | PASS | 125 passed and one opt-in remote test skipped. Scope was tests/. |
-| React | PASS | Vitest 13 passed. TypeScript no-emit and Vite production build passed. |
-| Streamlit | PASS | AppTest rendered all six snapshot pages and selected local pages. The Python suite exercised all eight forecast selectors and 24 chart points per series. Plotly was available through the existing local package directory. |
-| FastAPI | PASS | API tests exercised saved run normalization, replay, protection, errors, current-source provenance and the EDA/SHAP endpoint. |
-| Historical LangGraph and SQLite | PASS | Final request c98506bf-e09f-4687-bb42-19bb895e2b15 issued 192 predictions, eight metrics and 24 horizons. All four nodes succeeded. The forecast ledger contains 192 rows and replay contains four decisions. |
-| Current pipeline with recorded inputs | PASS | Final request 3a2a5e26-0091-4e32-b28d-f36a1c87602c replayed preserved provider estimates through real model artifacts. 336 normalized source rows, one processed issue vintage, 192 model forecasts and four successful steps. The result is recorded-input evidence. |
-| Current pipeline with real providers | BLOCKED | Request 8e7dc3ee-14c6-4212-9be5-28fa168baeba issued zero forecasts. OpenWeather and AQICN credentials were absent. Open-Meteo weather and air queries failed DNS with Windows error 11001. Forecast failed, alert skipped, report degraded, drift logged. |
-| EDA | PASS | Independently regenerated eight PNGs. Summaries matched the bundled 17,448-row evidence in the checked metrics, rain occurrence, hourly means and correlations. |
-| SHAP | PASS | Real saved Ridge models, verified order, 163 predictors, 64 training background rows and 64 held-out rows each. Additivity residuals below 5e-14. |
-| Hopsworks inventory and opt-in remote test | BLOCKED | SDK 5.2.3 loaded. Configured project hostname failed DNS with Windows error 11001. Login returned ConnectionError. The explicitly enabled read-only test errored before group lookup. Schema, rows, registry versions and quota remain unknown. |
-| Groq | PARTIAL | Success layout, rejection, rate limit, transport failure and redaction exercised with fixtures. The historical run used the template. No Groq credentials were available and DNS failed. |
-| Daily report | PASS for local fixture | The daily command persisted a recent recorded-input report in a fixed-clock test. Scheduled execution remains unverified. |
-| Workflows | PASS for local syntax and policy | Three YAML files parsed. Scheduled PowerShell scripts parsed. Tests checked main-only opt-in, read permissions, secret bindings, runner revision, flags and failure summary. GitHub runs remain unverified. |
-| Secret scan | PASS for defined checks | No matches for configured secret values or common token and private-key patterns in workspace files, production JS or accessible Git patch history. Root .env is ignored. |
-| Artifact integrity | PASS | Dataset digest matched scikit-learn selections and both temperature artifacts. LSTM deserialized in safe weights-only mode and produced 24 finite outputs. Preserved SARIMAX format loaded and produced 24 finite outputs. |
-| Git whitespace | PASS | git diff --check exited zero. Windows emitted line-ending normalization notices. |
-| GitHub repository | PASS | GitHub connector verified public visibility, default main and README content on that branch. Local git ls-remote failed DNS. Workspace changes were not pushed. [Public repository](https://github.com/Syed-Waleed-Hussain/Aetherix-AI-AgentWeather) |
-| Public Streamlit URL | BLOCKED | The candidate host failed DNS and curl recorded HTTP 000. A separate web retrieval could not verify the URL. |
+## Forecast and provider checks
 
-An initial test pass after editing identified two assertions tied to the retired check-only schedules. The replacement tests verify the protected hourly and daily workflows. The first SARIMAX artifact smoke exposed a loader incompatibility, repaired with backward-compatible deserialization and an explicit regression test. The final local suite had zero failures.
+| Check | Evidence |
+|---|---|
+| Local forecast | Request `a78ec8b5-c756-4348-af2a-a8c645a6df95`, issued 25 December 2026 at 10:00 UTC. Eight outputs × 24 hours = 192 predictions. Forecast, Alert, Weather Report and Drift all returned `ok`. |
+| Input lineage | All issue-hour fields came from the explicitly enabled Open-Meteo modeled fallback. No alerts. Template report. No live Groq call recorded. |
+| OpenWeather | Separate Windows live probe passed. Observation 10:49:03 UTC, age 191 seconds at receipt. |
+| AQICN | Station 13747 was outside Karachi. Local station 11790 last reported on 4 March 2025. The stale reading was excluded. |
+| Drift | 13 of 17 inputs flagged in December. No matched forecast errors and no retraining request. The public November snapshot separately reports 8 input flags and 56 forecast error flags. |
+| Public access | Vercel loaded and Streamlit loaded after waking. Both showed an archived issue dated 11 November 2026 at 18:00 UTC. Neither published the December forecast. |
 
-## Reproduction and evidence
+The local evidence files `outputs/live-test/last-hourly.json` and `outputs/agents/live-test.sqlite3` are ignored by Git. Reviewers can inspect the bundled [historical snapshot](dashboard/demo_snapshot.json), [EDA](dashboard/eda_summary.json) and [SHAP results](dashboard/shap_summary.json). Running the current pipeline again produces a new issue.
+
+## Local verification
+
+| Check | Result |
+|---|---|
+| Python suite | 153 passed, 1 skipped. The opt-in Hopsworks live read was disabled. |
+| Frontend | 15 Vitest tests passed. TypeScript and the Vite production build passed. |
+| Model quality | Recalculated +24-hour scores and threshold counts from 2,594 archived cases per metric. The [report](FINAL_PROJECT_REPORT.md) includes precipitation R² of −0.5071 and 211 missed humidity exceedances. |
+| Explainability | Ridge SHAP for wind speed and AQI used 64 background and 64 test rows each. Both maximum additivity errors were below 5 × 10⁻¹⁴. |
+| Pilot | The local check accepted a single modeled +1-hour temperature event of 872 bytes, with a 3,488-byte budget reservation estimate. No remote read-back count is available. |
+
+Run from the repository root with the project environments and frontend dependencies installed.
 
 ```powershell
-.\.venv\Scripts\python.exe -m pytest -q tests
-.\.venv\Scripts\python.exe -m scripts.run_agents --db outputs/compliance/verified.sqlite3 --output outputs/compliance/historical.json
-.\.venv\Scripts\python.exe -m scripts.run_pipeline hourly --allow-open-meteo-modeled --out outputs/compliance/current --db outputs/compliance/current.sqlite3
-.\.venv-hopsworks\Scripts\python.exe -m scripts.hopsworks_connection_check
-.\.venv-hopsworks\Scripts\python.exe -m scripts.run_pipeline inventory
+.\.venv\Scripts\python.exe -m pytest -q -rs tests
+npm.cmd --prefix frontend run test
+npm.cmd --prefix frontend run build
 git diff --check
-cd frontend
-npm.cmd run test
-npm.cmd run typecheck
-npm.cmd run build
 ```
 
-Ignored local evidence is under outputs/compliance/. The historical and recorded-input runs retain distinct JSON records and database files. The live-attempt status is under outputs/compliance/current/. The recorded-input run used a local test substitution for provider transport. The full source-status and model evidence remain inspectable through the local dashboards.
+## Hosted execution and outstanding checks
 
-| SHA-256 | Digest |
-|---|---|
-| Historical feature CSV | 9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6 |
-| LSTM checkpoint | 8c871b82582c19cecaf161aa342cc9e795d032218e95d29e3a7791a7fa055cfc |
-| SARIMAX trained artifact | 569bf6042992ffab61e41c1c13cbc9ee0e8afb23f6d22400bfb1bd0e89b6da91 |
+The [public repository](https://github.com/Syed-Waleed-Hussain/Aetherix-AI-AgentWeather) showed commit `8b80ad5` during the audit. [Push CI passed](https://github.com/Syed-Waleed-Hussain/Aetherix-AI-AgentWeather/actions/runs/51264111671). Eight [hourly](https://github.com/Syed-Waleed-Hussain/Aetherix-AI-AgentWeather/actions/runs/51714402776) and three [daily](https://github.com/Syed-Waleed-Hussain/Aetherix-AI-AgentWeather/actions/runs/51752620900) scheduled runs were skipped. GitHub-hosted Ubuntu jobs have yet to demonstrate ingestion, report publication, checkpoint recovery or training.
 
-Only local work and read-only external attempts were performed. The [deployment guide](DEPLOYMENT_GUIDE.md) lists the commands gated on authorization and the [technical report](FINAL_PROJECT_REPORT.md) summarizes verified model and alert quality.
+Hopsworks SDK 5.2.3 targets `aetherix_agentweather`. The previously verified 24 rows belong to the historical Feature Group only. A fresh sandbox inventory failed at login with `ConnectionError`. Production event counts, registry activation and live dashboard updates remain unverified.
+
+The one-record pilot remains **blocked** pending confirmation of free storage including overhead, one materialization job and up to three queries without charges. The local guard checks dated byte and job budgets. It cannot establish the provider's remaining query allowance. The pilot excludes AQICN raw data. Checkpoint archives require separate review because they can contain the local observation journal.

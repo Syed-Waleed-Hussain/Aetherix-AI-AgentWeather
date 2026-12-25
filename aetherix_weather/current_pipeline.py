@@ -13,7 +13,7 @@ from .agent_drift import THRESHOLDS, _feature_drift, _forecast_error_checks, dri
 from .agent_forecast import InputError, LocalForecastSource
 from .api import OpenMeteoAPIError, hourly_records, request_json
 from .config import AIR_QUALITY_API_URL, LATITUDE, LONGITUDE, WEATHER_API_URL
-from .current_providers import ProviderUnavailable, aqicn, openweather
+from .current_providers import KARACHI_RADIUS_KM, ProviderUnavailable, aqicn, openweather, station_distance
 from .dataset import align_hourly, create_features, handle_missing
 
 WEATHER = {"temperature_2m": "temperature_c", "relative_humidity_2m": "relative_humidity_percent",
@@ -21,6 +21,12 @@ WEATHER = {"temperature_2m": "temperature_c", "relative_humidity_2m": "relative_
            "wind_direction_10m": "wind_direction_degrees", "uv_index": "uv_index"}
 AIR = {"us_aqi": "us_aqi", "pm2_5": "pm2_5_ug_m3"}
 PRIORITY = {"openweather": 1, "aqicn": 1, "open_meteo_modeled": 0}
+MODELED_UNITS = {
+    "temperature_2m": {"°C"}, "relative_humidity_2m": {"%"},
+    "precipitation": {"mm"}, "wind_speed_10m": {"km/h"},
+    "wind_direction_10m": {"°"}, "uv_index": {"", "index"},
+    "us_aqi": {"USAQI", "US AQI"}, "pm2_5": {"μg/m³", "µg/m³"},
+}
 
 
 def modeled_hours(session, now, url, fields):
@@ -32,14 +38,23 @@ def modeled_hours(session, now, url, fields):
         "start_hour": start.strftime("%Y-%m-%dT%H:%M"), "end_hour": end.strftime("%Y-%m-%dT%H:%M"),
         "hourly": ",".join(fields),
     }, timeout=8)
-    rows = hourly_records(payload, "Modeled fallback", tuple(fields), timezone_name="GMT",
+    hourly = payload.get("hourly")
+    units = payload.get("hourly_units", {})
+    if not isinstance(hourly, dict) or not isinstance(units, dict) or payload.get("utc_offset_seconds", 0) != 0:
+        raise OpenMeteoAPIError("Invalid modeled time or units metadata.")
+    # Preserve valid series when a provider omits UV or returns incompatible units.
+    usable = {key: target for key, target in fields.items()
+              if key in hourly and (key not in units or units[key] in MODELED_UNITS[key])}
+    if not usable:
+        raise OpenMeteoAPIError("No compatible modeled fields.")
+    rows = hourly_records(payload, "Modeled fallback", tuple(usable), timezone_name="GMT",
                           expected_hours=hours)
     if [row["time"] for row in rows] != [start + timedelta(hours=i) for i in range(hours)]:
         raise OpenMeteoAPIError("Modeled fallback returned mismatched UTC hours.")
     return [
         {"timestamp_utc": row["time"].isoformat(), "source_timestamp": row["time"].isoformat(),
          "source": "open_meteo_modeled", "ingested_at_utc": now.isoformat(),
-         **{target: row[key] for key, target in fields.items()}}
+         **{target: row[key] for key, target in usable.items()}}
         for row in rows
     ]
 
@@ -51,13 +66,13 @@ def collect(session, now, allow_modeled=False):
         ("air", aqicn, AIR_QUALITY_API_URL, AIR),
     ):
         try:
-            rows.append((kind, provider(session, now)))
+            rows.append((kind, provider(session)))
         except ProviderUnavailable as exc:
             failures[kind] = str(exc)
         if allow_modeled:
             try:
                 rows.extend((kind, row) for row in modeled_hours(session, now, url, fields))
-            except (ValueError, RuntimeError, requests.RequestException):
+            except (ValueError, TypeError, RuntimeError, requests.RequestException):
                 failures[f"{kind}_modeled"] = "modeled_provider_unavailable"
     return rows, failures
 
@@ -93,6 +108,9 @@ def fuse(rows, start, end, allow_modeled):
     stamps = pd.date_range(start, end, freq="h")
     candidates = {}
     for kind, row in rows:
+        # Older journals did not verify location. Never reuse those AQI values.
+        if row["source"] == "aqicn" and station_distance(row.get("station_coordinates")) > KARACHI_RADIUS_KM:
+            continue
         if row["source"] == "open_meteo_modeled" and not allow_modeled:
             continue
         observed = pd.Timestamp(row["source_timestamp"])
@@ -151,6 +169,9 @@ class CurrentForecastSource(LocalForecastSource):
         result = self.forecast_frame(self.recent, len(self.recent) - 1, horizon, mode)
         result["model_provenance"].update(
             sources=sources, field_lineage=self.records[-1]["field_lineage"],
+            modeled_fields=sorted({field for row in self.records
+                                   for field, source in row["field_sources"].items()
+                                   if source == "open_meteo_modeled"}),
             provider_failures=self.records[-1].get("provider_failures", {}),
         )
         return result
