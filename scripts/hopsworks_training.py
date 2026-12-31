@@ -110,15 +110,6 @@ def sync_data():
 
 def packages():
     """Yield name, files and numeric metrics for every trained model family."""
-    folder, latest = ROOT / "outputs/model_refresh", ROOT / "outputs/training/latest.json"
-    active = sorted(folder.rglob("active.json"))
-    if active and latest.exists():
-        receipts = [json.loads(path.read_text(encoding="utf-8")) for path in active]
-        files = [latest, *(path.parent / r["artifact"] for path, r in zip(active, receipts)), *active]
-        yield "aetherix_daily_models", files, {
-            "replaced_models": float(len(receipts)),
-            "mean_improvement_percent": 100 * float(np.mean(
-                [1 - r["validation_score"] / r["incumbent_score"] for r in receipts]))}
     folder = ROOT / "artifacts/sarimax_compact"
     if folder.exists():
         report = json.loads((folder / "report.json").read_text(encoding="utf-8"))
@@ -135,6 +126,16 @@ def packages():
                 if r["metric"] == path.stem]
         yield f"aetherix_{path.stem}_models", [path, details], {
             f"validation_h{r['horizon_hours']:02}": r["validation_score"] for r in rows}
+    # Last, because this package changes daily and would use the limit before the one-time models.
+    folder, latest = ROOT / "outputs/model_refresh", ROOT / "outputs/training/latest.json"
+    active = sorted(folder.rglob("active.json"))
+    if active and latest.exists():
+        receipts = [json.loads(path.read_text(encoding="utf-8")) for path in active]
+        files = [latest, *(path.parent / r["artifact"] for path, r in zip(active, receipts)), *active]
+        yield "aetherix_daily_models", files, {
+            "replaced_models": float(len(receipts)),
+            "mean_improvement_percent": 100 * float(np.mean(
+                [1 - r["validation_score"] / r["incumbent_score"] for r in receipts]))}
 
 
 def register(registry, name, files, metrics):

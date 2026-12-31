@@ -20,6 +20,19 @@ To stop it, clear `AETHERIX_ENABLE_PUBLIC_FEED`. The dashboards then move to sta
 
 `VITE_FEED_URL` (React build) and `AETHERIX_FEED_URL` (Streamlit) override the feed address. Set either to `off` to show only the archive.
 
+## Daily training and Hopsworks
+
+[Daily and drift training](.github/workflows/train-models.yml) uses the same draft release and the same `AETHERIX_ENABLE_PUBLIC_FEED` switch as the feed. It passes replaced models to the feed through the Actions cache and does not contact Hopsworks.
+
+Hopsworks work runs on the computer that holds the key in `.env`. It needs both `.venv` and `.venv-hopsworks`:
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.hopsworks_job hourly
+.\.venv\Scripts\python.exe -m scripts.hopsworks_job daily
+```
+
+`hourly` stores one run in the six log tables. `daily` updates the training history, trains from it and registers the models. Uploads stop if the project leaves the free plan or reaches 200 MB or 200 jobs in a UTC day. Models that do not fit are registered on the next run.
+
 ## Public historical demo
 
 The address recorded in the previous README could not be verified on 11 December 2026. No public changes were made. After explicit deployment approval, use Streamlit Community Cloud with the authorized repository, branch main, entry point dashboard/app.py and Python 3.12. Select the free option and set AETHERIX_MODE=snapshot. The dashboard dependencies are next to the entry point. Open the assigned URL in a signed-out browser and verify the historical status, forecast curves, alerts, report, model evidence and monitoring. Capture the working URL only after the page renders. [Candidate Streamlit address](https://aetherix-ai-agentweather-ehmuptrinjmjlnjuhnunin.streamlit.app/) · [Community Cloud deployment guide](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy)

@@ -2,7 +2,7 @@
 
 [Vercel dashboard](https://aetherix-ai.vercel.app/) · [Streamlit dashboard](https://aetherix-ai-agentweather-ehmuptrinjmjlnjuhnunin.streamlit.app/) · [Project report](FINAL_PROJECT_REPORT.md) · [Setup](README.md)
 
-**The hourly public feed runs on GitHub and both dashboards show it. The Hopsworks hourly and daily jobs are not running.**
+**The public feed and daily training run on GitHub, and both dashboards show the result. Hopsworks is updated by commands on the development computer, not by a hosted schedule.**
 
 | Label | Meaning |
 |---|---|
@@ -25,16 +25,23 @@
 | React on the live feed | LOCAL | Desktop and 375 px views rendered. No console errors or sideways overflow on the pages measured. |
 | Streamlit on the live feed | LOCAL | Overview checked in the browser. All pages rendered in the app test with a fixture feed. |
 | Alerts for all three audiences | FIXTURE | The live run crossed no alert threshold. |
-| Python suite | LOCAL | 185 passed, 1 skipped. The skipped test is the opt-in Hopsworks live read. |
+| Python suite | LOCAL | 197 passed, 1 skipped. The skipped test is the opt-in Hopsworks live read. |
 | Clean checkout without secrets, models or data | LOCAL | 182 passed, 2 skipped. |
 | Frontend | LOCAL | 18 tests passed. TypeScript and the production build passed. |
-| Workflow lint | LOCAL | `actionlint` passed on all four workflows. |
+| Workflow lint | LOCAL | `actionlint` passed on all five workflows. |
 | Hosted feed run | LIVE | [Run 52966812305](https://github.com/Syed-Waleed-Hussain/Aetherix-AI-AgentWeather/actions/runs/52966812305) produced 192 predictions from OpenWeather and Open-Meteo, wrote the Groq report and published the feed. It was started by hand. |
 | Vercel site | LIVE | Shows the forecast published by GitHub. |
 | Streamlit site | LIVE | Shows the same forecast. It sleeps when idle and then needs a wake-up click. |
-| Hopsworks hourly and daily jobs | BLOCKED | Every recent scheduled run was skipped by its safety gate. |
-| Hopsworks log tables | LIVE | One run uploaded and read back: 145 raw observations, 1 feature row, 192 forecasts, 4 agent decisions, 2 LLM calls and 11 drift records. |
-| Hopsworks Model Registry | LIVE | `aetherix_temperature_lstm` version 1 registered and verified. No refreshed classical model has been registered. |
+| Hopsworks jobs hosted on GitHub | BLOCKED | They need the Hopsworks key as a GitHub secret. It was kept off GitHub on purpose, so `scripts.hopsworks_job` does this work locally. |
+| Daily training on GitHub | LIVE | [Run 52973284121](https://github.com/Syed-Waleed-Hussain/Aetherix-AI-AgentWeather/actions/runs/52973284121), started by hand, compared 192 models on 18,504 hours. It replaced 30, kept 114 and skipped 48 rain models because the test weeks had too few rainy hours. |
+| Replaced models in the live feed | LIVE | [Run 52973969978](https://github.com/Syed-Waleed-Hussain/Aetherix-AI-AgentWeather/actions/runs/52973969978) used all 30 replaced models. |
+| Drift-triggered training | FIXTURE | Covered by tests. No live forecast error has crossed the threshold yet. |
+| Training history in Hopsworks | LIVE | `aetherix_hourly_weather_features` 17,448 rows, `aetherix_training_hours` 18,504 rows and `aetherix_openweather_air` 17,899 rows, all read back and compared. |
+| Training from Hopsworks | LIVE | 192 models compared on the 18,504 hours read back from the Feature Store. It replaced 31, kept 113 and skipped 48. |
+| OpenWeather PM2.5 model | LIVE | Trained on 17,899 hours of OpenWeather history. Test MAE (µg/m³) against the baseline of 8.62: 1.32 at 1 h, 5.81 at 6 h, 8.53 at 12 h and 11.99 at 24 h. |
+| Hopsworks log tables | LIVE | Two runs uploaded and read back. Totals: 148 raw observations, 2 feature rows, 384 forecasts, 8 agent decisions, 4 LLM calls and 22 drift records. |
+| Hopsworks Model Registry | LIVE | Seven entries registered and checked by downloading them again: the LSTM, SARIMAX, the OpenWeather PM2.5 model, and the rain, humidity, AQI and wind speed models. |
+| Remaining registrations | BLOCKED | The temperature, UV, wind direction and daily refresh models wait for the 200 MB daily upload limit to reset. |
 
 The local evidence is in `outputs/audit31/`, which Git ignores.
 
