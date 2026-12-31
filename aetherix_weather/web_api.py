@@ -223,7 +223,7 @@ def create_app(root: Path = ROOT, db: Path | None = None) -> FastAPI:
             raise HTTPException(409, "A forecast is already running.")
         try:
             from .agent_forecast import InputError, LocalForecastSource
-            from .agent_reporting import groq_report_layout
+            from .agent_reporting import groq_news_report
             from .agent_workflow import DecisionStore, run_workflow
 
             def revision(path):
@@ -238,7 +238,7 @@ def create_app(root: Path = ROOT, db: Path | None = None) -> FastAPI:
                 state = run_workflow(root, DecisionStore(db), horizon=payload.horizon,
                                      issue=payload.issue.isoformat() if payload.issue else None,
                                      audience=payload.audience, source=source,
-                                     provider=groq_report_layout if os.getenv("AETHERIX_ENABLE_GROQ_LAYOUT") == "1" else None)
+                                     provider=groq_news_report if os.getenv("AETHERIX_ENABLE_GROQ_LAYOUT") == "1" else None)
             except InputError as exc:
                 raise HTTPException(422, "Issue time must be an exact hour with a UTC offset.") from exc
             return view(state, "sqlite")

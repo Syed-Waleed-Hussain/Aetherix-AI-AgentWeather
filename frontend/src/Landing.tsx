@@ -1,10 +1,11 @@
-import { useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Activity, ArrowUpRight, ChevronLeft, ChevronRight, Droplets, History, MapPin, Moon, Sun, Wind, Layers3, RadioTower, ShieldAlert, Workflow } from 'lucide-react'
 import { Brand } from './App'
 import { RingGauge, TelemetryBars, TerrainWaveArtwork } from './BotanicalVisuals'
 import Globe from './Globe'
-import { agentKeys, agentNames, archivedRun, metricKeys, metrics, localTime, number, series } from './data'
+import { agentKeys, agentNames, archivedRun, metricKeys, metrics, localTime, number, series, type Run } from './data'
+import { dataFacts, statusLabels, useFeed } from './live'
 import { useStoryMotion } from './motion'
 
 const steps = [
@@ -13,16 +14,20 @@ const steps = [
   'Builds a weather outlook from predicted values, alert windows and run provenance.',
   'Checks input shift and matured forecast errors, then records whether manual review is warranted.',
 ]
-const temp = series(archivedRun, 'temperature_c')
-const humidity = series(archivedRun, 'relative_humidity_percent')
-const low = Math.min(...temp.map(row => row.value))
-const spread = Math.max(...temp.map(row => row.value)) - low || 1
-const sample = temp.map(p => [(p.horizon - 1) / Math.max(1, archivedRun.horizon - 1) * 100, 51 - (p.value - low) / spread * 44])
-const trace = sample.map(([x, y], i) => (i === 0 ? 'M' : 'L') + x + ',' + y).join(' ')
-const currentHumidity = archivedRun.weather_aqi_inputs.relative_humidity_percent
+function curveOf(run: Run) {
+  const temp = series(run, 'temperature_c')
+  const low = Math.min(...temp.map(row => row.value))
+  const spread = Math.max(...temp.map(row => row.value)) - low || 1
+  const sample = temp.map(p => [(p.horizon - 1) / Math.max(1, run.horizon - 1) * 100, 51 - (p.value - low) / spread * 44])
+  return { temp, low, sample }
+}
 
-function ForecastScene() {
-  const [hour, setHour] = useState(15)
+function ForecastScene({ run }: { run: Run }) {
+  const { temp, low, sample } = useMemo(() => curveOf(run), [run])
+  const [picked, setHour] = useState<number>()
+  // A live forecast opens on its next hour. The archive keeps its midday view.
+  const next = temp.findIndex(row => Date.parse(row.valid_at_utc) >= Date.now())
+  const hour = picked ?? (run.mode === 'current' && next >= 0 ? next : 15)
   const point = temp[hour]
   const details = [
     ['relative_humidity_percent', Droplets],
@@ -49,15 +54,16 @@ function ForecastScene() {
       </header>
       <div className="coast-summary" aria-live="polite" aria-atomic="true">
         <div className="coast-city" data-hero>
-          <span className="archive-pill"><History size={15} /> Historical forecast</span>
+          <span className="archive-pill"><History size={15} /> {run.mode === 'current' ? statusLabels[run.data_status] : 'Historical forecast'}</span>
           <h1><MapPin aria-hidden="true" /> Karachi, Pakistan</h1>
           <div className="coast-reading">{number('temperature_c', point.value)}<span>°C</span></div>
           <time dateTime={point.valid_at_utc}>{localTime(point.valid_at_utc)}</time>
+          <p className="coast-provenance">Generated {localTime(run.completed_at_utc)} · {dataFacts(run)[3][1]}</p>
           <p>High {number('temperature_c', Math.max(...temp.map(row => row.value)))}° <span /> Low {number('temperature_c', low)}°</p>
         </div>
         <dl className="coast-details" data-hero>
           {details.map(([key, Icon]) => {
-            const value = series(archivedRun, key).find(row => row.horizon === point.horizon)?.value
+            const value = series(run, key).find(row => row.horizon === point.horizon)?.value
             return <div key={key}>
               <dt><Icon size={23} strokeWidth={1.6} />{metrics[key][0]}</dt>
               <dd>{number(key, value)} <small>{metrics[key][1]}</small></dd>
@@ -101,10 +107,14 @@ function ForecastScene() {
 export default function Landing() {
   const page = useRef<HTMLDivElement>(null)
   useStoryMotion(page)
+  const run = useFeed().data?.run ?? archivedRun
+  const { temp, sample } = useMemo(() => curveOf(run), [run])
+  const humidity = series(run, 'relative_humidity_percent')
+  const trace = sample.map(([x, y], i) => (i === 0 ? 'M' : 'L') + x + ',' + y).join(' ')
   return <div className="landing" ref={page}>
     <a className="skip" href="#main">Skip to content</a>
     <main id="main">
-      <ForecastScene />
+      <ForecastScene run={run} />
       <section className="story container" id="intelligence" data-story>
         <div className="earth-intro">
           <div className="story-heading" data-reveal>
@@ -118,13 +128,13 @@ export default function Landing() {
         <div className="signal-bento" data-reveal>
           <div className="signal-story">
             <div className="signal-text">
-              <div className="signal-chip-row"><span className="chip amber-chip">HISTORICAL</span><span className="signal-caption">{localTime(temp[0]?.valid_at_utc)}</span></div>
+              <div className="signal-chip-row"><span className={'chip ' + (['current', 'modeled_inputs'].includes(run.data_status) ? '' : 'amber-chip')}>{statusLabels[run.data_status]}</span><span className="signal-caption">{localTime(temp[0]?.valid_at_utc)}</span></div>
               <h3>Karachi temperature</h3>
               <strong>{number('temperature_c', temp[0]?.value)}<small> °C</small></strong>
               <p>First forecast hour</p>
               <Link to="/dashboard/forecast">Inspect hourly forecast <ChevronRight size={15} /></Link>
             </div>
-            <div className="signal-trace" role="img" aria-label="Archived temperature series. Full figures are available in Forecast Intelligence.">
+            <div className="signal-trace" role="img" aria-label="Forecast temperature series. Full figures are available in Forecast Intelligence.">
               <TerrainWaveArtwork />
               <div className="trace-grid" aria-hidden="true" />
               <svg viewBox="0 0 100 58" preserveAspectRatio="none" aria-hidden="true">
@@ -148,11 +158,11 @@ export default function Landing() {
           <aside className="signal-side-bento">
             <div className="bento-mini-card">
               <span className="bento-mini-label">RELATIVE HUMIDITY</span>
-              <RingGauge value={currentHumidity} max={100} label="Relative humidity" unit="%" sublabel="Issue hour" />
+              <RingGauge value={run.weather_aqi_inputs.relative_humidity_percent} max={100} label="Relative humidity" unit="%" sublabel="Issue hour" />
             </div>
             <div className="bento-mini-card">
               <span className="bento-mini-label">FIRST 12 HOURS</span>
-              <TelemetryBars temperature={temp} humidity={humidity} horizon={archivedRun.horizon} />
+              <TelemetryBars temperature={temp} humidity={humidity} horizon={run.horizon} />
             </div>
           </aside>
         </div>

@@ -58,7 +58,7 @@ class Alert(BaseModel):
 
 class Report(BaseModel):
     text: str
-    provider: Literal["template", "template_fallback", "groq_layout"]
+    provider: Literal["template", "template_fallback", "groq_layout", "groq_report"]
     alert_count: int
 
 
@@ -84,6 +84,7 @@ class Drift(BaseModel):
     affected_models: list[dict[str, str | int]] = Field(default_factory=list)
     features: list[dict[str, str | bool | FiniteFloat | None]] = Field(default_factory=list)
     forecast_errors: list[dict[str, str | bool | FiniteFloat | None]] = Field(default_factory=list)
+    events: list[dict[str, str | int | FiniteFloat | None]] = Field(default_factory=list)
     thresholds: dict[str, FiniteFloat] = Field(default_factory=dict)
     recommended_action: str | None = None
     retraining_review_requested: bool | None = None
@@ -106,8 +107,9 @@ class Overview(RunSummary):
     weather_aqi_inputs: dict[Metric, FiniteFloat | None]
     model_provenance: Provenance
     statuses: dict[Agent, str]
-    source: Literal["sqlite", "bundled"]
-    data_status: Literal["historical", "synthetic", "unavailable", "current", "modeled_inputs", "archived_current"]
+    source: Literal["sqlite", "bundled", "feed"]
+    data_status: Literal["historical", "synthetic", "unavailable", "current", "modeled_inputs", "stale_current",
+                         "archived_current"]
     inference_enabled: bool
 
 

@@ -8,7 +8,7 @@ import sys
 from uuid import UUID
 
 from aetherix_weather.agent_forecast import InputError
-from aetherix_weather.agent_reporting import AUDIENCES, groq_report_layout
+from aetherix_weather.agent_reporting import AUDIENCES, groq_news_report
 from aetherix_weather.agent_workflow import DecisionStore, run_workflow
 from aetherix_weather.storage import write_json_atomic
 
@@ -55,7 +55,7 @@ def main(argv: list[str] | None = None) -> int:
             state = run_workflow(
                 ROOT, store, city=args.city, horizon=args.horizon, issue=args.issue,
                 synthetic=args.synthetic, audience=args.audience, thresholds=thresholds,
-                provider=groq_report_layout if args.groq_free else None,
+                provider=groq_news_report if args.groq_free else None,
             )
         if args.output:
             write_json_atomic(args.output, state)

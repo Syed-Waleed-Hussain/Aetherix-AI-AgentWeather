@@ -4,6 +4,22 @@
 
 Use the local steps in [README](README.md). Bind the inference API to loopback. The POST inference route requires the local feature file and trusted model bundle, explicit enablement, and a local API client. The default React and Streamlit snapshot paths expose historical evidence.
 
+## Public live feed
+
+The [public-feed workflow](.github/workflows/public-feed.yml) runs the real pipeline each hour and publishes `latest.json` to a data-only `live-data` branch. Both dashboards read that file. It uses the free runner allowance for public repositories and never contacts Hopsworks. If a run fails, the previous forecast stays published and the dashboards mark it stale.
+
+Activate it after the reviewed revision is on `main`:
+
+1. Create a **draft** release tagged `model-baseline` and attach `outputs/baseline.zip`. Drafts are visible only to people with write access. Keep it a draft, because the archive holds the model files.
+2. Add the repository secrets `OPENWEATHER_API_KEY` and `GROQ_API_KEY`. Without the first, modeled estimates are used and labeled.
+3. Set the repository variable `AETHERIX_ALLOW_FREE_GROQ=1` to use Groq for the report.
+4. Set the repository variable `AETHERIX_ENABLE_PUBLIC_FEED=1`.
+5. Run **Public forecast feed** once from the Actions tab. Confirm that `live-data/latest.json` exists and that both dashboards show **Live pipeline forecast**.
+
+To stop it, clear `AETHERIX_ENABLE_PUBLIC_FEED`. The dashboards then move to stale and expired labels without further changes. GitHub can delay or drop scheduled runs, so the job tries twice an hour and skips an hour that is already published. GitHub also disables schedules after 60 days without repository activity.
+
+`VITE_FEED_URL` (React build) and `AETHERIX_FEED_URL` (Streamlit) override the feed address. Set either to `off` to show only the archive.
+
 ## Public historical demo
 
 The address recorded in the previous README could not be verified on 11 December 2026. No public changes were made. After explicit deployment approval, use Streamlit Community Cloud with the authorized repository, branch main, entry point dashboard/app.py and Python 3.12. Select the free option and set AETHERIX_MODE=snapshot. The dashboard dependencies are next to the entry point. Open the assigned URL in a signed-out browser and verify the historical status, forecast curves, alerts, report, model evidence and monitoring. Capture the working URL only after the page renders. [Candidate Streamlit address](https://aetherix-ai-agentweather-ehmuptrinjmjlnjuhnunin.streamlit.app/) · [Community Cloud deployment guide](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy)

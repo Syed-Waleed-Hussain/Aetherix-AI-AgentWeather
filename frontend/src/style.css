@@ -1584,3 +1584,12 @@ body:has(.sidebar.is-open) { overflow: hidden; }
   .story-steps li:hover > div, .brand:hover .brand-icon, .metric-tabs button:hover, .button:not(:disabled):hover, .metric-card:hover, .final-story article:hover, .sidebar nav a:hover, .agent-flow > li:hover, .story-metrics > div:hover { transform: none; }
   .scroll-progress span { transition: none; }
 }
+
+/* Freshness and provenance strip */
+.data-status { margin: .8rem 0 1.1rem; padding: .85rem 1rem; border: 1px solid rgba(122, 160, 210, .2); border-radius: 12px; background: rgba(13, 26, 46, .55); }
+.data-status dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: .7rem 1.1rem; margin: 0; }
+.data-status dt { color: var(--muted-soft); font-size: .7rem; }
+.data-status dd { margin: .15rem 0 0; color: #dbe6f7; font-size: .8rem; line-height: 1.4; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.data-status small { display: block; margin-top: .7rem; color: var(--muted-soft); font-size: .68rem; }
+.coast-provenance { font-size: .78rem; }
+@media (max-width: 480px) { .data-status dl { grid-template-columns: 1fr 1fr; } }

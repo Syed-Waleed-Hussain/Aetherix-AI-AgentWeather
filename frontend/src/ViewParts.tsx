@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react'
 import { Workflow } from 'lucide-react'
 import { agentKeys, agentNames, friendly, type Run } from './data'
+import { dataFacts } from './live'
 
-export const providerNames = { template: 'Deterministic template', template_fallback: 'Deterministic fallback', groq_layout: 'Groq layout with forecast-sourced facts' }
+export const providerNames = { template: 'Deterministic template', template_fallback: 'Deterministic fallback', groq_layout: 'Groq layout with forecast-sourced facts', groq_report: 'Groq narrative checked against forecast facts' }
 
 export function Heading({ section, title, children }: { section: string; title: string; children: ReactNode }) {
   return <header className="view-heading" data-enter>
@@ -21,12 +22,19 @@ export function JsonDetails({ label, value }: { label: string; value: unknown })
 export function Provenance({ run }: { run: Run }) {
   return <details className="detail-block"><summary>Forecast provenance</summary><dl className="facts">
     <dt>Issue time · UTC</dt><dd>{run.issue_utc ?? 'Unavailable'}</dd>
-    <dt>Data source</dt><dd>{run.source === 'sqlite' ? 'Saved SQLite run' : 'Bundled historical snapshot'}</dd>
+    <dt>Data source</dt><dd>{run.source === 'sqlite' ? 'Saved SQLite run' : run.source === 'feed' ? 'Public pipeline feed' : 'Bundled historical snapshot'}</dd>
     <dt>Input mode</dt><dd>{friendly(run.model_provenance.mode)}</dd>
     <dt>Dataset SHA-256</dt><dd>{run.model_provenance.dataset_sha256 ?? 'Unavailable'}</dd>
     <dt>Selection source</dt><dd>{friendly(run.model_provenance.selection_source)}</dd>
     {Object.entries(run.model_provenance.sources).map(([key, value]) => <div className="fact-pair" key={key}><dt>{friendly(key)}</dt><dd>{value}</dd></div>)}
   </dl></details>
+}
+
+export function DataStatus({ run, attribution = [] }: { run: Run; attribution?: string[] }) {
+  return <section className="data-status" aria-label="Data freshness and provenance">
+    <dl>{dataFacts(run).map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+    {attribution.length > 0 && <small>{attribution.join(' · ')}</small>}
+  </section>
 }
 
 export function AgentFlow({ run }: { run: Run }) {

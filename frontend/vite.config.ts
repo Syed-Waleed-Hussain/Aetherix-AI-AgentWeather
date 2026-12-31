@@ -35,5 +35,5 @@ export default defineConfig({
     },
   },
   server: { fs: { allow: [fileURLToPath(new URL('.', import.meta.url))] }, strictPort: true },
-  test: { environment: 'jsdom', setupFiles: './src/testSetup.ts' },
+  test: { environment: 'jsdom', setupFiles: './src/testSetup.ts', env: { VITE_FEED_URL: 'off' } },
 })

@@ -1,10 +1,10 @@
 # AETHERIX AI | Karachi weather and air quality
 
-**10Pearls project report · 25 December 2026**
+**10Pearls project report · 31 December 2026**
 
 [Vercel dashboard](https://aetherix-ai.vercel.app/) · [Streamlit dashboard](https://aetherix-ai-agentweather-ehmuptrinjmjlnjuhnunin.streamlit.app/) · [Verification record](FINAL_VERIFICATION.md)
 
-The latest verified local forecast was issued at **10:00 UTC on 25 December 2026**. The four LangGraph agents completed successfully and the ledger contains 192 predictions. Both public dashboards still display the historical 11 November issue. The scheduled cloud pipeline remains incomplete.
+The latest verified local forecast was issued at **11:00 UTC on 31 December 2026**. The four LangGraph agents completed successfully and the ledger contains 192 predictions. Both deployed dashboards still display the historical 11 November issue. An hourly public feed is implemented and tested locally but not activated. The scheduled Hopsworks pipeline remains gated off.
 
 ## Sources, gaps and forecast targets
 
@@ -12,7 +12,7 @@ The training archive covers 17,448 aligned hourly timestamps from 15 November 20
 
 The hourly pipeline groups samples by UTC hour, prefers eligible provider values field by field and preserves timestamps and source lineage. OpenWeather Unix timestamps are interpreted in UTC and wind speeds are converted from m/s to km/h. AQICN timestamps use their station offset. An earlier coordinate lookup returned station 13747 about 590 km away. The adapter now checks station identity, requires Karachi in the name and applies a 35 km radius. If needed, it searches for local candidates. Future readings and observations older than two hours are rejected.
 
-OpenWeather passed a separate live check with a 191-second-old reading. Karachi station 11790 last reported on 4 March 2025 and failed freshness validation. The saved December forecast used explicitly enabled Open-Meteo modeled inputs for every issue-hour field. A successful provider probe does not change that forecast's provenance.
+OpenWeather passed a separate live check with a 191-second-old reading. Karachi station 11790 last reported on 4 March 2025 and failed freshness validation. The 31 December forecast used OpenWeather for temperature, humidity and wind. Explicitly enabled Open-Meteo modeled estimates supplied AQI, PM2.5, UV and precipitation. The dashboards name both sources and list the modeled fields.
 
 Forward filling was disabled in the audited archive and current pipeline. Missing values carry flags. Classical estimators use training-set medians for missing predictors. Missing rainfall stays unknown. Explicit modeled supplementation can provide UV, AQI and lag history. Without adequate coverage, the runner records gaps. Modeled inputs are excluded from observed labels for refresh and live error monitoring.
 
@@ -20,7 +20,7 @@ Calendar features, changes, lags and rolling summaries use information available
 
 ## Forecast quality
 
-+24 h archived test results for the served classical or seasonal selection. All rows below use 2,594 cases each. Wind direction uses circular degree errors. Rain occurrence uses probability error, and its displayed R² is relative to the constant observed-frequency predictor. The rain selection metric remains Brier score.
++24 h archived test results for the served classical or seasonal selection. All rows below use 2,594 cases each. Wind direction uses circular degree errors, and its R² compares squared circular error with the spread around the circular mean. Rain occurrence uses probability error, and its displayed R² is relative to the constant observed-frequency predictor. The rain selection metric remains Brier score.
 
 | Metric | MAE | RMSE | R² |
 |---|---:|---:|---:|
@@ -29,7 +29,7 @@ Calendar features, changes, lags and rolling summaries use information available
 | Precipitation | 0.018 | 0.068 | -0.5071 |
 | Rain occurrence probability | 0.151 | 0.257 | 0.2701 |
 | Wind speed | 2.012 | 2.585 | 0.6180 |
-| Wind direction | 15.575° | 23.720° | - |
+| Wind direction | 15.575° | 23.720° | 0.6855 |
 | UV index | 0.217 | 0.594 | 0.9381 |
 | US AQI | 7.247 | 9.670 | 0.6432 |
 
@@ -48,9 +48,9 @@ At +24 hours, seasonal naive was selected for precipitation and UV. Precipitatio
 
 ## Agent performance and advisories
 
-The Forecast Agent applies the selected model for each metric and horizon. The Alert Agent evaluates thresholds and creates advice for the public, sensitive groups and outdoor workers. The Weather Report Agent uses forecast and alert facts with optional Groq section ordering. The Drift Agent compares recent features with the training distribution and matured forecast errors with validation errors. SQLite retains the shared decisions and ledger for replay.
+The Forecast Agent applies the selected model for each metric and horizon. The Alert Agent evaluates thresholds and creates advice for the public, sensitive groups and outdoor workers. The Weather Report Agent asks Groq for a short news report and accepts it only when each figure and unit can be traced to the forecast. Otherwise it uses a template. The Drift Agent compares recent features with the training distribution and matured forecast errors with validation errors. SQLite retains the shared decisions and ledger for replay.
 
-The December run generated no alerts and used the template. No live LLM call was recorded, so a live failure rate cannot be estimated. Tests cover rate limits, rejection, fallback and redaction. The audit stores the prompt, accepted layout, latency and classified failure for a provider operation. Internal retries can share one entry.
+The 31 December runs generated no alerts. In each of two live report runs, the configured Groq model failed with 404 because it had been retired, and the fallback model succeeded in 1.5 to 1.9 seconds. That is 2 failed calls out of 4, both from one cause, with a grounded report delivered each time. The sample is too small for a general failure rate. The audit stores the prompt, response, model, latency, status and failure category for every attempt. Tests cover rate limits, rejection of ungrounded text, fallback and redaction.
 
 The +24 h threshold comparison measures pointwise detections against archived values on the same 2,594 cases per metric. It evaluates the elevated thresholds. Results describe archived data, including modeled AQI.
 
@@ -77,8 +77,23 @@ The input checks flag a Kolmogorov–Smirnov statistic of at least 0.25 or a mis
 |---|---:|---|---|
 | 11 November, 18:00 | 8 | 56 flagged comparisons in the archived snapshot | Historical evidence for review |
 | 25 December, 10:00 | 13 of 17 | No matched observed errors available | Input shift only. No retraining request. |
+| 31 December, 11:00 | 10 | No matched observed errors available | After the repair below. Input shift only. |
+
+Earlier runs flagged calendar features such as day of year every time, because a recent window always differs from a full year. Calendar features are now excluded and recent data is compared with training hours from the same season. Each remaining flag is stored with its time, metric, drift type, score, threshold and action.
+
+## Issues and fixes
+
+| Issue | Fix |
+|---|---|
+| Public dashboards were tied to a frozen November file | An hourly job can publish sanitized JSON that both dashboards validate before use |
+| The Groq model was retired by the provider | Automatic retry with a supported model |
+| The LLM did not write the report | Groq writes it and a fact check guards it |
+| Drift was flagged on every run | Same-season comparison without calendar features |
+| AQICN returned distant or stale stations | Name, distance and age checks reject them, and the modeled fallback is labeled |
 
 ## Automation and release status
+
+The public-feed job runs the real pipeline on a GitHub-hosted runner without Hopsworks. It publishes to a data-only branch, refuses AQICN station data and credentials, and stays off until a repository variable enables it. Freshness is calculated from the issue time. A forecast is fresh for 2 hours, stale until 24 hours and historical after that.
 
 GitHub-hosted Ubuntu workflows are configured for minute 17 hourly and 01:47 UTC daily. The hourly path collects data, runs the graph and queues cloud events. The daily report step saves a recent complete report. All 12 scheduled runs reviewed for commit `8b80ad5` were skipped. Push CI passed on `a537e9f`, which had no scheduled run at the final check. The workflow gates include explicit permissions and a dated quota budget that expires at UTC midnight.
 

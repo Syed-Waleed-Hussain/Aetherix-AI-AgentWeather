@@ -5,6 +5,7 @@ import {
   agentNames, apiBase, archivedEvaluation, friendly, localTime, metricKeys, metrics, modelName, readApi,
   type Cohort, type Evaluation, type Metric, type Mlops as MlopsData, type Run, type RunSummary, type Score,
 } from './data'
+import type { DriftEvent, LlmCall } from './live'
 import { AgentFlow, Badge, Empty, Heading, JsonDetails, Provenance, providerNames } from './ViewParts'
 import edaSnapshot from './data/eda_summary.json'
 import shapSnapshot from './data/shap_summary.json'
@@ -128,6 +129,7 @@ export function Models({ online }: { online: boolean }) {
 
 function Drift({ run }: { run: Run }) {
   const drift = run.drift
+  const events = (drift.events ?? []) as DriftEvent[]
   return <section className="panel drift-panel" data-enter>
     <div className="panel-head"><div><p className="eyebrow">MONITORING SIGNAL</p><h2>Drift evidence</h2></div><Badge status={drift.status} /></div>
     <p>Evaluated as of {localTime(drift.evaluated_as_of_utc)}</p>
@@ -137,11 +139,13 @@ function Drift({ run }: { run: Run }) {
       <div><small>MANUAL REVIEW</small><strong className="small">{drift.retraining_review_requested == null ? 'Unavailable' : drift.retraining_review_requested ? 'Requested' : 'Not requested'}</strong></div>
     </div>
     {drift.recommended_action && <p>{drift.recommended_action}</p>}
+    {events.length > 0 && <div className="table-wrap"><table><thead><tr><th>Time</th><th>Metric</th><th>Drift type</th><th>Score</th><th>Threshold</th><th>Action taken</th></tr></thead>
+      <tbody>{events.map(row => <tr key={row.drift_type + row.metric + (row.horizon ?? '')}><td>{localTime(row.time_utc)}</td><td>{friendly(row.metric)}{row.horizon ? ` · +${row.horizon} h` : ''}</td><td>{friendly(row.drift_type)}</td><td className="numeric">{row.score?.toFixed(2) ?? '—'}</td><td className="numeric">{row.threshold}</td><td>{row.action}</td></tr>)}</tbody></table></div>}
     {Boolean(drift.features?.length || drift.forecast_errors?.length) && <JsonDetails label="Measurements and thresholds" value={{ thresholds: drift.thresholds, features: drift.features, forecast_errors: drift.forecast_errors }} />}
   </section>
 }
 
-export function Operations({ run, history, online, select }: { run: Run; history?: RunSummary[]; online: boolean; select: (id: string) => void }) {
+export function Operations({ run, history, calls = [], online, select }: { run: Run; history?: RunSummary[]; calls?: LlmCall[]; online: boolean; select: (id: string) => void }) {
   return <>
     <Heading section="AGENT OPERATIONS" title="LangGraph execution">Follow the recorded Forecast, Alert, Weather Report and Drift Detection nodes.</Heading>
     <section className="panel" data-enter><div className="panel-head"><div><p className="eyebrow">WORKFLOW STATE</p><h2>Agent execution flow</h2></div><span className="chip"><Waypoints size={13} aria-hidden="true" />4-NODE GRAPH</span></div>
@@ -168,6 +172,11 @@ export function Operations({ run, history, online, select }: { run: Run; history
         {localTime(item.completed_at_utc)} · Groq · {friendly(item.llm_failure)} · {item.llm_latency_ms} ms · Deterministic fallback
       </p>)}
     </section>}
+    {calls.length > 0 && <section className="panel" data-enter>
+      <h2>LLM call log</h2>
+      <div className="table-wrap"><table><thead><tr><th>Called</th><th>Model</th><th>Status</th><th>Latency</th><th>Failure</th></tr></thead>
+        <tbody>{calls.map((call, i) => <tr key={i}><td>{localTime(call.called_at_utc)}</td><td>{call.model ?? 'Unavailable'}</td><td><Badge status={call.status ?? undefined} /></td><td className="numeric">{call.latency_ms ?? '—'} ms</td><td>{call.failure ? friendly(call.failure) : 'None'}</td></tr>)}</tbody></table></div>
+    </section>}
     <Drift run={run} />
   </>
 }
@@ -193,7 +202,7 @@ export function Mlops({ run, history, online }: { run: Run; history?: RunSummary
         <div><small>DRIFT STATUS</small><strong className="small">{friendly(data.training_gate.drift_status)}</strong></div>
       </div></> : <Empty>A local training-gate record is required.</Empty>}</section>
     <Drift run={run} />
-    {online && <section className="panel" data-enter><div className="panel-head"><div><p className="eyebrow">HISTORY</p><h2>Drift history</h2></div><Gauge size={20} /></div>{history?.some(item => item.drift_status) ? <div className="table-wrap"><table><thead><tr><th>Run</th><th>Forecast issue</th><th>Mode</th><th>Status</th></tr></thead>
+    {(online || history) && <section className="panel" data-enter><div className="panel-head"><div><p className="eyebrow">HISTORY</p><h2>Drift history</h2></div><Gauge size={20} /></div>{history?.some(item => item.drift_status) ? <div className="table-wrap"><table><thead><tr><th>Run</th><th>Forecast issue</th><th>Mode</th><th>Status</th></tr></thead>
       <tbody>{history.filter(item => item.drift_status).map(item => <tr key={item.request_id}><td>{item.request_id?.slice(0, 8)}</td><td>{localTime(item.issue_utc)}</td><td>{item.mode}</td><td>{friendly(item.drift_status)}</td></tr>)}</tbody></table></div> : <Empty>No recorded drift history.</Empty>}</section>}
     <Provenance run={run} />
   </>

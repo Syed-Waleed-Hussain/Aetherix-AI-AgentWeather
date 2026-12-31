@@ -20,6 +20,7 @@ from dashboard.data import (
     METRICS, alert_rows, champion_rows, comparisons, data_status, forecast_frame,
     local_time, read_object, replay, run_history,
 )
+from dashboard.live_feed import data_facts, load_feed
 PAGES = ("Overview", "24-Hour Forecast", "Weather Alerts", "AI Weather Report",
          "Model Performance", "MLOps & Agent Monitoring")
 DB = Path(os.environ.get("AETHERIX_AGENT_DB", str(ROOT / "outputs/agents/decisions.sqlite3")))
@@ -47,6 +48,10 @@ def evaluation_table(root: Path, family: str, hour: int):
 def bundled_demo():
     return read_object(DEMO)
 
+@st.cache_data(ttl=300, max_entries=1, show_spinner="Loading the latest forecast")
+def public_feed():
+    return load_feed()
+
 def status_table(state):
     return pd.DataFrame([
         {"Agent": key.replace("_", " ").title(), "Status": value}
@@ -54,8 +59,10 @@ def status_table(state):
     ])
 
 
-def saved_state(history: list[dict], selected: str | None, snapshot: bool) -> dict:
+def saved_state(history: list[dict], selected: str | None, snapshot: bool, feed: dict | None = None) -> dict:
     if snapshot:
+        if feed:
+            return feed["run"]
         configured = os.environ.get("AETHERIX_SNAPSHOT_PATH")
         return read_object(Path(configured)) if configured else bundled_demo()
     if selected:
@@ -68,11 +75,11 @@ def saved_state(history: list[dict], selected: str | None, snapshot: bool) -> di
     return replay(DB, newest["request_id"]) if newest else read_object(ROOT / "outputs/agents/local.json")
 
 
-def controls(history, snapshot):
+def controls(history, snapshot, live=False):
     st.sidebar.markdown('<div class="wordmark">AETHERIX AI</div>', unsafe_allow_html=True)
     page = st.sidebar.radio("Workspace", PAGES)
     if snapshot:
-        st.sidebar.caption("Read-only demonstration. Local forecast runs and saved-run replay are disabled.")
+        st.sidebar.caption(("Read-only live feed." if live else "Read-only demonstration.") + " Local forecast runs and saved-run replay are disabled.")
         st.sidebar.button("Run 24-hour forecast", disabled=True)
         return page, None
     runs = {row["request_id"]: row for row in history}
@@ -85,10 +92,10 @@ def controls(history, snapshot):
     local_enabled = all(p.is_file() for p in LOCAL_INPUTS[:3]) and find_spec("langgraph") is not None
     with st.sidebar.expander("Run local forecast"):
         audience = st.selectbox("Run audience", list(AUDIENCES))
-        groq = st.checkbox("Use free-tier Groq layout", disabled=not local_enabled)
+        groq = st.checkbox("Write the report with free-tier Groq", disabled=not local_enabled)
         if st.button("Run 24-hour forecast", disabled=not local_enabled):
             try:
-                from aetherix_weather.agent_reporting import groq_report_layout
+                from aetherix_weather.agent_reporting import groq_news_report
                 from aetherix_weather.agent_workflow import DecisionStore, run_workflow
 
                 if groq:
@@ -108,7 +115,7 @@ def controls(history, snapshot):
                         with st.spinner("Running four weather agents"):
                             result = run_workflow(
                                 ROOT, DecisionStore(DB), source=source, audience=AUDIENCES[audience],
-                                provider=groq_report_layout if groq else None,
+                                provider=groq_news_report if groq else None,
                             )
                     finally:
                         lock.release()
@@ -186,12 +193,14 @@ def report_page(state):
     st.title("AI weather report")
     report = state.get("report", {})
     names = {"template": "Deterministic template", "template_fallback": "Deterministic fallback",
-             "groq_layout": "Groq layout with forecast-sourced facts"}
+             "groq_layout": "Groq layout with forecast-sourced facts",
+             "groq_report": "Groq narrative checked against forecast facts"}
     st.caption(names.get(report.get("provider"), "Report provider unavailable"))
     text = report.get("text")
     if text:
         st.html('<div class="brief">' + "<br>".join(escape(line) for line in text.splitlines()) + "</div>")
-        st.caption(f"{report.get('alert_count', 0)} forecast alert windows · Report timestamps are UTC")
+        zone = "" if "PKT" in text else " · Report timestamps are UTC"
+        st.caption(f"{report.get('alert_count', 0)} forecast alert windows{zone}")
     else:
         st.info("A saved report is required.")
 
@@ -230,7 +239,7 @@ def performance_page(state, snapshot):
     st.title("Model performance")
     family = st.selectbox("Matched test cohort", ["SARIMAX", "LSTM"])
     hour = st.slider("Forecast horizon", 1, 24, 1)
-    table = (pd.DataFrame(state.get("evaluation", {}).get(family, {}).get(str(hour), []))
+    table = (pd.DataFrame(bundled_demo().get("evaluation", {}).get(family, {}).get(str(hour), []))
              if snapshot else evaluation_table(ARTIFACTS, family, hour))
     st.caption(f"Temperature · {family} matched holdout · MAE and RMSE in °C")
     if table.empty:
@@ -239,7 +248,7 @@ def performance_page(state, snapshot):
         st.dataframe(table, hide_index=True)
     model_evidence(snapshot)
     if snapshot:
-        st.caption("Saved matched-cohort scores. Full validation and training artifacts are available in the local workspace.")
+        st.caption("Archived matched-cohort scores. Full validation and training artifacts are available in the local workspace.")
         with st.expander("Data lineage and provenance"):
             st.json(state.get("model_provenance", {}))
         return
@@ -260,7 +269,7 @@ def performance_page(state, snapshot):
         st.json(state.get("model_provenance", {}))
 
 
-def monitoring_page(state, history, snapshot):
+def monitoring_page(state, history, snapshot, feed=None):
     st.title("MLOps & agent monitoring")
     latest = next((row for row in history if row["mode"] in {"local", "current"}
                    and row["forecast_status"] == "ok" and row["completed_at_utc"]), None)
@@ -274,6 +283,10 @@ def monitoring_page(state, history, snapshot):
     if failures:
         st.subheader("Failed LLM calls")
         st.dataframe(failures, hide_index=True)
+    calls = (feed or {}).get("llm_calls") or state.get("llm_audit", {}).get("attempts", [])
+    if calls:
+        st.subheader("LLM call log")
+        st.dataframe(calls, hide_index=True)
     st.subheader("Decision trail")
     if state.get("decisions"):
         st.dataframe(state["decisions"], hide_index=True)
@@ -291,7 +304,10 @@ def monitoring_page(state, history, snapshot):
         error_count = drift.get("forecast_error_flag_count", len(drift.get("affected_models", [])))
         st.caption(f"{feature_count} feature flags · {error_count} target/horizon error flags")
         st.caption("Drift evaluated as of " + local_time(drift.get("evaluated_as_of_utc")))
-        if not snapshot:
+        events = (feed or {}).get("drift_events") or drift.get("events", [])
+        if events:
+            st.dataframe(events, hide_index=True)
+        if drift.get("features") or drift.get("forecast_errors"):
             with st.expander("Drift measurements and thresholds"):
                 st.json(drift.get("thresholds", {}))
                 st.dataframe(drift.get("features", []), hide_index=True)
@@ -326,21 +342,29 @@ def main():
             history = run_history(DB)
         except (sqlite3.Error, ValueError):
             st.warning("The local decision database could not be read.")
-    page, selected = controls(history, snapshot)
+    feed = public_feed() if snapshot and not os.environ.get("AETHERIX_SNAPSHOT_PATH") else {}
+    history = feed.get("history", history)
+    page, selected = controls(history, snapshot, bool(feed))
     try:
-        state = saved_state(history, selected, snapshot)
+        state = saved_state(history, selected, snapshot, feed)
     except (sqlite3.Error, ValueError):
         state = {}
         st.warning("The selected run could not be read.")
     st.markdown(f'<div class="statusline">{data_status(state)}</div>', unsafe_allow_html=True)
     if state.get("mode") != "current":
         st.caption("Live observation · UNAVAILABLE")
-    if snapshot:
-        st.caption("Read-only snapshot · Karachi historical demonstration")
+    if state:
+        with st.container(border=True):
+            for column, (label, value) in zip(st.columns(3) * 2, data_facts(state, feed).items()):
+                column.caption(f"**{label}**  \n{value}")
+    if feed:
+        st.caption("Read-only live feed · " + " · ".join(feed.get("attribution", [])))
+    elif snapshot:
+        st.caption("Read-only snapshot · Karachi historical demonstration. The live feed is unavailable.")
         if not state:
             st.warning("The forecast snapshot is missing or could not be read.")
     if page == PAGES[-1]:
-        monitoring_page(state, history, snapshot)
+        monitoring_page(state, history, snapshot, feed)
     elif page == "Model Performance":
         performance_page(state, snapshot)
     else:

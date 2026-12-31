@@ -2,6 +2,8 @@
 
 ## 0:00–0:35 · Overview
 
+If the live feed is active, point to the freshness panel: generation time, latest input data, sources, modeled fields and **Live pipeline forecast**. Otherwise use the archive wording below. Open the Streamlit app a few minutes early, because it sleeps when idle.
+
 Open **Overview**. Point to **HISTORICAL** and **Live observation · UNAVAILABLE**. Say that the issue was 11 November 2026 at 23:00 Karachi time and that the overview cards show the saved inputs at that hour. The 24-hour forecast uses those archived inputs. Weather is reanalysis and AQI is modeled.
 
 ## 0:35–1:15 · Forecast and alerts

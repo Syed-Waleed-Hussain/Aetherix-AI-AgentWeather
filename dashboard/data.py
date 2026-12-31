@@ -70,6 +70,7 @@ def data_status(state: dict) -> str:
         return {
             "current": "CURRENT · observation-backed model forecast",
             "modeled_inputs": "CURRENT · model forecast using provider-modeled inputs",
+            "stale_current": "STALE · latest pipeline forecast, issued more than 2 hours ago",
             "archived_current": "HISTORICAL · saved current-pipeline forecast",
         }[current_status(state)]
     return "UNAVAILABLE · forecast data missing"
@@ -78,8 +79,10 @@ def data_status(state: dict) -> str:
 def current_status(state: dict) -> str:
     issue = datetime.fromisoformat(state["issue_utc"])
     age = datetime.now(timezone.utc) - issue
-    if not timedelta(0) <= age < timedelta(hours=2):
+    if not timedelta(0) <= age < timedelta(hours=24):
         return "archived_current"
+    if age >= timedelta(hours=2):
+        return "stale_current"
     if state["model_provenance"]["mode"] == "current_modeled_inputs":
         return "modeled_inputs"
     return "current"
