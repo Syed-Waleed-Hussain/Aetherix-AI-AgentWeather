@@ -150,6 +150,7 @@ def test_publishing_workflow_is_gated_free_and_append_only():
     assert job["runs-on"] == "ubuntu-latest" and workflow["permissions"] == {"contents": "read"}
     assert "--force" not in text and "HOPSWORKS" not in text and "AQICN_API_TOKEN" not in text
     assert "git push --quiet origin live-data" in text
+    assert "\"$GITHUB_EVENT_NAME\" == schedule && \"$published\"" in text  # Manual runs never skip.
     assert "scripts.managed_state install" in text and "deploymentEnabled" in text
     vercel = json.loads((ROOT / "frontend/vercel.json").read_text(encoding="utf-8"))
     assert vercel["git"]["deploymentEnabled"]["live-data"] is False

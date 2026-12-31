@@ -32,7 +32,7 @@ jobs:
           FEED: https://raw.githubusercontent.com/${{ github.repository }}/live-data/latest.json
         run: |
           published=$(curl -fsS --max-time 20 "$FEED" | jq -r '.run.issue_utc[0:13]' || true)
-          if [[ "$published" == "$(date -u +%Y-%m-%dT%H)" ]]; then
+          if [[ "$GITHUB_EVENT_NAME" == schedule && "$published" == "$(date -u +%Y-%m-%dT%H)" ]]; then
             echo 'due=false' >> "$GITHUB_OUTPUT"
           else
             echo 'due=true' >> "$GITHUB_OUTPUT"
