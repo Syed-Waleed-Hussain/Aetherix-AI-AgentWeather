@@ -2,7 +2,7 @@
 
 [Vercel dashboard](https://aetherix-ai.vercel.app/) · [Streamlit dashboard](https://aetherix-ai-agentweather-ehmuptrinjmjlnjuhnunin.streamlit.app/) · [Project report](FINAL_PROJECT_REPORT.md) · [Setup](README.md)
 
-**The system works end to end locally with live providers. Hosted operation is not active.** Nothing in this revision has been pushed or deployed.
+**The system works end to end locally with live providers. Hosted operation is not active.** Revision `b0ba9d8` was merged to `main` and deployed to Vercel on 31 December 2026. Its GitHub CI passed. The live feed is still off, so the public site shows the labeled archive.
 
 | Label | Meaning |
 |---|---|
