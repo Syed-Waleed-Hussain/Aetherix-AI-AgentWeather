@@ -4,7 +4,7 @@
 
 [Vercel dashboard](https://aetherix-ai.vercel.app/) · [Streamlit dashboard](https://aetherix-ai-agentweather-ehmuptrinjmjlnjuhnunin.streamlit.app/) · [Verification record](FINAL_VERIFICATION.md)
 
-The latest verified local forecast was issued at **11:00 UTC on 31 December 2026**. The four LangGraph agents completed successfully and the ledger contains 192 predictions. Both deployed dashboards still display the historical 11 November issue. An hourly public feed is implemented and tested locally but not activated. The scheduled Hopsworks pipeline remains gated off.
+The latest verified local forecast was issued at **11:00 UTC on 31 December 2026**. The four LangGraph agents completed successfully and the ledger contains 192 predictions. Both dashboards show forecasts published by a GitHub Actions job that is scheduled every hour. The scheduled Hopsworks pipeline remains gated off.
 
 ## Sources, gaps and forecast targets
 
@@ -93,7 +93,7 @@ Earlier runs flagged calendar features such as day of year every time, because a
 
 ## Automation and release status
 
-The public-feed job runs the real pipeline on a GitHub-hosted runner without Hopsworks. It publishes to a data-only branch, refuses AQICN station data and credentials, and stays off until a repository variable enables it. Freshness is calculated from the issue time. A forecast is fresh for 2 hours, stale until 24 hours and historical after that.
+The public-feed job runs the real pipeline on a GitHub-hosted runner without Hopsworks. It publishes to a data-only branch, refuses AQICN station data and credentials, and can be stopped with one repository variable. The first [complete hosted run](https://github.com/Syed-Waleed-Hussain/Aetherix-AI-AgentWeather/actions/runs/52966812305) succeeded on 31 December 2026. Freshness is calculated from the issue time. A forecast is fresh for 2 hours, stale until 24 hours and historical after that.
 
 GitHub-hosted Ubuntu workflows are configured for minute 17 hourly and 01:47 UTC daily. The hourly path collects data, runs the graph and queues cloud events. The daily report step saves a recent complete report. All 12 scheduled runs reviewed for commit `8b80ad5` were skipped. Push CI passed on `a537e9f`, which had no scheduled run at the final check. The workflow gates include explicit permissions and a dated quota budget that expires at UTC midnight.
 

@@ -2,7 +2,7 @@
 
 **31 December 2026 · Karachi · reviewed main commit `b0ba9d8`**
 
-The local demonstration is reproducible with the trusted inference bundle. End-to-end hosted operation remains **BLOCKED**. PASS applies to the named scope only. PARTIAL means evidence or coverage is incomplete. BLOCKED requires an external prerequisite or a release fix.
+The local demonstration is reproducible with the trusted inference bundle. The public feed runs on GitHub. Continuous Hopsworks storage and training remain **BLOCKED**. PASS applies to the named scope only. PARTIAL means evidence or coverage is incomplete. BLOCKED requires an external prerequisite or a release fix.
 
 ## Evidence and outstanding work
 
@@ -22,7 +22,7 @@ Paths are relative to the repository root. Files under `outputs/`, `data/` and `
 | Six categories and 24 hourly horizons | PASS | `aetherix_weather/agent_forecast.py`. Temperature, humidity, precipitation amount, rain probability, wind speed, direction, UV and AQI. |
 | Four LangGraph nodes sharing state | PASS | `aetherix_weather/agent_workflow.py` and `tests/test_agent_workflow.py`. All four returned `ok` locally. Hosted checkpoint recovery remains outstanding. |
 | Fixed alerts and three audiences | PASS | `aetherix_weather/agent_reporting.py` and `tests/test_reporting_agents.py`. Every alert stores advice for the general public, sensitive groups and outdoor workers. The live December runs crossed no threshold. The +24 h archive test missed 211 humidity exceedances |
-| News report, daily publication and new alerts | PARTIAL | `scripts/run_pipeline.py`. A live report was generated and saved locally. A scheduled hosted report is still unverified |
+| News report, daily publication and new alerts | PASS | Groq wrote the report in [this hosted run](https://github.com/Syed-Waleed-Hussain/Aetherix-AI-AgentWeather/actions/runs/52966812305). The report is renewed with every hourly run. A report after a new alert is covered by tests, because no live alert has occurred yet |
 | LLM API, fallback and failed calls | PASS | `tests/test_reporting_agents.py` and `outputs/audit31/`. A live Groq report was accepted after the retired model failed. Each attempt is logged locally with status, latency and failure. Hopsworks storage is covered by its own row |
 | Input and forecast error drift | PARTIAL | `aetherix_weather/agent_drift.py`. The 31 December run recorded 10 typed input events. No matured observed labels exist yet for live error drift |
 | Team alerts and extra training | BLOCKED | `scripts/notify_drift.py` and `scripts/train_feature_store.py`. Input shift alone requests review. Align the trigger policy with the rubric and verify notification receipt and performance-triggered execution under separate authorization. |
@@ -30,13 +30,13 @@ Paths are relative to the repository root. Files under `outputs/`, `data/` and `
 | Hourly ingestion and forecasting | PARTIAL | The [public feed job](../.github/workflows/public-feed.yml) needs no Hopsworks access. The Hopsworks job in `hourly-ingestion.yml` stays off because its free allowance must be confirmed each day |
 | Daily training and drift refresh | BLOCKED | `.github/workflows/daily-training-gate.yml`. Verify daily execution, drift trigger, observed label coverage and cursor progress across all 192 scopes. Training has separate authorization. |
 | EDA and explainability | PASS | [EDA](../dashboard/eda_summary.json) covers eight outputs. [SHAP](../dashboard/shap_summary.json) covers +24 h Ridge wind speed and AQI with 64 background and 64 evaluation rows each. |
-| Public dashboards and monitoring | PARTIAL | Both dashboards read the hourly feed, tested locally in the browser. The deployed sites still show the [11 November archive](../dashboard/demo_snapshot.json) until the feed is activated |
+| Public dashboards and monitoring | PASS | [Vercel](https://aetherix-ai.vercel.app/) and [Streamlit](https://aetherix-ai-agentweather-ehmuptrinjmjlnjuhnunin.streamlit.app/) show the forecast from [this hosted run](https://github.com/Syed-Waleed-Hussain/Aetherix-AI-AgentWeather/actions/runs/52966812305), with the report, alerts, agent activity, EDA, SHAP, drift and failed LLM calls |
 | Report and reviewer navigation | PASS | [README](../README.md), [technical report](../FINAL_PROJECT_REPORT.md) and [verification](../FINAL_VERIFICATION.md) distinguish hosted demos, local evidence and cloud gaps. |
 | GitHub URL only | PARTIAL | Review the local-only files below before release. Verify the intended revision on public main and submit only [the repository URL](https://github.com/Syed-Waleed-Hussain/Aetherix-AI-AgentWeather). |
 
 ## External checks in order
 
-Start with the [public feed activation](../DEPLOYMENT_GUIDE.md#public-live-feed). It makes the dashboards current without waiting for the Hopsworks steps below.
+The [public feed](../DEPLOYMENT_GUIDE.md#public-live-feed) is already active. The steps below are for continuous Hopsworks operation.
 
 1. **Reconcile the release (done in `b0ba9d8`).** At `4cb1e06`, `scripts/run_pipeline.py` imports `reviewed_pilot` and passes `read_counts`. The corresponding changes in `aetherix_weather/cloud_events.py` and the untracked `scripts/prepare_forecast_pilot.py` are local only. Review and include both in a separately authorized release along with the checklist. Keep credentials, archives and event payloads private. Validate the local-only pilot check from a clean checkout with trusted staged input before any write.
 2. **Confirm the Free plan.** Ask Hopsworks to confirm remaining storage including overhead, compute, materialization and query capacity without paid overage. The isolated pilot needs one offline group, one 872-byte temperature record, a 3,488-byte local reservation, one job and up to three reads. These figures exclude recurring workloads. Run `.\.venv-hopsworks\Scripts\python.exe -m scripts.run_pipeline inventory` on a connected Windows machine. Verify project `aetherix_agentweather`, group schemas and counts, and versions of `aetherix_temperature_lstm` and `aetherix_weather_refresh`. Inventory cannot confirm free billing limits.

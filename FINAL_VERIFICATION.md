@@ -2,7 +2,7 @@
 
 [Vercel dashboard](https://aetherix-ai.vercel.app/) · [Streamlit dashboard](https://aetherix-ai-agentweather-ehmuptrinjmjlnjuhnunin.streamlit.app/) · [Project report](FINAL_PROJECT_REPORT.md) · [Setup](README.md)
 
-**The system works end to end locally with live providers. Hosted operation is not active.** Revision `b0ba9d8` was merged to `main` and deployed to Vercel on 31 December 2026. Its GitHub CI passed. The live feed is still off, so the public site shows the labeled archive.
+**The hourly public feed runs on GitHub and both dashboards show it. The Hopsworks hourly and daily jobs are not running.**
 
 | Label | Meaning |
 |---|---|
@@ -25,12 +25,13 @@
 | React on the live feed | LOCAL | Desktop and 375 px views rendered. No console errors or sideways overflow on the pages measured. |
 | Streamlit on the live feed | LOCAL | Overview checked in the browser. All pages rendered in the app test with a fixture feed. |
 | Alerts for all three audiences | FIXTURE | The live run crossed no alert threshold. |
-| Python suite | LOCAL | 183 passed, 1 skipped. The skipped test is the opt-in Hopsworks live read. |
+| Python suite | LOCAL | 185 passed, 1 skipped. The skipped test is the opt-in Hopsworks live read. |
 | Clean checkout without secrets, models or data | LOCAL | 182 passed, 2 skipped. |
 | Frontend | LOCAL | 18 tests passed. TypeScript and the production build passed. |
 | Workflow lint | LOCAL | `actionlint` passed on all four workflows. |
-| Vercel site | LIVE | Loads and shows the 11 November archive. |
-| Streamlit site | LIVE | Asleep on 31 December. It shows a wake-up button first. |
+| Hosted feed run | LIVE | [Run 52966812305](https://github.com/Syed-Waleed-Hussain/Aetherix-AI-AgentWeather/actions/runs/52966812305) produced 192 predictions from OpenWeather and Open-Meteo, wrote the Groq report and published the feed. It was started by hand. |
+| Vercel site | LIVE | Shows the forecast published by GitHub. |
+| Streamlit site | LIVE | Shows the same forecast. It sleeps when idle and then needs a wake-up click. |
 | Hopsworks hourly and daily jobs | BLOCKED | Every recent scheduled run was skipped by its safety gate. |
 | Hopsworks log tables | LIVE | One run uploaded and read back: 145 raw observations, 1 feature row, 192 forecasts, 4 agent decisions, 2 LLM calls and 11 drift records. |
 | Hopsworks Model Registry | LIVE | `aetherix_temperature_lstm` version 1 registered and verified. No refreshed classical model has been registered. |
@@ -47,6 +48,7 @@ The local evidence is in `outputs/audit31/`, which Git ignores.
 | Drift flagged calendar features on every run | Calendar features are excluded, and recent data is compared with the same season |
 | The drift log lacked metric, type, score, threshold and action | One typed event per flag |
 | Alerts stored advice for one audience | Each alert stores advice for all three |
+| Keys pasted with a stray space or line break made both providers fail on the first hosted run | Surrounding whitespace is removed before use |
 | Public dashboards could only show a frozen file | Hourly sanitized feed with validation, freshness labels and archive fallback |
 | Plain `pytest` collected a third-party suite | `pytest.ini` limits collection to `tests` |
 
