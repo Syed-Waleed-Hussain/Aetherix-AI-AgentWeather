@@ -33,6 +33,8 @@ Hopsworks work runs on the computer that holds the key in `.env`. It needs both 
 
 `hourly` stores one run in the six log tables. `daily` updates the training history, trains from it and registers the models. Uploads stop if the project leaves the free plan or reaches 200 MB or 200 jobs in a UTC day. Models that do not fit are registered on the next run.
 
+On Windows, Task Scheduler runs them as **Aetherix Hopsworks hourly** (10 minutes past each hour) and **Aetherix Hopsworks daily** (5:30 AM). They run only while the owner is signed in. Progress is written to `outputs/hopsworks-job.log`. To stop them, disable both tasks.
+
 ## Public historical demo
 
 The address recorded in the previous README could not be verified on 11 December 2026. No public changes were made. After explicit deployment approval, use Streamlit Community Cloud with the authorized repository, branch main, entry point dashboard/app.py and Python 3.12. Select the free option and set AETHERIX_MODE=snapshot. The dashboard dependencies are next to the entry point. Open the assigned URL in a signed-out browser and verify the historical status, forecast curves, alerts, report, model evidence and monitoring. Capture the working URL only after the page renders. [Candidate Streamlit address](https://aetherix-ai-agentweather-ehmuptrinjmjlnjuhnunin.streamlit.app/) · [Community Cloud deployment guide](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy)

@@ -46,11 +46,11 @@ Karachi's temperature changes little from one day to the next, so the simple bas
 |---|---|---|
 | Forecast feed | GitHub, hourly | Collects data, runs the four agents and updates both dashboards |
 | Training | GitHub, daily and when forecasts drift | Retrains all 192 metric and hour combinations on the newest data |
-| Hopsworks | My computer, hourly and daily commands | Stores each run, keeps the training history and registers the models |
+| Hopsworks | My computer, hourly and daily scheduled tasks | Stores each run, keeps the training history and registers the models |
 
 A new model replaces the live one only if its error is at least 2% lower on two weeks that neither model was trained on. It must also beat the "same hour yesterday" baseline. The first [training run](https://github.com/Syed-Waleed-Hussain/Aetherix-AI-AgentWeather/actions/runs/52973284121) replaced 30 of the 192, and the live feed uses them.
 
-The Hopsworks key is not stored on GitHub, so the Hopsworks jobs only run while my computer is on:
+The Hopsworks key is not stored on GitHub, so two Windows scheduled tasks run these commands while my computer is on:
 
 ```powershell
 .\.venv\Scripts\python.exe -m scripts.hopsworks_job hourly
@@ -66,7 +66,7 @@ Before every upload they check that the project is still on the free plan and st
 - **Hourly runs can be late.** GitHub delays or skips scheduled jobs. The dashboards show the age of the forecast and mark it stale after 2 hours.
 - **Rain amount is hard to predict.** The 24-hour forecast scores worse than always guessing the average (R² of -0.51). Rain probability does better.
 - **High humidity is missed.** The 24-hour forecast caught none of the 211 test hours at 90% or above.
-- **Hopsworks is updated only when I run its jobs.** Seven model packages are registered there. The temperature, UV, wind direction and daily refresh packages wait for the daily upload limit.
+- **Hopsworks is updated only while my computer is on.** Seven model packages are registered there. The temperature, UV, wind direction and daily refresh packages wait for the daily upload limit.
 
 ## Run it
 

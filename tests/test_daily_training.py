@@ -168,7 +168,10 @@ def test_local_hopsworks_job_runs_one_at_a_time_and_stops_at_the_first_failure(t
     assert hopsworks_job.main(["daily"]) == 1 and len(calls) == 2
     held = hopsworks_job.lock(tmp_path / "outputs/hopsworks-job.lock")
     assert hopsworks_job.main(["hourly"]) == 0 and len(calls) == 2
-    held.close()
+    monkeypatch.setattr(hopsworks_job.time, "sleep", lambda _: held.close())
+    monkeypatch.setattr(hopsworks_job.subprocess, "run", lambda *_, **__: SimpleNamespace(returncode=0))
+    assert hopsworks_job.main(["daily"]) == 0 and held.closed
+    assert "Nothing was started" in (tmp_path / hopsworks_job.LOG).read_text(encoding="utf-8")
 
 
 def test_registration_continues_with_smaller_models_when_one_exceeds_the_daily_limit(monkeypatch, capsys):

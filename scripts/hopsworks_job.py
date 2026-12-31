@@ -9,9 +9,12 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import time
 
 ROOT = Path(__file__).resolve().parents[1]
 BATCH = "outputs/hopsworks-batch"
+LOG = "outputs/hopsworks-job.log"
+DAILY_WAIT_SECONDS = 45 * 60
 
 
 def python(environment):
@@ -52,22 +55,45 @@ def lock(path):
     return handle
 
 
+def report(log, text):
+    line = f"{time.strftime('%Y-%m-%d %H:%M:%S')} {text}"
+    log.write(line + "\n")
+    log.flush()
+    if sys.stdout:  # The scheduled tasks run without a console.
+        print(line)
+
+
+def run(action, log):
+    # The daily job waits for a running hourly job. A skipped hourly run is replaced by the next one.
+    deadline = time.monotonic() + (DAILY_WAIT_SECONDS if action == "daily" else 0)
+    while (held := lock(ROOT / "outputs/hopsworks-job.lock")) is None:
+        if time.monotonic() >= deadline:
+            report(log, "Another Hopsworks job is running. Nothing was started.")
+            return 0
+        time.sleep(15)
+    environment = os.environ | {"AETHERIX_QUOTA_MODE": "auto", "OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1",
+                                "PYTHONWARNINGS": "ignore", "PYTHONIOENCODING": "utf-8"}
+    with held:
+        for command in steps(action):
+            report(log, f"Running {' '.join(command[2:4])}")
+            code = subprocess.run(command, cwd=ROOT, env=environment, check=False, stdout=log,
+                                  stderr=subprocess.STDOUT,
+                                  creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)).returncode
+            if code:
+                report(log, f"Stopped at {command[2]} (exit {code}). The next run tries again.")
+                return code
+    return 0
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("action", choices=("hourly", "daily"))
     args = parser.parse_args(argv)
-    held = lock(ROOT / "outputs/hopsworks-job.lock")
-    if held is None:
-        print("Another Hopsworks job is running. Nothing was started.")
-        return 0
-    environment = os.environ | {"AETHERIX_QUOTA_MODE": "auto", "OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1"}
-    with held:
-        for command in steps(args.action):
-            code = subprocess.run(command, cwd=ROOT, env=environment, check=False).returncode
-            if code:
-                print(f"Stopped at {command[2]} (exit {code}). The next run tries again.")
-                return code
-    return 0
+    (ROOT / "outputs").mkdir(exist_ok=True)
+    with (ROOT / LOG).open("a", encoding="utf-8") as log:
+        code = run(args.action, log)
+        report(log, f"{args.action} finished with exit code {code}")
+    return code
 
 
 if __name__ == "__main__":

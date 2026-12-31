@@ -2,7 +2,7 @@
 
 [Vercel dashboard](https://aetherix-ai.vercel.app/) · [Streamlit dashboard](https://aetherix-ai-agentweather-ehmuptrinjmjlnjuhnunin.streamlit.app/) · [Project report](FINAL_PROJECT_REPORT.md) · [Setup](README.md)
 
-**The public feed and daily training run on GitHub, and both dashboards show the result. Hopsworks is updated by commands on the development computer, not by a hosted schedule.**
+**The public feed and daily training run on GitHub, and both dashboards show the result. Hopsworks is updated by two scheduled tasks on the development computer, not by a hosted schedule.**
 
 | Label | Meaning |
 |---|---|
