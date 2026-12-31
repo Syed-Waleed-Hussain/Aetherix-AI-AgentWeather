@@ -21,6 +21,7 @@ jobs:
     timeout-minutes: 20
     permissions:
       contents: write
+      actions: write  # Starts the training workflow when drift is found.
     env:
       OMP_NUM_THREADS: '1'
       OPENBLAS_NUM_THREADS: '1'
@@ -64,6 +65,13 @@ jobs:
           path: outputs/agents/decisions.sqlite3
           key: feed-ledger-${{ github.run_id }}
           restore-keys: feed-ledger-
+      - name: Use the newest models from daily training
+        if: steps.gate.outputs.due == 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: outputs/model_refresh
+          key: model-refresh-${{ github.run_id }}
+          restore-keys: model-refresh-
       - name: Collect data and run the four agents
         if: steps.gate.outputs.due == 'true'
         env:
@@ -108,6 +116,17 @@ jobs:
         with:
           path: outputs/agents/decisions.sqlite3
           key: feed-ledger-${{ github.run_id }}
+      - name: Start training when forecasts have drifted
+        if: steps.gate.outputs.due == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if jq -e '.run.drift.retraining_review_requested == true' outputs/public-feed/latest.json > /dev/null; then
+            recent=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow train-models.yml --created ">=$(date -u -d '12 hours ago' +%FT%TZ)" --json databaseId --jq length)
+            if [[ "$recent" == 0 ]]; then
+              gh workflow run train-models.yml --repo "$GITHUB_REPOSITORY" --ref main -f trigger=drift
+            fi
+          fi
       - name: Report pipeline failure
         if: failure()
         run: echo 'The previous feed stays published and the dashboards mark it stale.' >> "$GITHUB_STEP_SUMMARY"

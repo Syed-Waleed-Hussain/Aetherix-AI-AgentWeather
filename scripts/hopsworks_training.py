@@ -1,0 +1,183 @@
+"""Keep the training history and every trained model in Hopsworks.
+
+data    add new hours to the Feature Store, then read the whole history back for training
+models  register the model packages and check each one by downloading it again
+"""
+
+import argparse
+import json
+from pathlib import Path
+import shutil
+from tempfile import TemporaryDirectory
+from time import sleep
+
+import numpy as np
+import pandas as pd
+
+from aetherix_weather.hopsworks_features import sha256_file
+from aetherix_weather.quota import reserve
+from aetherix_weather.storage import write_json_atomic
+from aetherix_weather.training_hours import AIR, COLUMNS, SOURCES, WEATHER, append_recent, baseline_hours, validate_hours
+from scripts.sync_hopsworks_features import _connect_to_project, _quiet_sdk_call
+
+ROOT = Path(__file__).resolve().parents[1]
+HOURS = ROOT / "outputs/training/hours.csv"
+AIR_HISTORY = ROOT / "artifacts/openweather_air/history.csv"
+GASES = ("pm2_5", "pm10", "co", "no2", "o3", "so2")
+TABLES = {
+    "aetherix_training_hours": ("Hourly Karachi training history from Open-Meteo.",
+                                {**{c: "double" for c in (*WEATHER, *AIR)}, **{c: "string" for c in SOURCES}}),
+    "aetherix_openweather_air": ("Hourly Karachi air-pollution history from OpenWeather.",
+                                 {c: "double" for c in GASES}),
+}
+
+
+def table(store, name):
+    from hsfs.feature import Feature
+    description, columns = TABLES[name]
+    schema = {"event_timestamp": "timestamp", **columns}
+    group = _quiet_sdk_call(lambda: store.get_or_create_feature_group(
+        name=name, version=1, description=description, primary_key=["event_timestamp"],
+        event_time="event_timestamp", online_enabled=False, time_travel_format="HUDI", stream=True,
+        statistics_config=False, features=[Feature(name=k, type=v) for k, v in schema.items()]))
+    if {f.name: f.type for f in group.features} != schema or group.online_enabled is not False:
+        raise ValueError(f"{name} has a different schema.")
+    return group
+
+
+def read(group, columns):
+    frame = _quiet_sdk_call(lambda: group.read(online=False, dataframe_type="pandas"))
+    if frame is None or frame.empty:
+        return pd.DataFrame(columns=["timestamp_utc", *columns])
+    frame["event_timestamp"] = pd.to_datetime(frame["event_timestamp"], utc=True)
+    frame = frame.sort_values("event_timestamp").reset_index(drop=True)
+    if not frame["event_timestamp"].is_unique:
+        raise ValueError("Duplicate hours in the Feature Store.")
+    frame["timestamp_utc"] = [stamp.isoformat() for stamp in frame["event_timestamp"]]
+    return frame[["timestamp_utc", *columns]]
+
+
+def same(expected, actual, columns):
+    if len(expected) != len(actual) or list(expected["timestamp_utc"]) != list(actual["timestamp_utc"]):
+        return False
+    return all(np.allclose(expected[c].astype(float), actual[c].astype(float), rtol=1e-10, equal_nan=True)
+               if kind == "double" else list(expected[c]) == list(actual[c]) for c, kind in columns.items())
+
+
+def add_hours(store, name, frame):
+    """Upload only the hours the table does not have, then compare the whole table."""
+    columns = TABLES[name][1]
+    group = table(store, name)
+    try:
+        stored = read(group, columns)
+    except Exception:
+        stored = pd.DataFrame(columns=["timestamp_utc", *columns])  # A new table has no files to read.
+    fresh = frame.loc[~frame["timestamp_utc"].isin(stored["timestamp_utc"])]
+    if len(fresh):
+        reserve(len(fresh.to_csv(index=False).encode()), 1)
+        payload = fresh.assign(event_timestamp=pd.to_datetime(fresh["timestamp_utc"], utc=True))
+        payload = payload[["event_timestamp", *columns]].astype(
+            {c: "Float64" for c, kind in columns.items() if kind == "double" and fresh[c].isna().any()})
+        _quiet_sdk_call(lambda: group.insert(payload, overwrite=False, operation="upsert", storage="offline",
+                                             write_options={"start_offline_materialization": True,
+                                                            "wait_for_job": True}))
+    for delay in (0, 5, 15):
+        sleep(delay)
+        actual = read(group, columns)
+        if same(frame, actual, columns):
+            print(f"{name}: {len(actual)} rows verified, {len(fresh)} new.")
+            return actual
+    raise ValueError(f"{name} does not match after the upload.")
+
+
+def sync_data():
+    store = _quiet_sdk_call(_connect_to_project().get_feature_store)
+    name = "aetherix_training_hours"
+    try:
+        stored = read(table(store, name), TABLES[name][1])
+    except Exception:
+        stored = pd.DataFrame()
+    # After the first upload the Feature Store is the source, not the local CSV file.
+    start = validate_hours(stored[list(COLUMNS)]) if len(stored) else baseline_hours(ROOT)
+    hours = add_hours(store, name, append_recent(start))
+    if AIR_HISTORY.exists():
+        air = pd.read_csv(AIR_HISTORY)
+        air["timestamp_utc"] = [stamp.isoformat() for stamp in pd.to_datetime(air["timestamp_utc"], utc=True)]
+        add_hours(store, "aetherix_openweather_air", air)
+    HOURS.parent.mkdir(parents=True, exist_ok=True)
+    validate_hours(hours[list(COLUMNS)]).to_csv(HOURS, index=False)
+
+
+def packages():
+    """Yield name, files and numeric metrics for every trained model family."""
+    base = ROOT / "artifacts/day3_5"
+    if (base / "selected_models.joblib").exists():
+        rows = json.loads((base / "selected_models.json").read_text(encoding="utf-8"))["selected_models"]
+        yield "aetherix_classical_models", [base / "selected_models.joblib", base / "selected_models.json"], {
+            f"validation_{r['metric']}_h24": r["validation_score"] for r in rows if r["horizon_hours"] == 24}
+    folder = ROOT / "artifacts/sarimax_compact"
+    if folder.exists():
+        report = json.loads((folder / "report.json").read_text(encoding="utf-8"))
+        yield "aetherix_sarimax_models", sorted(folder.iterdir()), {
+            f"test_mae_{r['metric']}_h24": r["test_mae_h24"] for r in report["models"]}
+    folder = ROOT / "artifacts/openweather_air"
+    if folder.exists():
+        report = json.loads((folder / "report.json").read_text(encoding="utf-8"))
+        yield "aetherix_openweather_pm25", [folder / "models.joblib", folder / "report.json"], {
+            f"test_mae_h{r['horizon']:02}": r["test"]["mae"] for r in report["horizons"]}
+    folder, latest = ROOT / "outputs/model_refresh", ROOT / "outputs/training/latest.json"
+    active = sorted(folder.rglob("active.json"))
+    if active and latest.exists():
+        receipts = [json.loads(path.read_text(encoding="utf-8")) for path in active]
+        files = [latest, *(path.parent / r["artifact"] for path, r in zip(active, receipts)), *active]
+        yield "aetherix_daily_models", files, {
+            "replaced_models": float(len(receipts)),
+            "mean_improvement_percent": 100 * float(np.mean(
+                [1 - r["validation_score"] / r["incumbent_score"] for r in receipts]))}
+
+
+def register(registry, name, files, metrics):
+    with TemporaryDirectory() as directory:
+        stage = Path(directory) / "package"
+        for path in files:
+            # active.json repeats in each model folder, so keep the folder name.
+            relative = path.relative_to(ROOT / "outputs/model_refresh") if "model_refresh" in path.parts else Path(path.name)
+            (stage / relative).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(path, stage / relative)
+        digests = {p.relative_to(stage).as_posix(): sha256_file(p) for p in sorted(stage.rglob("*")) if p.is_file()}
+        write_json_atomic(stage / "sha256.json", digests)
+        fingerprint = sha256_file(stage / "sha256.json")
+        found = next((m for m in _quiet_sdk_call(lambda: registry.get_models(name))
+                      if fingerprint in (m.description or "")), None)
+        version = found.version if found else None
+        if version is None:
+            reserve(sum(p.stat().st_size for p in stage.rglob("*") if p.is_file()), 1)
+            version = _quiet_sdk_call(lambda: registry.python.create_model(
+                name, metrics=metrics, description=f"Files listed in sha256.json. Fingerprint {fingerprint}",
+            ).save(str(stage))).version
+        copy = Path(_quiet_sdk_call(lambda: registry.get_model(name, version=version).download(
+            str(Path(directory) / "check"))))
+        if any(sha256_file(copy / path) != digest for path, digest in digests.items()):
+            raise ValueError(f"{name} v{version} differs after download.")
+    print(f"{name}: version {version} {'already registered' if found else 'registered'} and verified, "
+          f"{len(digests)} files.")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("action", choices=("data", "models"))
+    parser.add_argument("--confirm-write", action="store_true", required=True)
+    parser.add_argument("--only", help="Register one package by name.")
+    args = parser.parse_args()
+    if args.action == "data":
+        sync_data()
+        return 0
+    registry = _quiet_sdk_call(_connect_to_project().get_model_registry)
+    for name, files, metrics in packages():
+        if args.only in (None, name):
+            register(registry, name, files, metrics)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
