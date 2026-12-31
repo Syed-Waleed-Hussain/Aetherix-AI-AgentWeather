@@ -15,6 +15,10 @@ AUTO_BYTES = 200_000_000
 AUTO_JOBS = 200
 
 
+class DailyLimit(PermissionError):
+    """Today's allowance is used. The work can run on another day."""
+
+
 def live_project():
     """Read the plan and quota record. This makes no changes."""
     from scripts.sync_hopsworks_features import _connect_to_project, _quiet_sdk_call
@@ -58,7 +62,7 @@ def reserve(payload_bytes, jobs):
     used["bytes"] += 4 * payload_bytes
     used["jobs"] += jobs
     if used["bytes"] > limits[0] or used["jobs"] > limits[1]:
-        raise PermissionError("Insufficient confirmed free allowance.")
+        raise DailyLimit("Insufficient confirmed free allowance.")
     if automatic:
         check_free_project(*live_project())
     write_json_atomic(path, used)

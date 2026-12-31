@@ -1,7 +1,8 @@
-"""Export the fitted SARIMAX models as small files that rebuild the same forecasts.
+"""Export the trained models as small files for the Model Registry.
 
 The fitted statsmodels files are about 1.5 GB each because they keep every filter state.
-The parameters and training series are enough to rebuild them.
+The parameters and training series are enough to rebuild them. The scikit-learn models are
+only compressed.
 """
 
 import json
@@ -20,7 +21,25 @@ FOLDERS = ("temperature", "relative_humidity_pilot", "wind_speed_pilot", "us_aqi
 OUT = ROOT / "artifacts/sarimax_compact"
 
 
-def main():
+def classical():
+    """Write one file per metric, so each fits the daily upload limit."""
+    folder = ROOT / "artifacts/classical_compact"
+    folder.mkdir(parents=True, exist_ok=True)
+    models = joblib.load(ROOT / "artifacts/day3_5/selected_models.joblib")
+    row = pd.DataFrame(np.ones((1, len(models["temperature_c|h24"].feature_names_in_))),
+                       columns=models["temperature_c|h24"].feature_names_in_)
+    for metric in sorted({key.split("|")[0] for key in models}):
+        chosen = {key: model for key, model in models.items() if key.split("|")[0] == metric}
+        target = folder / f"{metric}.joblib"
+        joblib.dump(chosen, target, compress=3)
+        copy = joblib.load(target)
+        if set(copy) != set(chosen) or any(
+                not np.array_equal(copy[key].predict(row), model.predict(row)) for key, model in chosen.items()):
+            raise ValueError(f"The compressed {metric} models differ.")
+        print(metric, len(copy), "models,", target.stat().st_size, "bytes, same predictions", flush=True)
+
+
+def sarimax():
     OUT.mkdir(parents=True, exist_ok=True)
     models = []
     for name in FOLDERS:
@@ -49,4 +68,5 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    classical()
+    sarimax()

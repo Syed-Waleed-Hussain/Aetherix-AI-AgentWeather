@@ -4,8 +4,8 @@ name: Public forecast feed
 # Runs the real pipeline and publishes sanitized JSON to the data-only live-data branch.
 on:
   schedule:
-    # GitHub delays or drops busy schedules, so try twice and skip an hour that is already published.
-    - cron: "7,37 * * * *"
+    # GitHub delays or drops many scheduled runs. Try often and skip an hour that is already published.
+    - cron: "3,13,23,33,43,53 * * * *"
   workflow_dispatch:
 
 permissions:

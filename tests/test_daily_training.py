@@ -169,3 +169,20 @@ def test_local_hopsworks_job_runs_one_at_a_time_and_stops_at_the_first_failure(t
     held = hopsworks_job.lock(tmp_path / "outputs/hopsworks-job.lock")
     assert hopsworks_job.main(["hourly"]) == 0 and len(calls) == 2
     held.close()
+
+
+def test_registration_continues_with_smaller_models_when_one_exceeds_the_daily_limit(monkeypatch, capsys):
+    monkeypatch.setattr("sys.argv", ["x", "models", "--confirm-write"])
+    monkeypatch.setattr(hopsworks_training, "_connect_to_project",
+                        lambda: SimpleNamespace(get_model_registry=lambda: None))
+    monkeypatch.setattr(hopsworks_training, "packages", lambda: [("large", [], {}), ("small", [], {})])
+    done = []
+
+    def register(_, name, *__):
+        if name == "large":
+            raise quota.DailyLimit("limit")
+        done.append(name)
+
+    monkeypatch.setattr(hopsworks_training, "register", register)
+    assert hopsworks_training.main() == 0 and done == ["small"]
+    assert "large: waits for the next run" in capsys.readouterr().out

@@ -15,7 +15,7 @@ import numpy as np
 import pandas as pd
 
 from aetherix_weather.hopsworks_features import sha256_file
-from aetherix_weather.quota import reserve
+from aetherix_weather.quota import DailyLimit, reserve
 from aetherix_weather.storage import write_json_atomic
 from aetherix_weather.training_hours import AIR, COLUMNS, SOURCES, WEATHER, append_recent, baseline_hours, validate_hours
 from scripts.sync_hopsworks_features import _connect_to_project, _quiet_sdk_call
@@ -110,11 +110,15 @@ def sync_data():
 
 def packages():
     """Yield name, files and numeric metrics for every trained model family."""
-    base = ROOT / "artifacts/day3_5"
-    if (base / "selected_models.joblib").exists():
-        rows = json.loads((base / "selected_models.json").read_text(encoding="utf-8"))["selected_models"]
-        yield "aetherix_classical_models", [base / "selected_models.joblib", base / "selected_models.json"], {
-            f"validation_{r['metric']}_h24": r["validation_score"] for r in rows if r["horizon_hours"] == 24}
+    folder, latest = ROOT / "outputs/model_refresh", ROOT / "outputs/training/latest.json"
+    active = sorted(folder.rglob("active.json"))
+    if active and latest.exists():
+        receipts = [json.loads(path.read_text(encoding="utf-8")) for path in active]
+        files = [latest, *(path.parent / r["artifact"] for path, r in zip(active, receipts)), *active]
+        yield "aetherix_daily_models", files, {
+            "replaced_models": float(len(receipts)),
+            "mean_improvement_percent": 100 * float(np.mean(
+                [1 - r["validation_score"] / r["incumbent_score"] for r in receipts]))}
     folder = ROOT / "artifacts/sarimax_compact"
     if folder.exists():
         report = json.loads((folder / "report.json").read_text(encoding="utf-8"))
@@ -125,15 +129,12 @@ def packages():
         report = json.loads((folder / "report.json").read_text(encoding="utf-8"))
         yield "aetherix_openweather_pm25", [folder / "models.joblib", folder / "report.json"], {
             f"test_mae_h{r['horizon']:02}": r["test"]["mae"] for r in report["horizons"]}
-    folder, latest = ROOT / "outputs/model_refresh", ROOT / "outputs/training/latest.json"
-    active = sorted(folder.rglob("active.json"))
-    if active and latest.exists():
-        receipts = [json.loads(path.read_text(encoding="utf-8")) for path in active]
-        files = [latest, *(path.parent / r["artifact"] for path, r in zip(active, receipts)), *active]
-        yield "aetherix_daily_models", files, {
-            "replaced_models": float(len(receipts)),
-            "mean_improvement_percent": 100 * float(np.mean(
-                [1 - r["validation_score"] / r["incumbent_score"] for r in receipts]))}
+    details = ROOT / "artifacts/day3_5/selected_models.json"
+    for path in sorted((ROOT / "artifacts/classical_compact").glob("*.joblib")):
+        rows = [r for r in json.loads(details.read_text(encoding="utf-8"))["selected_models"]
+                if r["metric"] == path.stem]
+        yield f"aetherix_{path.stem}_models", [path, details], {
+            f"validation_h{r['horizon_hours']:02}": r["validation_score"] for r in rows}
 
 
 def register(registry, name, files, metrics):
@@ -174,8 +175,12 @@ def main():
         return 0
     registry = _quiet_sdk_call(_connect_to_project().get_model_registry)
     for name, files, metrics in packages():
-        if args.only in (None, name):
+        if args.only not in (None, name):
+            continue
+        try:
             register(registry, name, files, metrics)
+        except DailyLimit:
+            print(f"{name}: waits for the next run because today's upload limit is used.")
     return 0
 
 
