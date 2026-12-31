@@ -53,7 +53,7 @@ def build_feed(db: Path, now: datetime | None = None) -> dict:
         "llm_audit": {key: audit.get(key) for key in ("prompt", "response", "status", "failure", "model")},
     }
     text = json.dumps(feed, allow_nan=False)
-    if any(value and value in text for value in map(os.environ.get, SECRETS)):
+    if any(value and value in text for value in (os.environ.get(name, "").strip() for name in SECRETS)):
         raise PermissionError("Refusing to publish a credential.")
     if len(text.encode()) > MAX_BYTES or not valid_feed(feed, now):
         raise ValueError("The feed failed its own client validation.")

@@ -80,7 +80,7 @@ def _observation(seconds, now, source, diagnostics=None):
 
 
 def openweather(session, now=None, *, diagnostics=None):
-    key = os.environ.get("OPENWEATHER_API_KEY")
+    key = os.environ.get("OPENWEATHER_API_KEY", "").strip()
     if not key:
         raise ProviderUnavailable("openweather_missing_key")
     data = _fetch(session, "https://api.openweathermap.org/data/2.5/weather",
@@ -126,7 +126,7 @@ def _local_station(city):
 
 
 def aqicn(session, now=None, *, diagnostics=None):
-    key = os.environ.get("AQICN_API_TOKEN")
+    key = os.environ.get("AQICN_API_TOKEN", "").strip()
     if not key:
         raise ProviderUnavailable("aqicn_missing_token")
     def feed(path, uid=None):

@@ -254,8 +254,8 @@ def grounded(text, facts: dict) -> bool:
 
 
 def groq_news_report(prompt: str) -> str:
-    key = os.environ.get("GROQ_API_KEY")
-    configured = os.environ.get("GROQ_MODEL")
+    key = os.environ.get("GROQ_API_KEY", "").strip()
+    configured = os.environ.get("GROQ_MODEL", "").strip()
     if not key or not configured:
         raise ProviderError("groq_configuration_missing")
     attempts = []

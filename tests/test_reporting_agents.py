@@ -165,3 +165,23 @@ def test_cloud_tools_import_without_modeling_packages():
     import sys
     code = "import sys; sys.modules.update(scipy=None, joblib=None, sklearn=None); import scripts.run_pipeline"
     assert subprocess.run([sys.executable, "-c", code], capture_output=True).returncode == 0
+
+
+def test_pasted_keys_with_stray_whitespace_still_work(groq, monkeypatch):
+    from aetherix_weather import current_providers
+    monkeypatch.setenv("GROQ_API_KEY", " secret-for-test\n")
+    monkeypatch.setenv("OPENWEATHER_API_KEY", "\tweather-key\n")
+    sent = {}
+    monkeypatch.setattr(reporting.requests, "post",
+                        lambda _url, headers, **_: sent.update(headers) or reply())
+    reporting.groq_news_report("prompt")
+    assert sent["Authorization"] == "Bearer secret-for-test"
+
+    def fetch(_session, _url, params, *_):
+        sent.update(params)
+        raise current_providers.ProviderUnavailable("stop")
+
+    monkeypatch.setattr(current_providers, "_fetch", fetch)
+    with pytest.raises(current_providers.ProviderUnavailable):
+        current_providers.openweather(None)
+    assert sent["appid"] == "weather-key"
