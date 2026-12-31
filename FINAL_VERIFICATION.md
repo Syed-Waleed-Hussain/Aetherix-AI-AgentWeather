@@ -32,7 +32,8 @@
 | Vercel site | LIVE | Loads and shows the 11 November archive. |
 | Streamlit site | LIVE | Asleep on 31 December. It shows a wake-up button first. |
 | Hopsworks hourly and daily jobs | BLOCKED | Every recent scheduled run was skipped by its safety gate. |
-| Hopsworks logs and registry | BLOCKED | Only 24 historical rows were verified earlier. Free-plan allowances are unconfirmed, so no write was made. |
+| Hopsworks log tables | LIVE | One run uploaded and read back: 145 raw observations, 1 feature row, 192 forecasts, 4 agent decisions, 2 LLM calls and 11 drift records. |
+| Hopsworks Model Registry | LIVE | `aetherix_temperature_lstm` version 1 registered and verified. No refreshed classical model has been registered. |
 
 The local evidence is in `outputs/audit31/`, which Git ignores.
 

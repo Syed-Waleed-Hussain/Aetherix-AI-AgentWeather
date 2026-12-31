@@ -3,7 +3,6 @@
 import hashlib
 import json
 from time import sleep
-from .agent_drift import drift_events
 from .quota import reserve
 
 import pandas as pd
@@ -25,6 +24,9 @@ def event(event_id, timestamp, payload):
 
 
 def export_records(raw, features, state):
+    # Loaded here so the Hopsworks environment does not need the modeling packages.
+    from .agent_drift import drift_events
+
     request_id, issue = state["request_id"], state["issue_utc"] or state["started_at_utc"]
     groups = {name: [] for name in GROUPS}
     for kind, row in raw:

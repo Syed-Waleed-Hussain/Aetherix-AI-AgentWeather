@@ -158,3 +158,10 @@ def test_flat_series_reaches_the_writer_without_a_false_peak_time():
     sent = json.loads(reporting.news_prompt(facts).split("FACTS: ")[1])["outlook"]
     assert sent["precipitation_mm"] == {"high": 0.0, "unit": "mm", "same_all_hours": True}
     assert "low_at" in sent["temperature_c"] and "low" in facts["outlook"]["precipitation_mm"]
+
+
+def test_cloud_tools_import_without_modeling_packages():
+    import subprocess
+    import sys
+    code = "import sys; sys.modules.update(scipy=None, joblib=None, sklearn=None); import scripts.run_pipeline"
+    assert subprocess.run([sys.executable, "-c", code], capture_output=True).returncode == 0
