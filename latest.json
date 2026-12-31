@@ -1,0 +1,3765 @@
+{
+  "attribution": [
+    "Weather data provided by OpenWeather (openweathermap.org)",
+    "Weather and CAMS air-quality estimates by Open-Meteo.com (CC BY 4.0)"
+  ],
+  "drift_events": [
+    {
+      "action": "Logged for source and seasonal review",
+      "drift_type": "data_distribution",
+      "metric": "temperature_c",
+      "score": 0.3065718157181571,
+      "threshold": 0.25,
+      "time_utc": "2026-12-31T12:00:00+00:00"
+    },
+    {
+      "action": "Logged for source and seasonal review",
+      "drift_type": "data_distribution",
+      "metric": "relative_humidity_percent",
+      "score": 0.6632791327913279,
+      "threshold": 0.25,
+      "time_utc": "2026-12-31T12:00:00+00:00"
+    },
+    {
+      "action": "Logged for source and seasonal review",
+      "drift_type": "data_distribution",
+      "metric": "wind_speed_kmh",
+      "score": 0.5514905149051491,
+      "threshold": 0.25,
+      "time_utc": "2026-12-31T12:00:00+00:00"
+    },
+    {
+      "action": "Logged for source and seasonal review",
+      "drift_type": "data_distribution",
+      "metric": "us_aqi",
+      "score": 0.7066395663956639,
+      "threshold": 0.25,
+      "time_utc": "2026-12-31T12:00:00+00:00"
+    },
+    {
+      "action": "Logged for source and seasonal review",
+      "drift_type": "data_distribution",
+      "metric": "pm2_5_ug_m3",
+      "score": 0.5172764227642277,
+      "threshold": 0.25,
+      "time_utc": "2026-12-31T12:00:00+00:00"
+    },
+    {
+      "action": "Logged for source and seasonal review",
+      "drift_type": "data_distribution",
+      "metric": "temperature_c_lag_24h",
+      "score": 0.29336043360433606,
+      "threshold": 0.25,
+      "time_utc": "2026-12-31T12:00:00+00:00"
+    },
+    {
+      "action": "Logged for source and seasonal review",
+      "drift_type": "data_distribution",
+      "metric": "temperature_c_lag_48h",
+      "score": 0.36212737127371275,
+      "threshold": 0.25,
+      "time_utc": "2026-12-31T12:00:00+00:00"
+    },
+    {
+      "action": "Logged for source and seasonal review",
+      "drift_type": "data_distribution",
+      "metric": "relative_humidity_percent_lag_24h",
+      "score": 0.7374661246612466,
+      "threshold": 0.25,
+      "time_utc": "2026-12-31T12:00:00+00:00"
+    },
+    {
+      "action": "Logged for source and seasonal review",
+      "drift_type": "data_distribution",
+      "metric": "wind_speed_kmh_lag_24h",
+      "score": 0.5916327913279134,
+      "threshold": 0.25,
+      "time_utc": "2026-12-31T12:00:00+00:00"
+    },
+    {
+      "action": "Logged for source and seasonal review",
+      "drift_type": "data_distribution",
+      "metric": "us_aqi_lag_24h",
+      "score": 0.7923441734417345,
+      "threshold": 0.25,
+      "time_utc": "2026-12-31T12:00:00+00:00"
+    }
+  ],
+  "history": [
+    {
+      "completed_at_utc": "2026-12-31T12:20:15.326178+00:00",
+      "drift_status": "input_shift",
+      "forecast_status": "ok",
+      "issue_utc": "2026-12-31T12:00:00+00:00",
+      "llm_failure": null,
+      "llm_latency_ms": 2274.53,
+      "mode": "current",
+      "request_id": "c9f6c092-fd35-496f-acbf-7c53c3939fd0"
+    }
+  ],
+  "latest_data_utc": "2026-12-31T12:19:38+00:00",
+  "llm_audit": {
+    "failure": null,
+    "model": "openai/gpt-oss-20b",
+    "prompt": "You are a weather news writer. Write one short local news report of 70 to 120 words in plain English prose, using only the forecast facts in the JSON below. Copy numbers and 24-hour PKT times exactly. Do not add numbers, places, causes, comparisons or advice that are not in the facts. Mention every listed alert. If the alerts list is empty, say no alert thresholds are reached. No headings, lists, markdown or links.\nFACTS: {\"alerts\": [], \"city\": \"Karachi\", \"horizon_hours\": 24, \"issued\": \"17:00 PKT, 31 Dec 2026\", \"outlook\": {\"precipitation_mm\": {\"high\": 0.0, \"same_all_hours\": true, \"unit\": \"mm\"}, \"rain_occurred\": {\"high\": 1.5, \"high_at\": \"12:00 PKT, 01 Jan 2027\", \"low\": 0.0, \"low_at\": \"00:00 PKT, 01 Jan 2027\", \"unit\": \"%\"}, \"relative_humidity_percent\": {\"high\": 42.3, \"high_at\": \"06:00 PKT, 01 Jan 2027\", \"low\": 13.0, \"low_at\": \"18:00 PKT, 31 Dec 2026\", \"unit\": \"%\"}, \"temperature_c\": {\"high\": 24.0, \"high_at\": \"15:00 PKT, 01 Jan 2027\", \"low\": 13.1, \"low_at\": \"07:00 PKT, 01 Jan 2027\", \"unit\": \"\u00b0C\"}, \"us_aqi\": {\"category_at_high\": \"moderate\", \"high\": 93.3, \"high_at\": \"19:00 PKT, 31 Dec 2026\", \"low\": 85.5, \"low_at\": \"02:00 PKT, 01 Jan 2027\", \"unit\": \"US AQI\"}, \"uv_index\": {\"high\": 4.7, \"high_at\": \"13:00 PKT, 01 Jan 2027\", \"low\": 0.0, \"low_at\": \"20:00 PKT, 31 Dec 2026\", \"unit\": \"UV index\"}, \"wind_from\": \"north-east\", \"wind_speed_kmh\": {\"high\": 15.5, \"high_at\": \"18:00 PKT, 31 Dec 2026\", \"low\": 6.5, \"low_at\": \"12:00 PKT, 01 Jan 2027\", \"unit\": \"km/h\"}}}",
+    "response": "The weather forecast for Karachi issued at 17:00 PKT, 31 Dec 2026, covers the next 24 hours. The temperature will reach a high of 24.0 \u00b0C at 15:00 PKT, 01 Jan 2027 and drop to a low of 13.1 \u00b0C at 07:00 PKT, 01 Jan 2027. Wind will come from the north-east with a maximum speed of 15.5 km/h at 18:00 PKT, 31 Dec 2026 and a minimum of 6.5 km/h at 12:00 PKT, 01 Jan 2027. Relative humidity will peak at 42.3 % at 06:00 PKT, 01 Jan 2027 and fall to 13.0 % at 18:00 PKT, 31 Dec 2026. UV index will reach 4.7 at 13:00 PKT, 01 Jan 2027 and drop to 0.0 at 20:00 PKT, 31 Dec 2026. The US AQI will be moderate, peaking at 93.3 at 19:00 PKT, 31 Dec 2026 and falling to 85.5 at 02:00 PKT, 01 Jan 2027. Precipitation is expected to remain at 0.0 mm throughout the period. No alert thresholds are reached.",
+    "status": "ok"
+  },
+  "llm_calls": [
+    {
+      "called_at_utc": "2026-12-31T12:20:11.195897+00:00",
+      "failure": "groq_model_unavailable",
+      "latency_ms": 732.6,
+      "model": "llama-3.3-70b-versatile",
+      "status": "failed"
+    },
+    {
+      "called_at_utc": "2026-12-31T12:20:11.930318+00:00",
+      "failure": null,
+      "latency_ms": 1529.23,
+      "model": "openai/gpt-oss-20b",
+      "status": "ok"
+    }
+  ],
+  "published_at_utc": "2026-12-31T12:20:25.668720+00:00",
+  "run": {
+    "alerts": [],
+    "city": "karachi",
+    "completed_at_utc": "2026-12-31T12:20:15.326178Z",
+    "coverage_gaps": [],
+    "data_status": "current",
+    "decisions": [
+      {
+        "agent": "forecast",
+        "decision": "192 predictions, 0 coverage gaps, 0 seasonal fallbacks.",
+        "finished_at_utc": "2026-12-31T12:20:10.766674Z",
+        "started_at_utc": "2026-12-31T12:19:51.964022Z",
+        "status": "ok"
+      },
+      {
+        "agent": "alert",
+        "decision": "Found 0 alert windows.",
+        "finished_at_utc": "2026-12-31T12:20:10.796761Z",
+        "started_at_utc": "2026-12-31T12:20:10.796761Z",
+        "status": "ok"
+      },
+      {
+        "agent": "weather_report",
+        "decision": "groq_report",
+        "finished_at_utc": "2026-12-31T12:20:13.468618Z",
+        "started_at_utc": "2026-12-31T12:20:10.814955Z",
+        "status": "ok"
+      },
+      {
+        "agent": "drift_detection",
+        "decision": "input_shift",
+        "finished_at_utc": "2026-12-31T12:20:15.326178Z",
+        "started_at_utc": "2026-12-31T12:20:13.504541Z",
+        "status": "ok"
+      }
+    ],
+    "drift": {
+      "affected_features": [
+        "temperature_c",
+        "relative_humidity_percent",
+        "wind_speed_kmh",
+        "us_aqi",
+        "pm2_5_ug_m3",
+        "temperature_c_lag_24h",
+        "temperature_c_lag_48h",
+        "relative_humidity_percent_lag_24h",
+        "wind_speed_kmh_lag_24h",
+        "us_aqi_lag_24h"
+      ],
+      "affected_models": [],
+      "evaluated_as_of_utc": "2026-12-31T12:00:00Z",
+      "events": [
+        {
+          "action": "Logged for source and seasonal review",
+          "drift_type": "data_distribution",
+          "metric": "temperature_c",
+          "score": 0.3065718157181571,
+          "threshold": 0.25,
+          "time_utc": "2026-12-31T12:00:00+00:00"
+        },
+        {
+          "action": "Logged for source and seasonal review",
+          "drift_type": "data_distribution",
+          "metric": "relative_humidity_percent",
+          "score": 0.6632791327913279,
+          "threshold": 0.25,
+          "time_utc": "2026-12-31T12:00:00+00:00"
+        },
+        {
+          "action": "Logged for source and seasonal review",
+          "drift_type": "data_distribution",
+          "metric": "wind_speed_kmh",
+          "score": 0.5514905149051491,
+          "threshold": 0.25,
+          "time_utc": "2026-12-31T12:00:00+00:00"
+        },
+        {
+          "action": "Logged for source and seasonal review",
+          "drift_type": "data_distribution",
+          "metric": "us_aqi",
+          "score": 0.7066395663956639,
+          "threshold": 0.25,
+          "time_utc": "2026-12-31T12:00:00+00:00"
+        },
+        {
+          "action": "Logged for source and seasonal review",
+          "drift_type": "data_distribution",
+          "metric": "pm2_5_ug_m3",
+          "score": 0.5172764227642277,
+          "threshold": 0.25,
+          "time_utc": "2026-12-31T12:00:00+00:00"
+        },
+        {
+          "action": "Logged for source and seasonal review",
+          "drift_type": "data_distribution",
+          "metric": "temperature_c_lag_24h",
+          "score": 0.29336043360433606,
+          "threshold": 0.25,
+          "time_utc": "2026-12-31T12:00:00+00:00"
+        },
+        {
+          "action": "Logged for source and seasonal review",
+          "drift_type": "data_distribution",
+          "metric": "temperature_c_lag_48h",
+          "score": 0.36212737127371275,
+          "threshold": 0.25,
+          "time_utc": "2026-12-31T12:00:00+00:00"
+        },
+        {
+          "action": "Logged for source and seasonal review",
+          "drift_type": "data_distribution",
+          "metric": "relative_humidity_percent_lag_24h",
+          "score": 0.7374661246612466,
+          "threshold": 0.25,
+          "time_utc": "2026-12-31T12:00:00+00:00"
+        },
+        {
+          "action": "Logged for source and seasonal review",
+          "drift_type": "data_distribution",
+          "metric": "wind_speed_kmh_lag_24h",
+          "score": 0.5916327913279134,
+          "threshold": 0.25,
+          "time_utc": "2026-12-31T12:00:00+00:00"
+        },
+        {
+          "action": "Logged for source and seasonal review",
+          "drift_type": "data_distribution",
+          "metric": "us_aqi_lag_24h",
+          "score": 0.7923441734417345,
+          "threshold": 0.25,
+          "time_utc": "2026-12-31T12:00:00+00:00"
+        }
+      ],
+      "feature_flag_count": null,
+      "features": [
+        {
+          "feature": "temperature_c",
+          "flagged": true,
+          "ks": 0.3065718157181571,
+          "missing_rate_change": 0.0,
+          "recent_missing_rate": 0.0,
+          "recent_rows": 72.0,
+          "reference_missing_rate": 0.0,
+          "reference_rows": 2952.0
+        },
+        {
+          "feature": "relative_humidity_percent",
+          "flagged": true,
+          "ks": 0.6632791327913279,
+          "missing_rate_change": 0.0,
+          "recent_missing_rate": 0.0,
+          "recent_rows": 72.0,
+          "reference_missing_rate": 0.0,
+          "reference_rows": 2952.0
+        },
+        {
+          "feature": "precipitation_mm",
+          "flagged": false,
+          "ks": 0.0030487804878048808,
+          "missing_rate_change": 0.0,
+          "recent_missing_rate": 0.0,
+          "recent_rows": 72.0,
+          "reference_missing_rate": 0.0,
+          "reference_rows": 2952.0
+        },
+        {
+          "feature": "wind_speed_kmh",
+          "flagged": true,
+          "ks": 0.5514905149051491,
+          "missing_rate_change": 0.0,
+          "recent_missing_rate": 0.0,
+          "recent_rows": 72.0,
+          "reference_missing_rate": 0.0,
+          "reference_rows": 2952.0
+        },
+        {
+          "feature": "uv_index",
+          "flagged": false,
+          "ks": 0.048102981029810254,
+          "missing_rate_change": 0.0,
+          "recent_missing_rate": 0.0,
+          "recent_rows": 72.0,
+          "reference_missing_rate": 0.0,
+          "reference_rows": 2952.0
+        },
+        {
+          "feature": "us_aqi",
+          "flagged": true,
+          "ks": 0.7066395663956639,
+          "missing_rate_change": 0.0,
+          "recent_missing_rate": 0.0,
+          "recent_rows": 72.0,
+          "reference_missing_rate": 0.0,
+          "reference_rows": 2952.0
+        },
+        {
+          "feature": "pm2_5_ug_m3",
+          "flagged": true,
+          "ks": 0.5172764227642277,
+          "missing_rate_change": 0.0,
+          "recent_missing_rate": 0.0,
+          "recent_rows": 72.0,
+          "reference_missing_rate": 0.0,
+          "reference_rows": 2952.0
+        },
+        {
+          "feature": "temperature_c_lag_24h",
+          "flagged": true,
+          "ks": 0.29336043360433606,
+          "missing_rate_change": 0.0,
+          "recent_missing_rate": 0.0,
+          "recent_rows": 48.0,
+          "reference_missing_rate": 0.0,
+          "reference_rows": 2952.0
+        },
+        {
+          "feature": "temperature_c_lag_48h",
+          "flagged": true,
+          "ks": 0.36212737127371275,
+          "missing_rate_change": 0.0,
+          "recent_missing_rate": 0.0,
+          "recent_rows": 24.0,
+          "reference_missing_rate": 0.0,
+          "reference_rows": 2952.0
+        },
+        {
+          "feature": "relative_humidity_percent_lag_24h",
+          "flagged": true,
+          "ks": 0.7374661246612466,
+          "missing_rate_change": 0.0,
+          "recent_missing_rate": 0.0,
+          "recent_rows": 48.0,
+          "reference_missing_rate": 0.0,
+          "reference_rows": 2952.0
+        },
+        {
+          "feature": "wind_speed_kmh_lag_24h",
+          "flagged": true,
+          "ks": 0.5916327913279134,
+          "missing_rate_change": 0.0,
+          "recent_missing_rate": 0.0,
+          "recent_rows": 48.0,
+          "reference_missing_rate": 0.0,
+          "reference_rows": 2952.0
+        },
+        {
+          "feature": "uv_index_lag_24h",
+          "flagged": false,
+          "ks": 0.05386178861788615,
+          "missing_rate_change": 0.0,
+          "recent_missing_rate": 0.0,
+          "recent_rows": 48.0,
+          "reference_missing_rate": 0.0,
+          "reference_rows": 2952.0
+        },
+        {
+          "feature": "us_aqi_lag_24h",
+          "flagged": true,
+          "ks": 0.7923441734417345,
+          "missing_rate_change": 0.0,
+          "recent_missing_rate": 0.0,
+          "recent_rows": 48.0,
+          "reference_missing_rate": 0.0,
+          "reference_rows": 2952.0
+        }
+      ],
+      "forecast_error_flag_count": null,
+      "forecast_errors": [],
+      "recommended_action": "Inspect source quality and seasonal changes. Collect matured errors before considering retraining.",
+      "retraining_review_requested": false,
+      "status": "input_shift",
+      "thresholds": {
+        "error_ratio": 1.5,
+        "ks_statistic": 0.25,
+        "min_observations": 24.0,
+        "missing_rate_change": 0.1,
+        "recent_hours": 168.0
+      }
+    },
+    "drift_status": "input_shift",
+    "errors": [],
+    "forecast_fallbacks": [],
+    "forecast_status": "ok",
+    "horizon": 24,
+    "inference_enabled": false,
+    "issue_utc": "2026-12-31T12:00:00Z",
+    "llm_failure": null,
+    "llm_latency_ms": 2274.53,
+    "mode": "current",
+    "model_provenance": {
+      "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+      "field_lineage": {
+        "pm2_5_ug_m3": {
+          "ingested_at_utc": "2026-12-31T12:19:42.348638+00:00",
+          "source": "open_meteo_modeled",
+          "source_timestamp": "2026-12-31T12:00:00+00:00"
+        },
+        "precipitation_mm": {
+          "ingested_at_utc": "2026-12-31T12:19:42.348638+00:00",
+          "source": "open_meteo_modeled",
+          "source_timestamp": "2026-12-31T12:00:00+00:00"
+        },
+        "relative_humidity_percent": {
+          "ingested_at_utc": "2026-12-31T12:19:46.980603+00:00",
+          "source": "openweather",
+          "source_timestamp": "2026-12-31T12:19:38+00:00"
+        },
+        "temperature_c": {
+          "ingested_at_utc": "2026-12-31T12:19:46.980603+00:00",
+          "source": "openweather",
+          "source_timestamp": "2026-12-31T12:19:38+00:00"
+        },
+        "us_aqi": {
+          "ingested_at_utc": "2026-12-31T12:19:42.348638+00:00",
+          "source": "open_meteo_modeled",
+          "source_timestamp": "2026-12-31T12:00:00+00:00"
+        },
+        "uv_index": {
+          "ingested_at_utc": "2026-12-31T12:19:42.348638+00:00",
+          "source": "open_meteo_modeled",
+          "source_timestamp": "2026-12-31T12:00:00+00:00"
+        },
+        "wind_direction_degrees": {
+          "ingested_at_utc": "2026-12-31T12:19:46.980603+00:00",
+          "source": "openweather",
+          "source_timestamp": "2026-12-31T12:19:38+00:00"
+        },
+        "wind_speed_kmh": {
+          "ingested_at_utc": "2026-12-31T12:19:46.980603+00:00",
+          "source": "openweather",
+          "source_timestamp": "2026-12-31T12:19:38+00:00"
+        }
+      },
+      "mode": "current_modeled_inputs",
+      "provider_failures": {
+        "air": "aqicn_stale"
+      },
+      "selection_source": "champion_manifest",
+      "sources": {
+        "pm2_5_ug_m3": "open_meteo_modeled",
+        "precipitation_mm": "open_meteo_modeled",
+        "relative_humidity_percent": "openweather",
+        "temperature_c": "openweather",
+        "us_aqi": "open_meteo_modeled",
+        "uv_index": "open_meteo_modeled",
+        "wind_direction_degrees": "openweather",
+        "wind_speed_kmh": "openweather"
+      }
+    },
+    "predictions": [
+      {
+        "horizon": 1,
+        "metric": "temperature_c",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "ridge_alpha_0.1",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "\u00b0C",
+        "valid_at_utc": "2026-12-31T13:00:00Z",
+        "value": 21.580621893062983
+      },
+      {
+        "horizon": 2,
+        "metric": "temperature_c",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "ridge_alpha_1",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "\u00b0C",
+        "valid_at_utc": "2026-12-31T14:00:00Z",
+        "value": 20.148097618588324
+      },
+      {
+        "horizon": 3,
+        "metric": "temperature_c",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "random_forest",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "\u00b0C",
+        "valid_at_utc": "2026-12-31T15:00:00Z",
+        "value": 20.51595044333393
+      },
+      {
+        "horizon": 4,
+        "metric": "temperature_c",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "ridge_alpha_1",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "\u00b0C",
+        "valid_at_utc": "2026-12-31T16:00:00Z",
+        "value": 18.24085829882444
+      },
+      {
+        "horizon": 5,
+        "metric": "temperature_c",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "ridge_alpha_0.1",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "\u00b0C",
+        "valid_at_utc": "2026-12-31T17:00:00Z",
+        "value": 17.519080907381735
+      },
+      {
+        "horizon": 6,
+        "metric": "temperature_c",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "random_forest",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "\u00b0C",
+        "valid_at_utc": "2026-12-31T18:00:00Z",
+        "value": 18.160525142726335
+      },
+      {
+        "horizon": 7,
+        "metric": "temperature_c",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "random_forest",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "\u00b0C",
+        "valid_at_utc": "2026-12-31T19:00:00Z",
+        "value": 17.01241888862745
+      },
+      {
+        "horizon": 8,
+        "metric": "temperature_c",
+        "model": {
+          "artifact": "seasonal_history",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "seasonal_naive",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "\u00b0C",
+        "valid_at_utc": "2026-12-31T20:00:00Z",
+        "value": 14.8
+      },
+      {
+        "horizon": 9,
+        "metric": "temperature_c",
+        "model": {
+          "artifact": "seasonal_history",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "seasonal_naive",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "\u00b0C",
+        "valid_at_utc": "2026-12-31T21:00:00Z",
+        "value": 14.7
+      },
+      {
+        "horizon": 10,
+        "metric": "temperature_c",
+        "model": {
+          "artifact": "seasonal_history",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "seasonal_naive",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "\u00b0C",
+        "valid_at_utc": "2026-12-31T22:00:00Z",
+        "value": 14.3
+      },
+      {
+        "horizon": 11,
+        "metric": "temperature_c",
+        "model": {
+          "artifact": "seasonal_history",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "seasonal_naive",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "\u00b0C",
+        "valid_at_utc": "2026-12-31T23:00:00Z",
+        "value": 14.2
+      },
+      {
+        "horizon": 12,
+        "metric": "temperature_c",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "ridge_alpha_0.1",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "\u00b0C",
+        "valid_at_utc": "2027-01-01T00:00:00Z",
+        "value": 14.340764195200977
+      },
+      {
+        "horizon": 13,
+        "metric": "temperature_c",
+        "model": {
+          "artifact": "seasonal_history",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "seasonal_naive",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "\u00b0C",
+        "valid_at_utc": "2027-01-01T01:00:00Z",
+        "value": 13.4
+      },
+      {
+        "horizon": 14,
+        "metric": "temperature_c",
+        "model": {
+          "artifact": "seasonal_history",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "seasonal_naive",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "\u00b0C",
+        "valid_at_utc": "2027-01-01T02:00:00Z",
+        "value": 13.1
+      },
+      {
+        "horizon": 15,
+        "metric": "temperature_c",
+        "model": {
+          "artifact": "seasonal_history",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "seasonal_naive",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "\u00b0C",
+        "valid_at_utc": "2027-01-01T03:00:00Z",
+        "value": 13.3
+      },
+      {
+        "horizon": 16,
+        "metric": "temperature_c",
+        "model": {
+          "artifact": "seasonal_history",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "seasonal_naive",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "\u00b0C",
+        "valid_at_utc": "2027-01-01T04:00:00Z",
+        "value": 14.8
+      },
+      {
+        "horizon": 17,
+        "metric": "temperature_c",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "random_forest",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "\u00b0C",
+        "valid_at_utc": "2027-01-01T05:00:00Z",
+        "value": 17.527260672564886
+      },
+      {
+        "horizon": 18,
+        "metric": "temperature_c",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "random_forest",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "\u00b0C",
+        "valid_at_utc": "2027-01-01T06:00:00Z",
+        "value": 19.321451873203095
+      },
+      {
+        "horizon": 19,
+        "metric": "temperature_c",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "random_forest",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "\u00b0C",
+        "valid_at_utc": "2027-01-01T07:00:00Z",
+        "value": 21.775057468016136
+      },
+      {
+        "horizon": 20,
+        "metric": "temperature_c",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "random_forest",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "\u00b0C",
+        "valid_at_utc": "2027-01-01T08:00:00Z",
+        "value": 22.936527942711525
+      },
+      {
+        "horizon": 21,
+        "metric": "temperature_c",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "random_forest",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "\u00b0C",
+        "valid_at_utc": "2027-01-01T09:00:00Z",
+        "value": 23.785435957057615
+      },
+      {
+        "horizon": 22,
+        "metric": "temperature_c",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "random_forest",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "\u00b0C",
+        "valid_at_utc": "2027-01-01T10:00:00Z",
+        "value": 24.017966666088032
+      },
+      {
+        "horizon": 23,
+        "metric": "temperature_c",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "random_forest",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "\u00b0C",
+        "valid_at_utc": "2027-01-01T11:00:00Z",
+        "value": 23.41790944751889
+      },
+      {
+        "horizon": 24,
+        "metric": "temperature_c",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "random_forest",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "\u00b0C",
+        "valid_at_utc": "2027-01-01T12:00:00Z",
+        "value": 23.097399759724674
+      },
+      {
+        "horizon": 1,
+        "metric": "relative_humidity_percent",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "ridge_alpha_0.1",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "%",
+        "valid_at_utc": "2026-12-31T13:00:00Z",
+        "value": 13.034644104705471
+      },
+      {
+        "horizon": 2,
+        "metric": "relative_humidity_percent",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "ridge_alpha_0.1",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "%",
+        "valid_at_utc": "2026-12-31T14:00:00Z",
+        "value": 16.01872766267246
+      },
+      {
+        "horizon": 3,
+        "metric": "relative_humidity_percent",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "ridge_alpha_1",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "%",
+        "valid_at_utc": "2026-12-31T15:00:00Z",
+        "value": 19.839589500534323
+      },
+      {
+        "horizon": 4,
+        "metric": "relative_humidity_percent",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "ridge_alpha_0.1",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "%",
+        "valid_at_utc": "2026-12-31T16:00:00Z",
+        "value": 22.31467825615662
+      },
+      {
+        "horizon": 5,
+        "metric": "relative_humidity_percent",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "ridge_alpha_1",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "%",
+        "valid_at_utc": "2026-12-31T17:00:00Z",
+        "value": 23.8084583082439
+      },
+      {
+        "horizon": 6,
+        "metric": "relative_humidity_percent",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "ridge_alpha_0.1",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "%",
+        "valid_at_utc": "2026-12-31T18:00:00Z",
+        "value": 25.303320645922312
+      },
+      {
+        "horizon": 7,
+        "metric": "relative_humidity_percent",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "ridge_alpha_0.1",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "%",
+        "valid_at_utc": "2026-12-31T19:00:00Z",
+        "value": 25.45717145851814
+      },
+      {
+        "horizon": 8,
+        "metric": "relative_humidity_percent",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "random_forest",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "%",
+        "valid_at_utc": "2026-12-31T20:00:00Z",
+        "value": 35.22616513930433
+      },
+      {
+        "horizon": 9,
+        "metric": "relative_humidity_percent",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "random_forest",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "%",
+        "valid_at_utc": "2026-12-31T21:00:00Z",
+        "value": 36.980205551659424
+      },
+      {
+        "horizon": 10,
+        "metric": "relative_humidity_percent",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "random_forest",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "%",
+        "valid_at_utc": "2026-12-31T22:00:00Z",
+        "value": 38.292514124825004
+      },
+      {
+        "horizon": 11,
+        "metric": "relative_humidity_percent",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "random_forest",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "%",
+        "valid_at_utc": "2026-12-31T23:00:00Z",
+        "value": 37.79237916071454
+      },
+      {
+        "horizon": 12,
+        "metric": "relative_humidity_percent",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "random_forest",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "%",
+        "valid_at_utc": "2027-01-01T00:00:00Z",
+        "value": 39.458043168151626
+      },
+      {
+        "horizon": 13,
+        "metric": "relative_humidity_percent",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "random_forest",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "%",
+        "valid_at_utc": "2027-01-01T01:00:00Z",
+        "value": 42.31127302595958
+      },
+      {
+        "horizon": 14,
+        "metric": "relative_humidity_percent",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "random_forest",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "%",
+        "valid_at_utc": "2027-01-01T02:00:00Z",
+        "value": 38.92540959682115
+      },
+      {
+        "horizon": 15,
+        "metric": "relative_humidity_percent",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "random_forest",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "%",
+        "valid_at_utc": "2027-01-01T03:00:00Z",
+        "value": 36.87724205156329
+      },
+      {
+        "horizon": 16,
+        "metric": "relative_humidity_percent",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "random_forest",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "%",
+        "valid_at_utc": "2027-01-01T04:00:00Z",
+        "value": 40.38927709785783
+      },
+      {
+        "horizon": 17,
+        "metric": "relative_humidity_percent",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "random_forest",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "%",
+        "valid_at_utc": "2027-01-01T05:00:00Z",
+        "value": 33.76726564356328
+      },
+      {
+        "horizon": 18,
+        "metric": "relative_humidity_percent",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "random_forest",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "%",
+        "valid_at_utc": "2027-01-01T06:00:00Z",
+        "value": 26.54010299606997
+      },
+      {
+        "horizon": 19,
+        "metric": "relative_humidity_percent",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "random_forest",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "%",
+        "valid_at_utc": "2027-01-01T07:00:00Z",
+        "value": 22.551099772543175
+      },
+      {
+        "horizon": 20,
+        "metric": "relative_humidity_percent",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "random_forest",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "%",
+        "valid_at_utc": "2027-01-01T08:00:00Z",
+        "value": 20.591447139868585
+      },
+      {
+        "horizon": 21,
+        "metric": "relative_humidity_percent",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "random_forest",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "%",
+        "valid_at_utc": "2027-01-01T09:00:00Z",
+        "value": 20.150555736308124
+      },
+      {
+        "horizon": 22,
+        "metric": "relative_humidity_percent",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "random_forest",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "%",
+        "valid_at_utc": "2027-01-01T10:00:00Z",
+        "value": 19.839005631903838
+      },
+      {
+        "horizon": 23,
+        "metric": "relative_humidity_percent",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "random_forest",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "%",
+        "valid_at_utc": "2027-01-01T11:00:00Z",
+        "value": 23.024082266024312
+      },
+      {
+        "horizon": 24,
+        "metric": "relative_humidity_percent",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "random_forest",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "%",
+        "valid_at_utc": "2027-01-01T12:00:00Z",
+        "value": 26.466199898787703
+      },
+      {
+        "horizon": 1,
+        "metric": "wind_speed_kmh",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "ridge_alpha_1",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "km/h",
+        "valid_at_utc": "2026-12-31T13:00:00Z",
+        "value": 15.489224640042805
+      },
+      {
+        "horizon": 2,
+        "metric": "wind_speed_kmh",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "ridge_alpha_0.1",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "km/h",
+        "valid_at_utc": "2026-12-31T14:00:00Z",
+        "value": 14.000516032415085
+      },
+      {
+        "horizon": 3,
+        "metric": "wind_speed_kmh",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "ridge_alpha_0.1",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "km/h",
+        "valid_at_utc": "2026-12-31T15:00:00Z",
+        "value": 12.724305545617526
+      },
+      {
+        "horizon": 4,
+        "metric": "wind_speed_kmh",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "ridge_alpha_10",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "km/h",
+        "valid_at_utc": "2026-12-31T16:00:00Z",
+        "value": 12.233771566414715
+      },
+      {
+        "horizon": 5,
+        "metric": "wind_speed_kmh",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "ridge_alpha_10",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "km/h",
+        "valid_at_utc": "2026-12-31T17:00:00Z",
+        "value": 12.036531159798926
+      },
+      {
+        "horizon": 6,
+        "metric": "wind_speed_kmh",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "ridge_alpha_10",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "km/h",
+        "valid_at_utc": "2026-12-31T18:00:00Z",
+        "value": 11.773673329170574
+      },
+      {
+        "horizon": 7,
+        "metric": "wind_speed_kmh",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "ridge_alpha_10",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "km/h",
+        "valid_at_utc": "2026-12-31T19:00:00Z",
+        "value": 11.574778355411524
+      },
+      {
+        "horizon": 8,
+        "metric": "wind_speed_kmh",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "ridge_alpha_10",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "km/h",
+        "valid_at_utc": "2026-12-31T20:00:00Z",
+        "value": 11.736467263072678
+      },
+      {
+        "horizon": 9,
+        "metric": "wind_speed_kmh",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "ridge_alpha_10",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "km/h",
+        "valid_at_utc": "2026-12-31T21:00:00Z",
+        "value": 11.977587837494205
+      },
+      {
+        "horizon": 10,
+        "metric": "wind_speed_kmh",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "ridge_alpha_0.1",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "km/h",
+        "valid_at_utc": "2026-12-31T22:00:00Z",
+        "value": 11.921580835633497
+      },
+      {
+        "horizon": 11,
+        "metric": "wind_speed_kmh",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "ridge_alpha_1",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "km/h",
+        "valid_at_utc": "2026-12-31T23:00:00Z",
+        "value": 11.511131391062076
+      },
+      {
+        "horizon": 12,
+        "metric": "wind_speed_kmh",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "ridge_alpha_10",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "km/h",
+        "valid_at_utc": "2027-01-01T00:00:00Z",
+        "value": 11.160766613307146
+      },
+      {
+        "horizon": 13,
+        "metric": "wind_speed_kmh",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "ridge_alpha_1",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "km/h",
+        "valid_at_utc": "2027-01-01T01:00:00Z",
+        "value": 10.76122608781274
+      },
+      {
+        "horizon": 14,
+        "metric": "wind_speed_kmh",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "ridge_alpha_1",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "km/h",
+        "valid_at_utc": "2027-01-01T02:00:00Z",
+        "value": 10.130912482027242
+      },
+      {
+        "horizon": 15,
+        "metric": "wind_speed_kmh",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "ridge_alpha_1",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "km/h",
+        "valid_at_utc": "2027-01-01T03:00:00Z",
+        "value": 9.126847462761244
+      },
+      {
+        "horizon": 16,
+        "metric": "wind_speed_kmh",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "ridge_alpha_1",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "km/h",
+        "valid_at_utc": "2027-01-01T04:00:00Z",
+        "value": 7.962093026652299
+      },
+      {
+        "horizon": 17,
+        "metric": "wind_speed_kmh",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "ridge_alpha_1",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "km/h",
+        "valid_at_utc": "2027-01-01T05:00:00Z",
+        "value": 7.084039699596769
+      },
+      {
+        "horizon": 18,
+        "metric": "wind_speed_kmh",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "ridge_alpha_0.1",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "km/h",
+        "valid_at_utc": "2027-01-01T06:00:00Z",
+        "value": 6.611472723540428
+      },
+      {
+        "horizon": 19,
+        "metric": "wind_speed_kmh",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "ridge_alpha_1",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "km/h",
+        "valid_at_utc": "2027-01-01T07:00:00Z",
+        "value": 6.4576979787608755
+      },
+      {
+        "horizon": 20,
+        "metric": "wind_speed_kmh",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "ridge_alpha_0.1",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "km/h",
+        "valid_at_utc": "2027-01-01T08:00:00Z",
+        "value": 6.7860367132937895
+      },
+      {
+        "horizon": 21,
+        "metric": "wind_speed_kmh",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "ridge_alpha_0.1",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "km/h",
+        "valid_at_utc": "2027-01-01T09:00:00Z",
+        "value": 7.554342599959078
+      },
+      {
+        "horizon": 22,
+        "metric": "wind_speed_kmh",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "ridge_alpha_0.1",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "km/h",
+        "valid_at_utc": "2027-01-01T10:00:00Z",
+        "value": 8.043206734532436
+      },
+      {
+        "horizon": 23,
+        "metric": "wind_speed_kmh",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "ridge_alpha_0.1",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "km/h",
+        "valid_at_utc": "2027-01-01T11:00:00Z",
+        "value": 9.148910244794738
+      },
+      {
+        "horizon": 24,
+        "metric": "wind_speed_kmh",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "ridge_alpha_0.1",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "km/h",
+        "valid_at_utc": "2027-01-01T12:00:00Z",
+        "value": 10.29900193882225
+      },
+      {
+        "horizon": 1,
+        "metric": "wind_direction_degrees",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "ridge_alpha_10",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "\u00b0",
+        "valid_at_utc": "2026-12-31T13:00:00Z",
+        "value": 42.07302247518308
+      },
+      {
+        "horizon": 2,
+        "metric": "wind_direction_degrees",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "ridge_alpha_10",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "\u00b0",
+        "valid_at_utc": "2026-12-31T14:00:00Z",
+        "value": 40.6507780952526
+      },
+      {
+        "horizon": 3,
+        "metric": "wind_direction_degrees",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "ridge_alpha_10",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "\u00b0",
+        "valid_at_utc": "2026-12-31T15:00:00Z",
+        "value": 42.60588555251189
+      },
+      {
+        "horizon": 4,
+        "metric": "wind_direction_degrees",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "random_forest",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "\u00b0",
+        "valid_at_utc": "2026-12-31T16:00:00Z",
+        "value": 53.18743293641092
+      },
+      {
+        "horizon": 5,
+        "metric": "wind_direction_degrees",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "ridge_alpha_10",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "\u00b0",
+        "valid_at_utc": "2026-12-31T17:00:00Z",
+        "value": 47.542606468003676
+      },
+      {
+        "horizon": 6,
+        "metric": "wind_direction_degrees",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "random_forest",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "\u00b0",
+        "valid_at_utc": "2026-12-31T18:00:00Z",
+        "value": 44.165890087646304
+      },
+      {
+        "horizon": 7,
+        "metric": "wind_direction_degrees",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "random_forest",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "\u00b0",
+        "valid_at_utc": "2026-12-31T19:00:00Z",
+        "value": 43.93532420617583
+      },
+      {
+        "horizon": 8,
+        "metric": "wind_direction_degrees",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "random_forest",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "\u00b0",
+        "valid_at_utc": "2026-12-31T20:00:00Z",
+        "value": 41.892458789313984
+      },
+      {
+        "horizon": 9,
+        "metric": "wind_direction_degrees",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "random_forest",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "\u00b0",
+        "valid_at_utc": "2026-12-31T21:00:00Z",
+        "value": 44.3125058571917
+      },
+      {
+        "horizon": 10,
+        "metric": "wind_direction_degrees",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "random_forest",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "\u00b0",
+        "valid_at_utc": "2026-12-31T22:00:00Z",
+        "value": 42.13810758973451
+      },
+      {
+        "horizon": 11,
+        "metric": "wind_direction_degrees",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "random_forest",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "\u00b0",
+        "valid_at_utc": "2026-12-31T23:00:00Z",
+        "value": 41.79901272815332
+      },
+      {
+        "horizon": 12,
+        "metric": "wind_direction_degrees",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "random_forest",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "\u00b0",
+        "valid_at_utc": "2027-01-01T00:00:00Z",
+        "value": 44.56752559039013
+      },
+      {
+        "horizon": 13,
+        "metric": "wind_direction_degrees",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "random_forest",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "\u00b0",
+        "valid_at_utc": "2027-01-01T01:00:00Z",
+        "value": 40.88797724687778
+      },
+      {
+        "horizon": 14,
+        "metric": "wind_direction_degrees",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "random_forest",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "\u00b0",
+        "valid_at_utc": "2027-01-01T02:00:00Z",
+        "value": 42.32966458452628
+      },
+      {
+        "horizon": 15,
+        "metric": "wind_direction_degrees",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "random_forest",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "\u00b0",
+        "valid_at_utc": "2027-01-01T03:00:00Z",
+        "value": 45.592715292260074
+      },
+      {
+        "horizon": 16,
+        "metric": "wind_direction_degrees",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "random_forest",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "\u00b0",
+        "valid_at_utc": "2027-01-01T04:00:00Z",
+        "value": 44.80896010426159
+      },
+      {
+        "horizon": 17,
+        "metric": "wind_direction_degrees",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "random_forest",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "\u00b0",
+        "valid_at_utc": "2027-01-01T05:00:00Z",
+        "value": 46.35154403088658
+      },
+      {
+        "horizon": 18,
+        "metric": "wind_direction_degrees",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "random_forest",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "\u00b0",
+        "valid_at_utc": "2027-01-01T06:00:00Z",
+        "value": 54.29996658348016
+      },
+      {
+        "horizon": 19,
+        "metric": "wind_direction_degrees",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "random_forest",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "\u00b0",
+        "valid_at_utc": "2027-01-01T07:00:00Z",
+        "value": 56.67607417128325
+      },
+      {
+        "horizon": 20,
+        "metric": "wind_direction_degrees",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "ridge_alpha_10",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "\u00b0",
+        "valid_at_utc": "2027-01-01T08:00:00Z",
+        "value": 73.43280146634062
+      },
+      {
+        "horizon": 21,
+        "metric": "wind_direction_degrees",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "ridge_alpha_10",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "\u00b0",
+        "valid_at_utc": "2027-01-01T09:00:00Z",
+        "value": 81.39099421429951
+      },
+      {
+        "horizon": 22,
+        "metric": "wind_direction_degrees",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "ridge_alpha_10",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "\u00b0",
+        "valid_at_utc": "2027-01-01T10:00:00Z",
+        "value": 81.97186382478793
+      },
+      {
+        "horizon": 23,
+        "metric": "wind_direction_degrees",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "ridge_alpha_10",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "\u00b0",
+        "valid_at_utc": "2027-01-01T11:00:00Z",
+        "value": 75.25156783959741
+      },
+      {
+        "horizon": 24,
+        "metric": "wind_direction_degrees",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "ridge_alpha_10",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "\u00b0",
+        "valid_at_utc": "2027-01-01T12:00:00Z",
+        "value": 63.5054987807173
+      },
+      {
+        "horizon": 1,
+        "metric": "precipitation_mm",
+        "model": {
+          "artifact": "seasonal_history",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "seasonal_naive",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "mm",
+        "valid_at_utc": "2026-12-31T13:00:00Z",
+        "value": 0.0
+      },
+      {
+        "horizon": 2,
+        "metric": "precipitation_mm",
+        "model": {
+          "artifact": "seasonal_history",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "seasonal_naive",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "mm",
+        "valid_at_utc": "2026-12-31T14:00:00Z",
+        "value": 0.0
+      },
+      {
+        "horizon": 3,
+        "metric": "precipitation_mm",
+        "model": {
+          "artifact": "seasonal_history",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "seasonal_naive",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "mm",
+        "valid_at_utc": "2026-12-31T15:00:00Z",
+        "value": 0.0
+      },
+      {
+        "horizon": 4,
+        "metric": "precipitation_mm",
+        "model": {
+          "artifact": "seasonal_history",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "seasonal_naive",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "mm",
+        "valid_at_utc": "2026-12-31T16:00:00Z",
+        "value": 0.0
+      },
+      {
+        "horizon": 5,
+        "metric": "precipitation_mm",
+        "model": {
+          "artifact": "seasonal_history",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "seasonal_naive",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "mm",
+        "valid_at_utc": "2026-12-31T17:00:00Z",
+        "value": 0.0
+      },
+      {
+        "horizon": 6,
+        "metric": "precipitation_mm",
+        "model": {
+          "artifact": "seasonal_history",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "seasonal_naive",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "mm",
+        "valid_at_utc": "2026-12-31T18:00:00Z",
+        "value": 0.0
+      },
+      {
+        "horizon": 7,
+        "metric": "precipitation_mm",
+        "model": {
+          "artifact": "seasonal_history",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "seasonal_naive",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "mm",
+        "valid_at_utc": "2026-12-31T19:00:00Z",
+        "value": 0.0
+      },
+      {
+        "horizon": 8,
+        "metric": "precipitation_mm",
+        "model": {
+          "artifact": "seasonal_history",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "seasonal_naive",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "mm",
+        "valid_at_utc": "2026-12-31T20:00:00Z",
+        "value": 0.0
+      },
+      {
+        "horizon": 9,
+        "metric": "precipitation_mm",
+        "model": {
+          "artifact": "seasonal_history",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "seasonal_naive",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "mm",
+        "valid_at_utc": "2026-12-31T21:00:00Z",
+        "value": 0.0
+      },
+      {
+        "horizon": 10,
+        "metric": "precipitation_mm",
+        "model": {
+          "artifact": "seasonal_history",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "seasonal_naive",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "mm",
+        "valid_at_utc": "2026-12-31T22:00:00Z",
+        "value": 0.0
+      },
+      {
+        "horizon": 11,
+        "metric": "precipitation_mm",
+        "model": {
+          "artifact": "seasonal_history",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "seasonal_naive",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "mm",
+        "valid_at_utc": "2026-12-31T23:00:00Z",
+        "value": 0.0
+      },
+      {
+        "horizon": 12,
+        "metric": "precipitation_mm",
+        "model": {
+          "artifact": "seasonal_history",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "seasonal_naive",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "mm",
+        "valid_at_utc": "2027-01-01T00:00:00Z",
+        "value": 0.0
+      },
+      {
+        "horizon": 13,
+        "metric": "precipitation_mm",
+        "model": {
+          "artifact": "seasonal_history",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "seasonal_naive",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "mm",
+        "valid_at_utc": "2027-01-01T01:00:00Z",
+        "value": 0.0
+      },
+      {
+        "horizon": 14,
+        "metric": "precipitation_mm",
+        "model": {
+          "artifact": "seasonal_history",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "seasonal_naive",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "mm",
+        "valid_at_utc": "2027-01-01T02:00:00Z",
+        "value": 0.0
+      },
+      {
+        "horizon": 15,
+        "metric": "precipitation_mm",
+        "model": {
+          "artifact": "seasonal_history",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "seasonal_naive",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "mm",
+        "valid_at_utc": "2027-01-01T03:00:00Z",
+        "value": 0.0
+      },
+      {
+        "horizon": 16,
+        "metric": "precipitation_mm",
+        "model": {
+          "artifact": "seasonal_history",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "seasonal_naive",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "mm",
+        "valid_at_utc": "2027-01-01T04:00:00Z",
+        "value": 0.0
+      },
+      {
+        "horizon": 17,
+        "metric": "precipitation_mm",
+        "model": {
+          "artifact": "seasonal_history",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "seasonal_naive",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "mm",
+        "valid_at_utc": "2027-01-01T05:00:00Z",
+        "value": 0.0
+      },
+      {
+        "horizon": 18,
+        "metric": "precipitation_mm",
+        "model": {
+          "artifact": "seasonal_history",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "seasonal_naive",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "mm",
+        "valid_at_utc": "2027-01-01T06:00:00Z",
+        "value": 0.0
+      },
+      {
+        "horizon": 19,
+        "metric": "precipitation_mm",
+        "model": {
+          "artifact": "seasonal_history",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "seasonal_naive",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "mm",
+        "valid_at_utc": "2027-01-01T07:00:00Z",
+        "value": 0.0
+      },
+      {
+        "horizon": 20,
+        "metric": "precipitation_mm",
+        "model": {
+          "artifact": "seasonal_history",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "seasonal_naive",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "mm",
+        "valid_at_utc": "2027-01-01T08:00:00Z",
+        "value": 0.0
+      },
+      {
+        "horizon": 21,
+        "metric": "precipitation_mm",
+        "model": {
+          "artifact": "seasonal_history",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "seasonal_naive",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "mm",
+        "valid_at_utc": "2027-01-01T09:00:00Z",
+        "value": 0.0
+      },
+      {
+        "horizon": 22,
+        "metric": "precipitation_mm",
+        "model": {
+          "artifact": "seasonal_history",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "seasonal_naive",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "mm",
+        "valid_at_utc": "2027-01-01T10:00:00Z",
+        "value": 0.0
+      },
+      {
+        "horizon": 23,
+        "metric": "precipitation_mm",
+        "model": {
+          "artifact": "seasonal_history",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "seasonal_naive",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "mm",
+        "valid_at_utc": "2027-01-01T11:00:00Z",
+        "value": 0.0
+      },
+      {
+        "horizon": 24,
+        "metric": "precipitation_mm",
+        "model": {
+          "artifact": "seasonal_history",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "seasonal_naive",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "mm",
+        "valid_at_utc": "2027-01-01T12:00:00Z",
+        "value": 0.0
+      },
+      {
+        "horizon": 1,
+        "metric": "rain_occurred",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "random_forest_classifier",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "probability",
+        "valid_at_utc": "2026-12-31T13:00:00Z",
+        "value": 0.00043015561627775793
+      },
+      {
+        "horizon": 2,
+        "metric": "rain_occurred",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "random_forest_classifier",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "probability",
+        "valid_at_utc": "2026-12-31T14:00:00Z",
+        "value": 0.0005037510372643683
+      },
+      {
+        "horizon": 3,
+        "metric": "rain_occurred",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "random_forest_classifier",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "probability",
+        "valid_at_utc": "2026-12-31T15:00:00Z",
+        "value": 0.00320976622928437
+      },
+      {
+        "horizon": 4,
+        "metric": "rain_occurred",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "random_forest_classifier",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "probability",
+        "valid_at_utc": "2026-12-31T16:00:00Z",
+        "value": 0.004610016606080542
+      },
+      {
+        "horizon": 5,
+        "metric": "rain_occurred",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "random_forest_classifier",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "probability",
+        "valid_at_utc": "2026-12-31T17:00:00Z",
+        "value": 0.006356130563937979
+      },
+      {
+        "horizon": 6,
+        "metric": "rain_occurred",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "random_forest_classifier",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "probability",
+        "valid_at_utc": "2026-12-31T18:00:00Z",
+        "value": 0.0006359226807669135
+      },
+      {
+        "horizon": 7,
+        "metric": "rain_occurred",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "random_forest_classifier",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "probability",
+        "valid_at_utc": "2026-12-31T19:00:00Z",
+        "value": 3.984698480689773e-05
+      },
+      {
+        "horizon": 8,
+        "metric": "rain_occurred",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "random_forest_classifier",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "probability",
+        "valid_at_utc": "2026-12-31T20:00:00Z",
+        "value": 0.00020965042836958338
+      },
+      {
+        "horizon": 9,
+        "metric": "rain_occurred",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "random_forest_classifier",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "probability",
+        "valid_at_utc": "2026-12-31T21:00:00Z",
+        "value": 0.0003629335560660358
+      },
+      {
+        "horizon": 10,
+        "metric": "rain_occurred",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "random_forest_classifier",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "probability",
+        "valid_at_utc": "2026-12-31T22:00:00Z",
+        "value": 0.007890146196482841
+      },
+      {
+        "horizon": 11,
+        "metric": "rain_occurred",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "random_forest_classifier",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "probability",
+        "valid_at_utc": "2026-12-31T23:00:00Z",
+        "value": 0.0004067587949713408
+      },
+      {
+        "horizon": 12,
+        "metric": "rain_occurred",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "random_forest_classifier",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "probability",
+        "valid_at_utc": "2027-01-01T00:00:00Z",
+        "value": 0.00037099382888796767
+      },
+      {
+        "horizon": 13,
+        "metric": "rain_occurred",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "random_forest_classifier",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "probability",
+        "valid_at_utc": "2027-01-01T01:00:00Z",
+        "value": 7.817897366656963e-05
+      },
+      {
+        "horizon": 14,
+        "metric": "rain_occurred",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "random_forest_classifier",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "probability",
+        "valid_at_utc": "2027-01-01T02:00:00Z",
+        "value": 9.466941618020324e-05
+      },
+      {
+        "horizon": 15,
+        "metric": "rain_occurred",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "random_forest_classifier",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "probability",
+        "valid_at_utc": "2027-01-01T03:00:00Z",
+        "value": 0.00022366613268431953
+      },
+      {
+        "horizon": 16,
+        "metric": "rain_occurred",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "random_forest_classifier",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "probability",
+        "valid_at_utc": "2027-01-01T04:00:00Z",
+        "value": 0.0007757268231399655
+      },
+      {
+        "horizon": 17,
+        "metric": "rain_occurred",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "random_forest_classifier",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "probability",
+        "valid_at_utc": "2027-01-01T05:00:00Z",
+        "value": 0.00012192235160101371
+      },
+      {
+        "horizon": 18,
+        "metric": "rain_occurred",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "random_forest_classifier",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "probability",
+        "valid_at_utc": "2027-01-01T06:00:00Z",
+        "value": 0.002454021261759971
+      },
+      {
+        "horizon": 19,
+        "metric": "rain_occurred",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "random_forest_classifier",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "probability",
+        "valid_at_utc": "2027-01-01T07:00:00Z",
+        "value": 0.014601624422737481
+      },
+      {
+        "horizon": 20,
+        "metric": "rain_occurred",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "random_forest_classifier",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "probability",
+        "valid_at_utc": "2027-01-01T08:00:00Z",
+        "value": 0.0011690918322690112
+      },
+      {
+        "horizon": 21,
+        "metric": "rain_occurred",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "random_forest_classifier",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "probability",
+        "valid_at_utc": "2027-01-01T09:00:00Z",
+        "value": 0.0023181784488545357
+      },
+      {
+        "horizon": 22,
+        "metric": "rain_occurred",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "random_forest_classifier",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "probability",
+        "valid_at_utc": "2027-01-01T10:00:00Z",
+        "value": 0.005272688691136007
+      },
+      {
+        "horizon": 23,
+        "metric": "rain_occurred",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "random_forest_classifier",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "probability",
+        "valid_at_utc": "2027-01-01T11:00:00Z",
+        "value": 0.0018228371782400103
+      },
+      {
+        "horizon": 24,
+        "metric": "rain_occurred",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "random_forest_classifier",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "probability",
+        "valid_at_utc": "2027-01-01T12:00:00Z",
+        "value": 0.0012169933085025052
+      },
+      {
+        "horizon": 1,
+        "metric": "uv_index",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "random_forest",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "UV index",
+        "valid_at_utc": "2026-12-31T13:00:00Z",
+        "value": 0.14647728590829806
+      },
+      {
+        "horizon": 2,
+        "metric": "uv_index",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "random_forest",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "UV index",
+        "valid_at_utc": "2026-12-31T14:00:00Z",
+        "value": 0.1272821517955381
+      },
+      {
+        "horizon": 3,
+        "metric": "uv_index",
+        "model": {
+          "artifact": "seasonal_history",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "seasonal_naive",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "UV index",
+        "valid_at_utc": "2026-12-31T15:00:00Z",
+        "value": 0.0
+      },
+      {
+        "horizon": 4,
+        "metric": "uv_index",
+        "model": {
+          "artifact": "seasonal_history",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "seasonal_naive",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "UV index",
+        "valid_at_utc": "2026-12-31T16:00:00Z",
+        "value": 0.0
+      },
+      {
+        "horizon": 5,
+        "metric": "uv_index",
+        "model": {
+          "artifact": "seasonal_history",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "seasonal_naive",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "UV index",
+        "valid_at_utc": "2026-12-31T17:00:00Z",
+        "value": 0.0
+      },
+      {
+        "horizon": 6,
+        "metric": "uv_index",
+        "model": {
+          "artifact": "seasonal_history",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "seasonal_naive",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "UV index",
+        "valid_at_utc": "2026-12-31T18:00:00Z",
+        "value": 0.0
+      },
+      {
+        "horizon": 7,
+        "metric": "uv_index",
+        "model": {
+          "artifact": "seasonal_history",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "seasonal_naive",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "UV index",
+        "valid_at_utc": "2026-12-31T19:00:00Z",
+        "value": 0.0
+      },
+      {
+        "horizon": 8,
+        "metric": "uv_index",
+        "model": {
+          "artifact": "seasonal_history",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "seasonal_naive",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "UV index",
+        "valid_at_utc": "2026-12-31T20:00:00Z",
+        "value": 0.0
+      },
+      {
+        "horizon": 9,
+        "metric": "uv_index",
+        "model": {
+          "artifact": "seasonal_history",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "seasonal_naive",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "UV index",
+        "valid_at_utc": "2026-12-31T21:00:00Z",
+        "value": 0.0
+      },
+      {
+        "horizon": 10,
+        "metric": "uv_index",
+        "model": {
+          "artifact": "seasonal_history",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "seasonal_naive",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "UV index",
+        "valid_at_utc": "2026-12-31T22:00:00Z",
+        "value": 0.0
+      },
+      {
+        "horizon": 11,
+        "metric": "uv_index",
+        "model": {
+          "artifact": "seasonal_history",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "seasonal_naive",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "UV index",
+        "valid_at_utc": "2026-12-31T23:00:00Z",
+        "value": 0.0
+      },
+      {
+        "horizon": 12,
+        "metric": "uv_index",
+        "model": {
+          "artifact": "seasonal_history",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "seasonal_naive",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "UV index",
+        "valid_at_utc": "2027-01-01T00:00:00Z",
+        "value": 0.0
+      },
+      {
+        "horizon": 13,
+        "metric": "uv_index",
+        "model": {
+          "artifact": "seasonal_history",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "seasonal_naive",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "UV index",
+        "valid_at_utc": "2027-01-01T01:00:00Z",
+        "value": 0.0
+      },
+      {
+        "horizon": 14,
+        "metric": "uv_index",
+        "model": {
+          "artifact": "seasonal_history",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "seasonal_naive",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "UV index",
+        "valid_at_utc": "2027-01-01T02:00:00Z",
+        "value": 0.0
+      },
+      {
+        "horizon": 15,
+        "metric": "uv_index",
+        "model": {
+          "artifact": "seasonal_history",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "seasonal_naive",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "UV index",
+        "valid_at_utc": "2027-01-01T03:00:00Z",
+        "value": 0.1
+      },
+      {
+        "horizon": 16,
+        "metric": "uv_index",
+        "model": {
+          "artifact": "seasonal_history",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "seasonal_naive",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "UV index",
+        "valid_at_utc": "2027-01-01T04:00:00Z",
+        "value": 0.9
+      },
+      {
+        "horizon": 17,
+        "metric": "uv_index",
+        "model": {
+          "artifact": "seasonal_history",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "seasonal_naive",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "UV index",
+        "valid_at_utc": "2027-01-01T05:00:00Z",
+        "value": 2.15
+      },
+      {
+        "horizon": 18,
+        "metric": "uv_index",
+        "model": {
+          "artifact": "seasonal_history",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "seasonal_naive",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "UV index",
+        "valid_at_utc": "2027-01-01T06:00:00Z",
+        "value": 3.45
+      },
+      {
+        "horizon": 19,
+        "metric": "uv_index",
+        "model": {
+          "artifact": "seasonal_history",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "seasonal_naive",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "UV index",
+        "valid_at_utc": "2027-01-01T07:00:00Z",
+        "value": 4.4
+      },
+      {
+        "horizon": 20,
+        "metric": "uv_index",
+        "model": {
+          "artifact": "seasonal_history",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "seasonal_naive",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "UV index",
+        "valid_at_utc": "2027-01-01T08:00:00Z",
+        "value": 4.65
+      },
+      {
+        "horizon": 21,
+        "metric": "uv_index",
+        "model": {
+          "artifact": "seasonal_history",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "seasonal_naive",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "UV index",
+        "valid_at_utc": "2027-01-01T09:00:00Z",
+        "value": 4.2
+      },
+      {
+        "horizon": 22,
+        "metric": "uv_index",
+        "model": {
+          "artifact": "seasonal_history",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "seasonal_naive",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "UV index",
+        "valid_at_utc": "2027-01-01T10:00:00Z",
+        "value": 3.35
+      },
+      {
+        "horizon": 23,
+        "metric": "uv_index",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "random_forest",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "UV index",
+        "valid_at_utc": "2027-01-01T11:00:00Z",
+        "value": 1.8445447481945834
+      },
+      {
+        "horizon": 24,
+        "metric": "uv_index",
+        "model": {
+          "artifact": "seasonal_history",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "seasonal_naive",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "UV index",
+        "valid_at_utc": "2027-01-01T12:00:00Z",
+        "value": 1.1
+      },
+      {
+        "horizon": 1,
+        "metric": "us_aqi",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "ridge_alpha_10",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "US AQI",
+        "valid_at_utc": "2026-12-31T13:00:00Z",
+        "value": 91.74032182566644
+      },
+      {
+        "horizon": 2,
+        "metric": "us_aqi",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "ridge_alpha_10",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "US AQI",
+        "valid_at_utc": "2026-12-31T14:00:00Z",
+        "value": 93.26398359529944
+      },
+      {
+        "horizon": 3,
+        "metric": "us_aqi",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "random_forest",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "US AQI",
+        "valid_at_utc": "2026-12-31T15:00:00Z",
+        "value": 91.30172708653295
+      },
+      {
+        "horizon": 4,
+        "metric": "us_aqi",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "random_forest",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "US AQI",
+        "valid_at_utc": "2026-12-31T16:00:00Z",
+        "value": 91.76645627897861
+      },
+      {
+        "horizon": 5,
+        "metric": "us_aqi",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "ridge_alpha_10",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "US AQI",
+        "valid_at_utc": "2026-12-31T17:00:00Z",
+        "value": 91.31510452186672
+      },
+      {
+        "horizon": 6,
+        "metric": "us_aqi",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "ridge_alpha_1",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "US AQI",
+        "valid_at_utc": "2026-12-31T18:00:00Z",
+        "value": 88.87590890212516
+      },
+      {
+        "horizon": 7,
+        "metric": "us_aqi",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "ridge_alpha_10",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "US AQI",
+        "valid_at_utc": "2026-12-31T19:00:00Z",
+        "value": 88.31180162468483
+      },
+      {
+        "horizon": 8,
+        "metric": "us_aqi",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "ridge_alpha_10",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "US AQI",
+        "valid_at_utc": "2026-12-31T20:00:00Z",
+        "value": 86.39046690496976
+      },
+      {
+        "horizon": 9,
+        "metric": "us_aqi",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "ridge_alpha_10",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "US AQI",
+        "valid_at_utc": "2026-12-31T21:00:00Z",
+        "value": 85.45195911150114
+      },
+      {
+        "horizon": 10,
+        "metric": "us_aqi",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "ridge_alpha_10",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "US AQI",
+        "valid_at_utc": "2026-12-31T22:00:00Z",
+        "value": 86.64179333583289
+      },
+      {
+        "horizon": 11,
+        "metric": "us_aqi",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "ridge_alpha_10",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "US AQI",
+        "valid_at_utc": "2026-12-31T23:00:00Z",
+        "value": 88.65949477374956
+      },
+      {
+        "horizon": 12,
+        "metric": "us_aqi",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "ridge_alpha_10",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "US AQI",
+        "valid_at_utc": "2027-01-01T00:00:00Z",
+        "value": 89.78275749267978
+      },
+      {
+        "horizon": 13,
+        "metric": "us_aqi",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "ridge_alpha_10",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "US AQI",
+        "valid_at_utc": "2027-01-01T01:00:00Z",
+        "value": 89.69517366680742
+      },
+      {
+        "horizon": 14,
+        "metric": "us_aqi",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "ridge_alpha_1",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "US AQI",
+        "valid_at_utc": "2027-01-01T02:00:00Z",
+        "value": 88.72645998577252
+      },
+      {
+        "horizon": 15,
+        "metric": "us_aqi",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "ridge_alpha_10",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "US AQI",
+        "valid_at_utc": "2027-01-01T03:00:00Z",
+        "value": 89.12263196991117
+      },
+      {
+        "horizon": 16,
+        "metric": "us_aqi",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "ridge_alpha_10",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "US AQI",
+        "valid_at_utc": "2027-01-01T04:00:00Z",
+        "value": 89.08393957373045
+      },
+      {
+        "horizon": 17,
+        "metric": "us_aqi",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "ridge_alpha_10",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "US AQI",
+        "valid_at_utc": "2027-01-01T05:00:00Z",
+        "value": 89.12440446347243
+      },
+      {
+        "horizon": 18,
+        "metric": "us_aqi",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "ridge_alpha_0.1",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "US AQI",
+        "valid_at_utc": "2027-01-01T06:00:00Z",
+        "value": 88.96600815035619
+      },
+      {
+        "horizon": 19,
+        "metric": "us_aqi",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "ridge_alpha_0.1",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "US AQI",
+        "valid_at_utc": "2027-01-01T07:00:00Z",
+        "value": 89.06979350709923
+      },
+      {
+        "horizon": 20,
+        "metric": "us_aqi",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "ridge_alpha_10",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "US AQI",
+        "valid_at_utc": "2027-01-01T08:00:00Z",
+        "value": 88.10988372968237
+      },
+      {
+        "horizon": 21,
+        "metric": "us_aqi",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "ridge_alpha_10",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "US AQI",
+        "valid_at_utc": "2027-01-01T09:00:00Z",
+        "value": 88.04814071234846
+      },
+      {
+        "horizon": 22,
+        "metric": "us_aqi",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "ridge_alpha_10",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "US AQI",
+        "valid_at_utc": "2027-01-01T10:00:00Z",
+        "value": 88.57781729179062
+      },
+      {
+        "horizon": 23,
+        "metric": "us_aqi",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "ridge_alpha_0.1",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "US AQI",
+        "valid_at_utc": "2027-01-01T11:00:00Z",
+        "value": 88.7869041295251
+      },
+      {
+        "horizon": 24,
+        "metric": "us_aqi",
+        "model": {
+          "artifact": "selected_models.joblib",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "ridge_alpha_0.1",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "US AQI",
+        "valid_at_utc": "2027-01-01T12:00:00Z",
+        "value": 90.46319936027507
+      }
+    ],
+    "report": {
+      "alert_count": 0,
+      "provider": "groq_report",
+      "text": "Karachi \u2014 Current model outlook using provider-modeled inputs\nIssued 17:00 PKT, 31 Dec 2026 | 24 hours\nThe weather forecast for Karachi issued at 17:00 PKT, 31 Dec 2026, covers the next 24 hours. The temperature will reach a high of 24.0 \u00b0C at 15:00 PKT, 01 Jan 2027 and drop to a low of 13.1 \u00b0C at 07:00 PKT, 01 Jan 2027. Wind will come from the north-east with a maximum speed of 15.5 km/h at 18:00 PKT, 31 Dec 2026 and a minimum of 6.5 km/h at 12:00 PKT, 01 Jan 2027. Relative humidity will peak at 42.3 % at 06:00 PKT, 01 Jan 2027 and fall to 13.0 % at 18:00 PKT, 31 Dec 2026. UV index will reach 4.7 at 13:00 PKT, 01 Jan 2027 and drop to 0.0 at 20:00 PKT, 31 Dec 2026. The US AQI will be moderate, peaking at 93.3 at 19:00 PKT, 31 Dec 2026 and falling to 85.5 at 02:00 PKT, 01 Jan 2027. Precipitation is expected to remain at 0.0 mm throughout the period. No alert thresholds are reached.\nNo alert threshold was reached by the available predictions.\nTemperature 13.10\u201324.02 \u00b0C. Peak at 15:00 PKT, 01 Jan 2027.\nHumidity 13.03\u201342.31 %. Peak at 06:00 PKT, 01 Jan 2027.\nWind speed 6.46\u201315.49 km/h. Peak at 18:00 PKT, 31 Dec 2026.\nWind direction starts at 42\u00b0 at 18:00 PKT, 31 Dec 2026.\nHourly precipitation 0.00\u20130.00 mm.\nRain probability 0.0\u20131.5 %. Peak at 12:00 PKT, 01 Jan 2027.\nUV index 0.00\u20134.65 UV index. Peak at 13:00 PKT, 01 Jan 2027.\nAir quality 85.45\u201393.26 US AQI. Peak at 19:00 PKT, 31 Dec 2026."
+    },
+    "request_id": "c9f6c092-fd35-496f-acbf-7c53c3939fd0",
+    "source": "feed",
+    "started_at_utc": "2026-12-31T12:19:51.939106Z",
+    "statuses": {
+      "alert": "ok",
+      "drift_detection": "ok",
+      "forecast": "ok",
+      "weather_report": "ok"
+    },
+    "weather_aqi_inputs": {
+      "precipitation_mm": 0.0,
+      "relative_humidity_percent": 11.0,
+      "temperature_c": 23.07,
+      "us_aqi": 90.0,
+      "uv_index": 1.1,
+      "wind_direction_degrees": 50.0,
+      "wind_speed_kmh": 14.832
+    }
+  },
+  "schema_version": 1
+}
