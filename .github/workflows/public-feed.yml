@@ -22,6 +22,7 @@ jobs:
     permissions:
       contents: write
       actions: write  # Starts the training workflow when drift is found.
+      issues: write  # Tells the team about drift.
     env:
       OMP_NUM_THREADS: '1'
       OPENBLAS_NUM_THREADS: '1'
@@ -116,6 +117,29 @@ jobs:
         with:
           path: outputs/agents/decisions.sqlite3
           key: feed-ledger-${{ github.run_id }}
+      - name: Tell the team about drift in a GitHub issue
+        if: steps.gate.outputs.due == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          report() {
+            # One open issue per kind of drift. Closing it allows a new one.
+            open=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --limit 100 --json title | jq --arg title "$1" '[.[] | select(.title == $title)] | length')
+            if [[ "$open" == 0 ]]; then
+              gh issue create --repo "$GITHUB_REPOSITORY" --title "$1" --body "$2"
+            fi
+          }
+          feed=outputs/public-feed/latest.json
+          run_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          action=$(jq -r '.run.drift.recommended_action' "$feed")
+          inputs=$(jq -r '[.run.drift.affected_features[] | if type == "object" then .feature else . end] | unique | join(", ")' "$feed")
+          models=$(jq -r '[.run.drift.affected_models[] | "\(.metric) at \(.horizon) h"] | unique | join(", ")' "$feed")
+          if [[ -n "$inputs" ]]; then
+            report 'Drift: input data has shifted' "The drift agent flagged: $inputs."$'\n\n'"$action"$'\n\n'"Run: $run_url"
+          fi
+          if [[ -n "$models" ]]; then
+            report 'Drift: forecast errors have grown' "The drift agent flagged: $models. These models are retrained automatically."$'\n\n'"Run: $run_url"
+          fi
       - name: Start training when forecasts have drifted
         if: steps.gate.outputs.due == 'true'
         env:

@@ -189,3 +189,12 @@ def test_registration_continues_with_smaller_models_when_one_exceeds_the_daily_l
     monkeypatch.setattr(hopsworks_training, "register", register)
     assert hopsworks_training.main() == 0 and done == ["small"]
     assert "large: waits for the next run" in capsys.readouterr().out
+
+
+def test_feed_timer_stops_without_its_wait_and_drift_opens_one_issue():
+    timer = (ROOT / ".github/workflows/feed-timer.yml").read_text(encoding="utf-8")
+    job = yaml.safe_load(timer)["jobs"]["tick"]
+    assert job["environment"] == "feed-hourly" and "AETHERIX_ENABLE_PUBLIC_FEED" in job["if"]
+    assert timer.index("exit 1") < timer.index("gh workflow run feed-timer.yml")
+    feed = (ROOT / ".github/workflows/public-feed.yml").read_text(encoding="utf-8")
+    assert "issues: write" in feed and '"$open" == 0' in feed

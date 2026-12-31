@@ -1,0 +1,36 @@
+name: Hourly feed timer
+
+# GitHub skips many scheduled runs. The feed-hourly environment has a wait timer, which holds this
+# job for about an hour without using a runner. It then starts the feed and the next timer.
+on:
+  schedule:
+    - cron: "17 */2 * * *"  # Restarts the chain if it ever stops.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: aetherix-feed-timer
+  cancel-in-progress: false
+
+jobs:
+  tick:
+    if: github.ref == 'refs/heads/main' && vars.AETHERIX_ENABLE_PUBLIC_FEED == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: feed-hourly
+    permissions:
+      actions: write
+    steps:
+      - name: Start the feed and the next timer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh workflow run public-feed.yml --repo "$GITHUB_REPOSITORY" --ref main
+          # Without the wait timer this would loop with no pause, so stop instead.
+          waited=$(( $(date +%s) - $(date -d "$(gh run view "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --json createdAt --jq .createdAt)" +%s) ))
+          if (( waited < 1800 )); then
+            echo "::error::The feed-hourly environment has no wait timer. The chain was stopped."
+            exit 1
+          fi
+          gh workflow run feed-timer.yml --repo "$GITHUB_REPOSITORY" --ref main
