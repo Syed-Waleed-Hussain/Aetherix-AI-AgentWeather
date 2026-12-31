@@ -234,11 +234,12 @@ def test_current_fusion_and_forecast_audit(tmp_path):
 
     source = SimpleNamespace(forecast=forecast, monitor=lambda _store: drift_result([], [], ISSUE.isoformat()))
     store = DecisionStore(db)
-    state = run_workflow(tmp_path, store, current=True, source=source, provider=lambda _: "conditions_first")
+    narrative = "Karachi stays at 30.0 °C through the coming 24 hours, and no alert thresholds are reached in the forecast."
+    state = run_workflow(tmp_path, store, current=True, source=source, provider=lambda _: narrative)
     assert len(store.replay(state["request_id"])) == 4
     with sqlite3.connect(db) as connection:
         assert connection.execute("SELECT count(*) FROM forecast_ledger").fetchone()[0] == 24
-    assert state["llm_audit"]["response"] == "conditions_first"
+    assert state["llm_audit"]["response"] == narrative
     assert state["llm_audit"]["latency_ms"] >= 0
     groups = export_records(stored, records[-1:], state)
     assert {name: len(rows) for name, rows in groups.items()} == {

@@ -37,7 +37,7 @@ def complete_forecast(state, expected_issue=None):
 def run_hourly(root, db, now, *, modeled=False, groq=False):
     import requests
 
-    from aetherix_weather.agent_reporting import groq_report_layout
+    from aetherix_weather.agent_reporting import groq_news_report
     from aetherix_weather.agent_workflow import DecisionStore, run_workflow
     from aetherix_weather.current_pipeline import CurrentForecastSource, collect, fuse, persist_features, persist_raw
 
@@ -52,7 +52,7 @@ def run_hourly(root, db, now, *, modeled=False, groq=False):
     persist_features(db, features[-1])
     store = DecisionStore(db)
     state = run_workflow(root, store, current=True, source=CurrentForecastSource(root, features),
-                         provider=groq_report_layout if groq else None)
+                         provider=groq_news_report if groq else None)
     def identity(kind, row):
         return kind, row["source"], row["source_timestamp"], row.get("station_id")
 

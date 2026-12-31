@@ -39,14 +39,14 @@ export type Alert = {
 export type Score = { model: string; n: number; mae: number | null; rmse: number | null; r2: number | null }
 export type RunSummary = { request_id?: string | null; mode: 'local' | 'current' | 'synthetic'; issue_utc?: string | null; completed_at_utc?: string | null; forecast_status?: string | null; drift_status?: string | null; llm_failure?: string | null; llm_latency_ms?: number | null }
 export type Run = RunSummary & {
-  city: string; horizon: number; source: 'sqlite' | 'bundled'; data_status: 'historical' | 'synthetic' | 'unavailable' | 'current' | 'modeled_inputs' | 'archived_current'
+  city: string; horizon: number; source: 'sqlite' | 'bundled' | 'feed'; data_status: 'historical' | 'synthetic' | 'unavailable' | 'current' | 'modeled_inputs' | 'stale_current' | 'archived_current'
   inference_enabled: boolean; started_at_utc?: string | null
   weather_aqi_inputs: Partial<Record<Metric, number | null>>
-  model_provenance: { dataset_sha256?: string | null; mode?: string | null; selection_source?: string | null; sources: Record<string, string> }
+  model_provenance: { dataset_sha256?: string | null; mode?: string | null; selection_source?: string | null; sources: Record<string, string>; field_lineage?: Record<string, { source_timestamp: string }>; provider_failures?: Record<string, string> }
   predictions: Prediction[]; coverage_gaps: object[]; forecast_fallbacks: object[]
-  alerts: Alert[]; report: { text: string; provider: 'template' | 'template_fallback' | 'groq_layout'; alert_count: number } | null
+  alerts: Alert[]; report: { text: string; provider: 'template' | 'template_fallback' | 'groq_layout' | 'groq_report'; alert_count: number } | null
   statuses: Partial<Record<Agent, string>>
-  drift: { status?: string; evaluated_as_of_utc?: string; feature_flag_count?: number; forecast_error_flag_count?: number; recommended_action?: string; affected_features?: string[]; affected_models?: object[]; features?: object[]; forecast_errors?: object[]; thresholds?: Record<string, number>; retraining_review_requested?: boolean }
+  drift: { status?: string; evaluated_as_of_utc?: string; feature_flag_count?: number; forecast_error_flag_count?: number; recommended_action?: string; affected_features?: string[]; affected_models?: object[]; features?: object[]; forecast_errors?: object[]; thresholds?: Record<string, number>; events?: object[]; retraining_review_requested?: boolean }
   decisions: { agent: Agent; status: string; decision: string; started_at_utc: string; finished_at_utc: string }[]
   errors: { agent: Agent; reason: string }[]
 }
@@ -118,7 +118,7 @@ export async function readApi<T>(path: string, signal?: AbortSignal): Promise<T>
 }
 export async function readWorkspace(signal: AbortSignal): Promise<Run> {
   const value = await readApi<Run>('workspace', signal)
-  if (!value || !['historical', 'synthetic', 'unavailable', 'current', 'modeled_inputs', 'archived_current'].includes(value.data_status) ||
+  if (!value || !['historical', 'synthetic', 'unavailable', 'current', 'modeled_inputs', 'stale_current', 'archived_current'].includes(value.data_status) ||
       !['sqlite', 'bundled'].includes(value.source) || !Number.isInteger(value.horizon) ||
       !Array.isArray(value.predictions) || !Array.isArray(value.alerts) ||
       !value.weather_aqi_inputs || !value.model_provenance?.sources || !value.statuses || !value.drift) {

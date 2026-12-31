@@ -9,7 +9,7 @@ import sqlite3
 import pandas as pd
 import requests
 
-from .agent_drift import THRESHOLDS, _feature_drift, _forecast_error_checks, drift_result
+from .agent_drift import _feature_drift, _forecast_error_checks, drift_result, seasonal_reference
 from .agent_forecast import InputError, LocalForecastSource
 from .api import OpenMeteoAPIError, hourly_records, request_json
 from .config import AIR_QUALITY_API_URL, LATITUDE, LONGITUDE, WEATHER_API_URL
@@ -179,7 +179,8 @@ class CurrentForecastSource(LocalForecastSource):
     def monitor(self, store):
         current = self.recent.copy()
         train_end = self.metadata["split"]["train_end_index_exclusive"]
-        features = _feature_drift(self.frame.iloc[:train_end], current.loc[self.recent["field_sources"].map(bool)])
+        collected = current.loc[self.recent["field_sources"].map(bool)]
+        features = _feature_drift(seasonal_reference(self.frame.iloc[:train_end], collected), collected)
         # Modeled estimates and absent provider fields are excluded as observed truth.
         for metric in WEATHER.values():
             is_observed = [row["field_sources"].get(metric) == "openweather" for row in self.records]

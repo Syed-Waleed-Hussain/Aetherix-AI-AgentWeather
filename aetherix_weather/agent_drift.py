@@ -12,14 +12,31 @@ THRESHOLDS = {
     "recent_hours": 168, "min_observations": 24, "ks_statistic": 0.25,
     "missing_rate_change": 0.10, "error_ratio": 1.50,
 }
+# Clock-derived inputs are deterministic. A short window always differs from a full year.
+CALENDAR_FEATURES = {"hour_sin", "hour_cos", "day_of_year_sin", "day_of_year_cos"}
+SEASON_DAYS = 30
+
+
+def seasonal_reference(reference: pd.DataFrame, recent: pd.DataFrame) -> pd.DataFrame:
+    """Compare with training hours from the same season, when enough of them exist."""
+    if "_timestamp_utc" not in reference or "_timestamp_utc" not in recent or recent.empty:
+        return reference
+    centre = recent["_timestamp_utc"].iloc[len(recent) // 2].dayofyear
+    distance = (reference["_timestamp_utc"].dt.dayofyear - centre).abs()
+    matched = reference.loc[np.minimum(distance, 365 - distance).le(SEASON_DAYS)]
+    return matched if len(matched) >= THRESHOLDS["recent_hours"] * 2 else reference
 
 
 def _feature_drift(reference: pd.DataFrame, recent: pd.DataFrame) -> list[dict]:
     checks = []
     for name in MODEL_FEATURES:
-        if name not in reference or name not in recent:
+        if name in CALENDAR_FEATURES or name not in reference or name not in recent:
             continue
         before, after = reference[name], recent[name]
+        if "_lag_" in name and "_timestamp_utc" in recent:
+            # The first hours of a collection window cannot have a lag yet. That is not drift.
+            lag = pd.Timedelta(int(name.rsplit("_lag_", 1)[1][:-1]), unit="h")
+            after = after.loc[recent["_timestamp_utc"] >= recent["_timestamp_utc"].min() + lag]
         if min(len(before), len(after)) < THRESHOLDS["min_observations"]:
             continue
         clean_before, clean_after = before.dropna(), after.dropna()
@@ -84,6 +101,31 @@ def _forecast_error_checks(archive: pd.DataFrame, observed: pd.DataFrame, select
     return checks
 
 
+def drift_events(drift: dict) -> list[dict]:
+    """Flatten flagged checks into the time/metric/type/score/threshold/action drift log."""
+    limits = drift.get("thresholds") or THRESHOLDS
+    stamp, events = drift.get("evaluated_as_of_utc"), []
+
+    def add(metric, kind, score, threshold, action, **extra):
+        events.append({"time_utc": stamp, "metric": metric, "drift_type": kind, "score": score,
+                       "threshold": threshold, "action": action, **extra})
+
+    review = "Logged for source and seasonal review"
+    for row in drift.get("features", []):
+        if not row["flagged"]:
+            continue
+        if row.get("ks") is not None and row["ks"] >= limits["ks_statistic"]:
+            add(row["feature"], "data_distribution", row["ks"], limits["ks_statistic"], review)
+        if abs(row["missing_rate_change"]) >= limits["missing_rate_change"]:
+            add(row["feature"], "data_missingness", row["missing_rate_change"],
+                limits["missing_rate_change"], review)
+    for row in drift.get("forecast_errors", []):
+        if row["flagged"]:
+            add(row["metric"], "model_error", row["ratio"], limits["error_ratio"],
+                "Requested an extra training run", horizon=row["horizon"], model=row["model"])
+    return events
+
+
 def drift_result(features: list[dict], errors: list[dict], stamp: str) -> dict:
     affected_features = [row["feature"] for row in features if row["flagged"]]
     affected_models = [
@@ -102,7 +144,7 @@ def drift_result(features: list[dict], errors: list[dict], stamp: str) -> dict:
     else:
         status = "no_threshold_breach"
         action = "Continue monitoring."
-    return {
+    result = {
         "status": status, "evaluated_as_of_utc": stamp, "thresholds": THRESHOLDS,
         "features": features, "forecast_errors": errors, "affected_features": affected_features,
         "affected_models": affected_models, "recommended_action": action,
@@ -114,6 +156,7 @@ def drift_result(features: list[dict], errors: list[dict], stamp: str) -> dict:
             "Matched forecast-error evidence is unavailable."
         ),
     }
+    return result | {"events": drift_events(result)}
 
 
 def monitor_local(source: LocalForecastSource, requested: str | None) -> dict:
@@ -122,7 +165,7 @@ def monitor_local(source: LocalForecastSource, requested: str | None) -> dict:
     train_end = source.metadata["split"]["train_end_index_exclusive"]
     recent = frame.iloc[max(train_end, index - THRESHOLDS["recent_hours"] + 1):index + 1]
     issue = frame.at[index, "_timestamp_utc"]
-    features = _feature_drift(frame.iloc[:train_end], recent)
+    features = _feature_drift(seasonal_reference(frame.iloc[:train_end], recent), recent)
     archive_path = source.baselines / "test_predictions.csv"
     errors = []
     if archive_path.is_file() and not recent.empty:

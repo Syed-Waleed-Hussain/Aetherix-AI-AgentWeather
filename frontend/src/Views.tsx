@@ -134,7 +134,7 @@ export function Overview({ run }: { run: Run }) {
             <p className="metric-number">{number(metric, value)} <small>{value == null ? '' : metrics[metric][1]}</small></p>
             {values.length === run.horizon && <Sparkline values={values} color={metrics[metric][3]} />}
           </div>
-          <p className="metric-caption">{metric === 'rain_occurred' ? 'First forecast hour' : value == null ? 'Input unavailable' : metric === 'us_aqi' && run.model_provenance.sources.air_quality_source?.includes('modeled') ? 'Saved modeled AQI' : 'Saved input'}</p>
+          <p className="metric-caption">{metric === 'rain_occurred' ? 'First forecast hour' : value == null ? 'Input unavailable' : run.model_provenance.sources[metric] ? friendly(run.model_provenance.sources[metric]) : metric === 'us_aqi' && run.model_provenance.sources.air_quality_source?.includes('modeled') ? 'Saved modeled AQI' : 'Saved input'}</p>
         </article>
       })}
     </section>
@@ -249,7 +249,7 @@ export function Reports({ run }: { run: Run }) {
     <Heading section="AI WEATHER REPORTS" title="Karachi weather outlook">Read the Weather Report Agent’s saved narrative with its original forecast and alert context.</Heading>
     <article className="panel report-panel" data-enter>
       <div className="panel-head"><div className="report-identity"><span className="report-icon"><FileText size={22} /></span><div><p className="eyebrow">EXECUTIVE OUTLOOK</p><h2>Weather brief</h2></div></div><Badge status={run.statuses.weather_report} /></div>
-      {report ? <><div className="report-meta"><span className="chip">{providerNames[report.provider] ?? 'Provider unavailable'}</span><span>{report.alert_count} recorded alert {report.alert_count === 1 ? 'window' : 'windows'}</span><span>Report timestamps in UTC</span></div>
+      {report ? <><div className="report-meta"><span className="chip">{providerNames[report.provider] ?? 'Provider unavailable'}</span><span>{report.alert_count} recorded alert {report.alert_count === 1 ? 'window' : 'windows'}</span><span>Report timestamps in {report.text.includes('PKT') ? 'Karachi time' : 'UTC'}</span></div>
         <div className="report-text">{report.text.split('\n').filter(Boolean).map((line, index) => <p key={index}>{line}</p>)}</div></> : <Empty>No report has been saved for this run.</Empty>}
     </article>
     <section className="panel" data-enter><div className="panel-head"><div><p className="eyebrow">SIGNAL REVIEW</p><h2>Risk highlights</h2></div><Link className="icon-link-text" to="/dashboard/alerts">Alert center <ArrowUpRight size={15} /></Link></div>

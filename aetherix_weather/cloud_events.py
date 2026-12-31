@@ -3,6 +3,7 @@
 import hashlib
 import json
 from time import sleep
+from .agent_drift import drift_events
 from .quota import reserve
 
 import pandas as pd
@@ -48,13 +49,39 @@ def export_records(raw, features, state):
             "errors": [entry["reason"] for entry in state["errors"] if entry["agent"] == row["agent"]],
         }))
     if state.get("llm_audit"):
-        groups["llm_log"].append(event(request_id, issue, state["llm_audit"]))
+        audit = state["llm_audit"]
+        attempts = audit.get("attempts") or [audit]
+        shared = {key: value for key, value in audit.items() if key not in ("attempts", "rejected_response")}
+        for number, attempt in enumerate(attempts, 1):
+            identity = request_id if len(attempts) == 1 else f"{request_id}|{number}"
+            groups["llm_log"].append(event(identity, attempt.get("called_at_utc", issue), shared | attempt | {
+                "request_id": request_id, "attempt": number,
+                "response": audit.get("response") if attempt.get("status") == "ok" else None,
+            }))
     if state.get("drift"):
-        groups["drift_log"].append(event(request_id, issue, state["drift"]))
+        groups["drift_log"].append(event(request_id, issue, state["drift"] | {
+            "request_id": request_id, "drift_type": "summary"}))
+        for row in drift_events(state["drift"]):
+            identity = f'{request_id}|{row["drift_type"]}|{row["metric"]}|{row.get("horizon", 0)}'
+            groups["drift_log"].append(event(identity, issue, row | {"request_id": request_id}))
     return groups
 
 
-def persist(groups, *, authorized=False, allow_aqicn_storage=False):
+def reviewed_pilot(path):
+    """Only the reviewed local snapshot can supply the one-row pilot."""
+    raw = path.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != "c357f1110cf2b5cda9e60722ae685a6e7896e80ddf6ec813147f16eb561d1597":
+        raise ValueError("Pilot payload changed. Review required.")
+    groups = json.loads(raw)
+    rows = groups["forecast_ledger"]
+    if (set(groups) != set(GROUPS) or len(rows) != 192 or len({r["event_id"] for r in rows}) != 192
+            or any(set(r) != set(COLUMNS) for r in rows) or b"aqicn" in raw.lower()):
+        raise ValueError("Invalid pilot schema or source.")
+    row, = [r for r in rows if r["event_id"].endswith("|temperature_c|1")]
+    return {"forecast_ledger": [row]}
+
+
+def persist(groups, *, authorized=False, allow_aqicn_storage=False, read_counts=None):
     if not authorized:
         raise PermissionError("Hopsworks writes require both execution and confirmation flags.")
     if not allow_aqicn_storage and any('"aqicn"' in item["record_json"]
@@ -96,6 +123,8 @@ def persist(groups, *, authorized=False, allow_aqicn_storage=False):
                 (group["event_timestamp"] >= frame["event_timestamp"].min().floor("s").to_pydatetime())
                 & (group["event_timestamp"] <= frame["event_timestamp"].max().ceil("s").to_pydatetime())
             ).read(dataframe_type="pandas"))
+            if read_counts is not None:
+                read_counts[kind] = int(existing["event_id"].isin(frame["event_id"]).sum()) if not existing.empty else 0
             if verified(frame, existing):
                 break
         else:

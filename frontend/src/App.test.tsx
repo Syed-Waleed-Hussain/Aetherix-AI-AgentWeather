@@ -48,7 +48,10 @@ describe('archived weather workspace', () => {
   it('renders the stored inputs, local time and historical label in read-only mode', async () => {
     open('/dashboard')
     expect(await screen.findByText('HISTORICAL')).toBeVisible()
-    expect(screen.getByText(/11 Nov 2026, 23:00 PKT/)).toBeVisible()
+    expect(screen.getAllByText(/11 Nov 2026, 23:00 PKT/)[0]).toBeVisible()
+    const facts = screen.getByRole('region', { name: 'Data freshness and provenance' })
+    expect(within(facts).getByText('Historical demonstration')).toBeVisible()
+    expect(within(facts).getByText('Expired · fixed archive')).toBeVisible()
     const inputs = screen.getByRole('region', { name: 'Saved inputs and forecast values' })
     expect(within(inputs).getByText('25.1')).toBeVisible()
     expect(within(inputs).getByText('69')).toBeVisible()

@@ -2,23 +2,24 @@
 
 [Vercel dashboard](https://aetherix-ai.vercel.app/) · [Streamlit dashboard](https://aetherix-ai-agentweather-ehmuptrinjmjlnjuhnunin.streamlit.app/)
 
-**Historical demos.** Both public dashboards show the November snapshot. The December forecast ran locally.
+**Live feed built, not yet activated.** The deployed dashboards still show the 11 November archive. This revision adds an hourly public feed. The dashboards switch to it after [activation](DEPLOYMENT_GUIDE.md#public-live-feed) and label every forecast fresh, stale or historical.
 
 [Submission checklist](docs/FINAL_SUBMISSION_CHECKLIST.md) | [Technical report](FINAL_PROJECT_REPORT.md) · [Verification and limitations](FINAL_VERIFICATION.md) · [GitHub Actions](https://github.com/Syed-Waleed-Hussain/Aetherix-AI-AgentWeather/actions)
 
 AETHERIX forecasts the next 24 hours for Karachi. Each hour includes temperature, humidity, precipitation amount, rain probability, wind speed, wind direction, UV index and US AQI. Four LangGraph agents share forecasts, issue rule-based alerts for three audiences, write a weather report and check drift.
 
-## What reviewers can verify on 25 December 2026
+## Status on 31 December 2026
 
 | Evidence | Result |
 |---|---|
 | Public dashboards | Both display the historical issue from 11 November 2026 at 18:00 UTC. Streamlit may need a wake-up. Neither dashboard receives the latest local run. |
-| Local forecast | **25 December, 10:00 UTC (15:00 PKT)**. All four agents returned `ok` and produced 192 predictions across eight outputs and 24 horizons. All issue-hour inputs were labeled Open-Meteo modeled estimates. |
-| Live providers | OpenWeather passed a separate live check. AQICN Karachi station 11790 last reported on 4 March 2025. The freshness check rejected that reading. |
+| Local forecast | **31 December, 11:00 UTC (16:00 PKT)**. All four agents returned `ok` and produced 192 predictions across eight outputs and 24 horizons. Temperature, humidity and wind inputs came from OpenWeather. AQI, PM2.5, UV and precipitation were Open-Meteo modeled estimates. |
+| News report | A live Groq call wrote the report. Every figure is checked against the forecast before it is accepted. |
+| Live providers | OpenWeather passed a live check. AQICN Karachi station 11790 last reported on 4 March 2025. The freshness check rejected that reading. |
 | Hopsworks | 24 historical rows verified in `aetherix_hourly_weather_features` v1. A sanitized one-record pilot is staged locally and blocked pending confirmation of Free-plan allowances. |
-| Automation | GitHub-hosted hourly and daily jobs are configured but not operational. The audited schedules were skipped. |
+| Automation | The Hopsworks hourly and daily jobs are configured but gated off, so their schedules are skipped. The public-feed job needs no Hopsworks access and is also off until enabled. |
 
-The React frontend uses Three.js and GSAP. It can read the bundled snapshot or connect to the local FastAPI service. Streamlit provides a second view. SQLite stores the local forecast ledger and agent decisions. The public snapshot works without provider credentials or private model files.
+The React frontend uses Three.js and GSAP. It reads the public feed, connects to the local FastAPI service, or falls back to the bundled archive. Streamlit provides a second view. SQLite stores the local forecast ledger and agent decisions. The public snapshot works without provider credentials or private model files.
 
 ## Start locally
 
@@ -63,8 +64,14 @@ Keep `OPENWEATHER_API_KEY` and `AQICN_API_TOKEN` in the ignored root `.env` or p
 .\.venv\Scripts\python.exe -m scripts.run_pipeline hourly --allow-open-meteo-modeled --db outputs/local-review/ledger.sqlite3 --out outputs/local-review
 ```
 
-Inspect `outputs/local-review/last-hourly.json` for the issue time, coverage gaps, provider failures and field provenance. Omit `--allow-open-meteo-modeled` to require provider observations. Missing UV or historical lags can leave gaps. Optional Groq section ordering requires `GROQ_API_KEY`, `GROQ_MODEL` and `--groq-free`. A template supplies the weather facts.
+Inspect `outputs/local-review/last-hourly.json` for the issue time, coverage gaps, provider failures and field provenance. Omit `--allow-open-meteo-modeled` to require provider observations. Missing UV or historical lags can leave gaps. The Groq news report requires `GROQ_API_KEY`, `GROQ_MODEL` and `--groq-free`. If the model is retired, the agent retries with `openai/gpt-oss-20b`. If a call fails or a figure cannot be traced to the forecast, a template report is used and the failure is logged.
+
+Build the sanitized public feed from that run without publishing it:
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.public_feed --db outputs/local-review/ledger.sqlite3 --out outputs/local-review/latest.json
+```
 
 [OpenWeather](https://openweathermap.org/current) · [AQICN data terms](https://aqicn.org/api/) · [Open-Meteo](https://open-meteo.com/en/docs)
 
-The [deployment guide](DEPLOYMENT_GUIDE.md) and [earlier audit](docs/10PEARLS_COMPLIANCE_AUDIT.md) provide setup history. Use the [25 December verification record](FINAL_VERIFICATION.md) for current operational status.
+The [deployment guide](DEPLOYMENT_GUIDE.md) and [earlier audit](docs/10PEARLS_COMPLIANCE_AUDIT.md) provide setup history. Use the [31 December verification record](FINAL_VERIFICATION.md) for current operational status.

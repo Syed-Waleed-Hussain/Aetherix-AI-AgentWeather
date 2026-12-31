@@ -1,9 +1,12 @@
-"""Threshold alerts and a grounded report built entirely from graph state."""
+"""Threshold alerts and a news-style report grounded entirely in graph state."""
 
 from collections import defaultdict
 from collections.abc import Callable
+from datetime import datetime, timezone
+import json
 import math
 import os
+import re
 from time import perf_counter, sleep
 
 import pandas as pd
@@ -139,79 +142,198 @@ def calculate_alerts(predictions: list[dict], thresholds: dict, audience: str) -
                 "end_utc_exclusive": end, "metric": metric, "threshold": threshold,
                 "unit": row["unit"], "peak": value, "audience": audience,
                 "explanation": f"{label} meets the {threshold:g} {row['unit']} alert threshold.",
-                "precaution": PRECAUTIONS[kind][audience_index], "models": [row["model"]],
+                "precaution": PRECAUTIONS[kind][audience_index],
+                "precautions": dict(zip(AUDIENCES, PRECAUTIONS[kind])), "models": [row["model"]],
             })
     return sorted(alerts, key=lambda alert: (alert["start_utc"], alert["type"]))
+
+
+# Used when the configured model has been retired by the provider.
+DEFAULT_GROQ_MODEL = "openai/gpt-oss-20b"
+AUDIENCE_LABELS = {"general": "General public", "outdoor_workers": "Outdoor workers",
+                   "sensitive_groups": "Children and sensitive groups"}
+FAILURES = {"groq_configuration_missing", "groq_rate_limited", "groq_http_error", "groq_network_error",
+            "groq_invalid_response", "groq_model_unavailable", "groq_ungrounded_response"}
+COMPASS = ("north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west")
+AQI_BANDS = ((50, "good"), (100, "moderate"), (150, "unhealthy for sensitive groups"),
+             (200, "unhealthy"), (300, "very unhealthy"))
 
 
 class ProviderError(Exception):
     """Fixed category for a provider error, safe for the decision log."""
 
+    def __init__(self, category, attempts=()):
+        super().__init__(category)
+        self.attempts = list(attempts)
 
-def layout_prompt(has_alerts: bool) -> str:
-    return ("Choose the report section order. Reply exactly alerts_first or conditions_first. "
-            f"Active forecast alerts exist: {has_alerts}.")
+
+class Narrative(str):
+    """Provider text together with its per-request call log."""
+
+    attempts: list = []
 
 
-def groq_report_layout(has_alerts: bool) -> str:
+def _now() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+def karachi_time(value: str) -> str:
+    return pd.Timestamp(value).tz_convert("Asia/Karachi").strftime("%H:%M PKT, %d %b %Y")
+
+
+def report_facts(state: dict) -> dict:
+    """Rounded values the narrative may use. Nothing outside this object may be quoted."""
+    grouped = defaultdict(list)
+    for row in state["predictions"]:
+        grouped[row["metric"]].append(row)
+    outlook = {}
+    for metric, rows in grouped.items():
+        if metric == "wind_direction_degrees":
+            first = min(rows, key=lambda row: row["horizon"])["value"]
+            outlook["wind_from"] = COMPASS[round(first / 45) % 8]
+            continue
+        scale = 100 if metric == "rain_occurred" else 1
+        low, high = (pick(rows, key=lambda row: row["value"]) for pick in (min, max))
+        outlook[metric] = {"low": round(low["value"] * scale, 1), "low_at": karachi_time(low["valid_at_utc"]),
+                           "high": round(high["value"] * scale, 1), "high_at": karachi_time(high["valid_at_utc"]),
+                           "unit": "%" if metric == "rain_occurred" else rows[0]["unit"]}
+    if "us_aqi" in outlook:
+        outlook["us_aqi"]["category_at_high"] = aqi_band(outlook["us_aqi"]["high"])
+    return {
+        "city": state["city"].title(), "issued": karachi_time(state["issue_utc"]),
+        "horizon_hours": state["horizon"], "outlook": outlook,
+        "alerts": [{"hazard": ALERT_LABELS[row["type"]], "severity": row["severity"],
+                    "from": karachi_time(row["start_utc"]), "until": karachi_time(row["end_utc_exclusive"]),
+                    "peak": round(row["peak"] * (100 if row["metric"] == "rain_occurred" else 1), 1)}
+                   for row in state["alerts"]],
+    }
+
+
+def aqi_band(value: float) -> str:
+    return next((name for limit, name in AQI_BANDS if value <= limit), "hazardous")
+
+
+def news_prompt(facts: dict) -> str:
+    # A flat series has no meaningful peak time, so the writer only sees its value.
+    outlook = {metric: {key: row[key] for key in row if key not in ("low", "low_at", "high_at")}
+               | {"same_all_hours": True}
+               if isinstance(row, dict) and row["low"] == row["high"] else row
+               for metric, row in facts["outlook"].items()}
+    facts = facts | {"outlook": outlook}
+    return (
+        "You are a weather news writer. Write one short local news report of 70 to 120 words in plain English "
+        "prose, using only the forecast facts in the JSON below. Copy numbers and 24-hour PKT times exactly. "
+        "Do not add numbers, places, causes, comparisons or advice that are not in the facts. "
+        "Mention every listed alert. If the alerts list is empty, say no alert thresholds are reached. "
+        "No headings, lists, markdown or links.\nFACTS: " + json.dumps(facts, ensure_ascii=False, sort_keys=True)
+    )
+
+
+def _numbers(text: str) -> list[float]:
+    return [float(item) for item in re.findall(r"\d+(?:\.\d+)?", text)]
+
+
+def grounded(text, facts: dict) -> bool:
+    """Accept prose only when each figure and unit can be traced to the supplied facts."""
+    if not isinstance(text, str) or not 80 <= len(text) <= 1600 or re.search(r"https?:|www\.|[*#|<>`{}]", text):
+        return False
+
+    def allowed(values):
+        return {variant for value in values for variant in (value, float(round(value)))}
+
+    if not set(_numbers(text)) <= allowed(_numbers(json.dumps(facts))):
+        return False
+    outlook = facts["outlook"]
+    for unit, metrics in ((r"°\s?C", ("temperature_c",)), ("km/h", ("wind_speed_kmh",)), (r"mm\b", ("precipitation_mm",)),
+                          (r"(?:%|percent)", ("relative_humidity_percent", "rain_occurred"))):
+        values = allowed(outlook[name][key] for name in metrics if name in outlook for key in ("low", "high"))
+        if not {float(item) for item in re.findall(r"(\d+(?:\.\d+)?)\s?" + unit, text)} <= values:
+            return False
+    return bool(facts["alerts"]) or not re.search(
+        r"\b(warnings?|danger\w*|hazardous|severe|emergency|evacuat\w*|storms?|flood\w*)\b", text, re.I)
+
+
+def groq_news_report(prompt: str) -> str:
     key = os.environ.get("GROQ_API_KEY")
-    model = os.environ.get("GROQ_MODEL")
-    if not key or not model:
+    configured = os.environ.get("GROQ_MODEL")
+    if not key or not configured:
         raise ProviderError("groq_configuration_missing")
-    try:
-        for attempt in range(2):
-            try:
-                response = requests.post(
-                    "https://api.groq.com/openai/v1/chat/completions",
-                    headers={"Authorization": f"Bearer {key}"},
-                    json={
-                        "model": model, "max_completion_tokens": 12,
-                        "messages": [{"role": "user", "content": layout_prompt(has_alerts)}],
-                    },
-                    timeout=(3, 5),
-                    allow_redirects=False,
-                )
-            except (requests.ConnectTimeout, requests.ConnectionError):
-                if attempt:
-                    raise
+    attempts = []
+
+    def call(model):
+        started, called, failure, text = perf_counter(), _now(), None, None
+        try:
+            response = requests.post(
+                "https://api.groq.com/openai/v1/chat/completions",
+                headers={"Authorization": f"Bearer {key}"},
+                json={
+                    "model": model, "max_completion_tokens": 1200, "temperature": 0.2,
+                    "messages": [{"role": "user", "content": prompt}],
+                    **({"reasoning_effort": "low"} if model.startswith("openai/gpt-oss") else {}),
+                },
+                timeout=(3, 20),
+                allow_redirects=False,
+            )
+            if response.status_code == 429:
+                failure = "groq_rate_limited"
+            elif response.status_code == 404:
+                failure = "groq_model_unavailable"
+            elif response.status_code != 200:
+                failure = "groq_http_error"
             else:
-                if response.status_code not in {502, 503, 504} or attempt:
-                    break
-            sleep(0.5)
-        if response.status_code == 429:
-            raise ProviderError("groq_rate_limited")
-        if response.status_code != 200:
-            raise ProviderError("groq_http_error")
-        return response.json()["choices"][0]["message"]["content"].strip()
-    except requests.RequestException:
-        raise ProviderError("groq_network_error") from None
-    except (ValueError, KeyError, TypeError, IndexError, AttributeError):
-        raise ProviderError("groq_invalid_response") from None
+                text = response.json()["choices"][0]["message"]["content"].strip()
+            retry = response.status_code in {502, 503, 504}
+        except requests.RequestException as exc:
+            failure, retry = "groq_network_error", isinstance(exc, requests.ConnectionError)
+        except (ValueError, KeyError, TypeError, IndexError, AttributeError):
+            failure, retry = "groq_invalid_response", False
+        attempts.append({"called_at_utc": called, "model": model, "status": "failed" if failure else "ok",
+                         "failure": failure, "latency_ms": round((perf_counter() - started) * 1000, 2)})
+        return text, failure, retry
+
+    text, failure, retry = call(configured)
+    if failure == "groq_model_unavailable" and configured != DEFAULT_GROQ_MODEL:
+        text, failure, retry = call(DEFAULT_GROQ_MODEL)
+    if failure and retry:
+        sleep(0.5)
+        text, failure, _ = call(attempts[-1]["model"])
+    if failure:
+        raise ProviderError(failure, attempts)
+    result = Narrative(text)
+    result.attempts = attempts
+    return result
+
+
+def template_narrative(facts: dict) -> str:
+    """Deterministic news copy used without a provider and whenever a provider fails."""
+    outlook, alerts, city = facts["outlook"], facts["alerts"], facts["city"]
+    sentences = []
+    if alerts:
+        first = min(alerts, key=lambda row: row["severity"] != "high")
+        sentences.append(f"{first['severity'].capitalize()} {first['hazard']} leads the {city} outlook, "
+                         f"with the alert window opening at {first['from']}.")
+    if row := outlook.get("temperature_c"):
+        sentences.append(f"{city} temperatures are projected to range from {row['low']:.1f} °C at {row['low_at']} "
+                         f"to {row['high']:.1f} °C at {row['high_at']}.")
+    if row := outlook.get("precipitation_mm"):
+        chance = outlook.get("rain_occurred")
+        odds = f" The highest hourly chance of rain is {chance['high']:.1f} %." if chance else ""
+        sentences.append((f"The wettest hour could bring {row['high']:.1f} mm." if row["high"] > 0
+                          else "No measurable hourly rain is predicted.") + odds)
+    if row := outlook.get("wind_speed_kmh"):
+        origin = f", starting from the {outlook['wind_from']}" if "wind_from" in outlook else ""
+        sentences.append(f"Winds peak near {row['high']:.1f} km/h{origin}.")
+    if row := outlook.get("us_aqi"):
+        sentences.append(f"Air quality peaks at a US AQI of {row['high']:.0f}, rated {row['category_at_high']}.")
+    if row := outlook.get("uv_index"):
+        sentences.append(f"The UV index reaches {row['high']:.1f} at {row['high_at']}.")
+    return " ".join(sentences) or f"The {city} outlook covers the available weather and air-quality signals."
 
 
 def build_report(
-    state: dict, provider: Callable[[bool], str] | None = None
+    state: dict, provider: Callable[[str], str] | None = None
 ) -> tuple[dict, str | None]:
     forecasts, alerts = state["predictions"], state["alerts"]
-    layout = "alerts_first" if alerts else "conditions_first"
-    provider_status, failure = "template", None
-    audit = {}
-    if provider is not None and forecasts:
-        started = perf_counter()
-        audit = {"provider": "groq", "prompt": layout_prompt(bool(alerts)), "response": None}
-        try:
-            chosen = provider(bool(alerts))
-            if chosen not in ("alerts_first", "conditions_first"):
-                raise ProviderError("groq_invalid_response")
-            layout, provider_status = chosen, "groq_layout"
-            audit["response"] = chosen
-        except Exception as exc:
-            allowed = {"groq_configuration_missing", "groq_rate_limited", "groq_http_error",
-                       "groq_network_error", "groq_invalid_response"}
-            failure = str(exc) if isinstance(exc, ProviderError) and str(exc) in allowed else "groq_failure"
-            provider_status = "template_fallback"
-        audit.update(latency_ms=round((perf_counter() - started) * 1000, 2), failure=failure)
-
     mode = {"synthetic": "Synthetic demonstration", "current": "Current model outlook",
             "local": "Forecast from a local historical snapshot"}[state["mode"]]
     if state.get("model_provenance", {}).get("mode") == "current_modeled_inputs":
@@ -219,7 +341,34 @@ def build_report(
     header = f"{state['city'].title()} — {mode}"
     if not forecasts:
         return {"text": f"{header}\nForecast unavailable. Alert coverage is incomplete.",
-                "provider": provider_status, "metrics": [], "alert_count": len(alerts)}, failure
+                "provider": "template", "metrics": [], "alert_count": len(alerts)}, None
+
+    facts = report_facts(state)
+    narrative, provider_status, failure, audit = template_narrative(facts), "template", None, {}
+    if provider is not None:
+        prompt = news_prompt(facts)
+        started, attempts = perf_counter(), []
+        audit = {"provider": "groq", "called_at_utc": _now(), "prompt": prompt, "response": None}
+        try:
+            answer = provider(prompt)
+            attempts = getattr(answer, "attempts", [])
+            text = str(answer or "").translate({0x202F: " ", 0xA0: " ", 0x2011: "-"})
+            text = "\n".join(line.strip() for line in text.splitlines() if line.strip())
+            if not grounded(text, facts):
+                audit["rejected_response"] = text[:2000]
+                raise ProviderError("groq_ungrounded_response", attempts)
+            narrative, provider_status, audit["response"] = text, "groq_report", text
+        except Exception as exc:
+            failure = str(exc) if isinstance(exc, ProviderError) and str(exc) in FAILURES else "groq_failure"
+            attempts = getattr(exc, "attempts", [])
+            provider_status = "template_fallback"
+        if failure == "groq_ungrounded_response" and attempts:
+            attempts = [*attempts[:-1], attempts[-1] | {"status": "failed", "failure": failure}]
+        audit.update(status="failed" if failure else "ok", failure=failure, attempts=attempts,
+                     latency_ms=round((perf_counter() - started) * 1000, 2))
+        if attempts:
+            audit["model"] = attempts[-1]["model"]
+
     grouped = defaultdict(list)
     for row in forecasts:
         grouped[row["metric"]].append(row)
@@ -230,36 +379,26 @@ def build_report(
         if name == "wind_direction_degrees":
             current = rows[0]
             metrics.append({"metric": name, "first": current})
-            conditions.append(f"{LABELS[name]} starts at {current['value']:.2f}° at {current['valid_at_utc']}.")
+            conditions.append(f"{LABELS[name]} starts at {current['value']:.0f}° at "
+                              f"{karachi_time(current['valid_at_utc'])}.")
             continue
         metrics.append({"metric": name, "minimum": low["value"], "maximum": high["value"],
                         "peak_at_utc": high["valid_at_utc"], "unit": high["unit"]})
-        conditions.append(
-            f"{LABELS[name]} {low['value']:.2f}–{high['value']:.2f} {high['unit']}. "
-            f"Peak at {high['valid_at_utc']}."
-        )
+        span = (f"{low['value'] * 100:.1f}–{high['value'] * 100:.1f} %" if name == "rain_occurred"
+                else f"{low['value']:.2f}–{high['value']:.2f} {high['unit']}")
+        peak = f" Peak at {karachi_time(high['valid_at_utc'])}." if high["value"] > low["value"] else ""
+        conditions.append(f"{LABELS[name]} {span}.{peak}")
     gaps = len(state["coverage_gaps"])
-    priority = sorted(alerts, key=lambda item: (item["severity"] != "high", item["start_utc"]))
     highlights = [
-        f"{item['severity'].title()} {ALERT_LABELS[item['type']]} alert "
-        f"from {item['start_utc']} until {item['end_utc_exclusive']}. {item['precaution']}"
-        for item in priority
+        f"{item['severity'].title()} {ALERT_LABELS[item['type']]} alert from {karachi_time(item['start_utc'])} "
+        f"until {karachi_time(item['end_utc_exclusive'])}. "
+        + " ".join(f"{AUDIENCE_LABELS[key]}: {text}" for key, text in item["precautions"].items())
+        for item in sorted(alerts, key=lambda item: (item["severity"] != "high", item["start_utc"]))
     ] or ["No alert threshold was reached by the available predictions."]
     if gaps:
         highlights.append(f"{gaps} forecast values are unavailable. Alerts cover available predictions only.")
-    if priority:
-        leading = priority[0]
-        lead = (f"{ALERT_LABELS[leading['type']].capitalize()} leads the Karachi outlook, "
-                f"with a predicted peak of {leading['peak']:.2f} {leading['unit']}.")
-    elif "temperature_c" in grouped:
-        temperatures = [row["value"] for row in grouped["temperature_c"]]
-        lead = f"Karachi temperatures are projected to range from {min(temperatures):.1f} to {max(temperatures):.1f} °C."
-    else:
-        lead = f"The Karachi outlook covers {len(grouped)} available weather and air-quality signals."
-    parts = [highlights, conditions] if layout == "alerts_first" else [conditions, highlights]
-    report = {
-        "text": "\n".join([header, f"Issue {state['issue_utc']} | {state['horizon']} hours", lead, *parts[0], *parts[1]]),
-        "metrics": metrics, "alert_count": len(alerts), "provider": provider_status,
-        "llm_audit": audit,
-    }
-    return report, failure
+    issued = f"Issued {facts['issued']} | {state['horizon']} hours"
+    return {
+        "text": "\n".join([header, issued, narrative, *highlights, *conditions]),
+        "metrics": metrics, "alert_count": len(alerts), "provider": provider_status, "llm_audit": audit,
+    }, failure

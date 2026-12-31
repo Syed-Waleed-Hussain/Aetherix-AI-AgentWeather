@@ -9,12 +9,13 @@ import requests
 
 from aetherix_weather.agent_drift import _feature_drift, _forecast_error_checks, drift_result
 from aetherix_weather.agent_forecast import InputError, LocalForecastSource, prediction, utc_hour
-from aetherix_weather.agent_reporting import calculate_alerts, groq_report_layout, validated_thresholds
+from aetherix_weather.agent_reporting import calculate_alerts, groq_news_report, validated_thresholds
 from aetherix_weather.agent_workflow import DecisionStore, NODES, build_graph, run_workflow
 from aetherix_weather.model_registry import feature_schema_hash
 from scripts import run_agents
 
 ISSUE = pd.Timestamp("2026-01-01T00:00:00Z")
+NARRATIVE = "Karachi holds steady at 20.0 °C in the first forecast hour, and no alert thresholds are reached in this outlook."
 
 
 def test_real_graph_runs_four_nodes_and_persists_replay(tmp_path, monkeypatch):
@@ -124,15 +125,15 @@ def test_failed_forecast_and_drift_record_safe_errors(tmp_path, monkeypatch):
     assert "secret-in-upstream-error" not in json.dumps(store.replay(state["request_id"]))
 
 
-@pytest.mark.parametrize("provider_result", ["conditions_first", "Fabricated 999°C", None])
-def test_report_provider_can_only_choose_layout(tmp_path, monkeypatch, provider_result):
+@pytest.mark.parametrize("provider_result", [NARRATIVE, "Fabricated 999°C " * 8, None])
+def test_report_provider_cannot_change_facts(tmp_path, monkeypatch, provider_result):
     source = _local_source(tmp_path)
     forecast = source.forecast
     monkeypatch.setattr(LocalForecastSource, "forecast", lambda *_: forecast(None, 1))
     monkeypatch.setattr("aetherix_weather.agent_workflow.monitor_local",
                         lambda *_: drift_result([], [], ISSUE.isoformat()))
 
-    def provider(_has_alerts):
+    def provider(_prompt):
         if provider_result is None:
             raise requests.Timeout("provider-secret")
         return provider_result
@@ -140,10 +141,10 @@ def test_report_provider_can_only_choose_layout(tmp_path, monkeypatch, provider_
     store = DecisionStore(tmp_path / "decisions.sqlite3")
     state = run_workflow(tmp_path, store, horizon=1, provider=provider)
     assert "20.00" in state["report"]["text"]
-    logs = json.dumps(store.replay(state["request_id"]))
-    assert all(word not in logs for word in ("provider-secret", "Fabricated 999"))
-    if provider_result == "conditions_first":
-        assert state["report"]["provider"] == "groq_layout"
+    assert "provider-secret" not in json.dumps(store.replay(state["request_id"]))
+    assert "Fabricated 999" not in state["report"]["text"]
+    if provider_result == NARRATIVE:
+        assert state["report"]["provider"] == "groq_report"
     else:
         assert state["report"]["provider"] == "template_fallback"
         assert state["statuses"]["weather_report"] == "degraded"
@@ -163,7 +164,7 @@ def test_rate_limit_never_logs_provider_body(tmp_path, monkeypatch):
     response._content = b"untrusted-provider-body"
     monkeypatch.setattr(requests, "post", lambda *_args, **_kwargs: response)
     store = DecisionStore(tmp_path / "decisions.sqlite3")
-    state = run_workflow(tmp_path, store, horizon=1, provider=groq_report_layout)
+    state = run_workflow(tmp_path, store, horizon=1, provider=groq_news_report)
     assert state["errors"] == [{"agent": "weather_report", "reason": "groq_rate_limited"}]
     logs = json.dumps(store.replay(state["request_id"]))
     assert "test-secret-value" not in logs

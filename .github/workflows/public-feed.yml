@@ -1,0 +1,113 @@
+name: Public forecast feed
+
+# Free-tier path: public-repository runner, no Hopsworks operations and no paid services.
+# Runs the real pipeline and publishes sanitized JSON to the data-only live-data branch.
+on:
+  schedule:
+    # GitHub delays or drops busy schedules, so try twice and skip an hour that is already published.
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: aetherix-public-feed
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main' && vars.AETHERIX_ENABLE_PUBLIC_FEED == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    env:
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      AETHERIX_BASELINE_SHA256: ${{ vars.AETHERIX_BASELINE_SHA256 || '2d5223f332f4e38d493fec215c510cde36f0f298eb5333fdf5f14f675eb702d7' }}
+    steps:
+      - name: Skip an hour that is already published
+        id: gate
+        env:
+          FEED: https://raw.githubusercontent.com/${{ github.repository }}/live-data/latest.json
+        run: |
+          published=$(curl -fsS --max-time 20 "$FEED" | jq -r '.run.issue_utc[0:13]' || true)
+          if [[ "$published" == "$(date -u +%Y-%m-%dT%H)" ]]; then
+            echo 'due=false' >> "$GITHUB_OUTPUT"
+          else
+            echo 'due=true' >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.gate.outputs.due == 'true'
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        if: steps.gate.outputs.due == 'true'
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Install inference dependencies
+        if: steps.gate.outputs.due == 'true'
+        run: python -m pip install -r requirements.txt
+      - name: Install the pinned model bundle
+        if: steps.gate.outputs.due == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download model-baseline --repo "$GITHUB_REPOSITORY" --pattern baseline.zip --dir outputs
+          python -m scripts.managed_state install
+      - name: Restore the rolling run ledger
+        if: steps.gate.outputs.due == 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: outputs/agents/decisions.sqlite3
+          key: feed-ledger-${{ github.run_id }}
+          restore-keys: feed-ledger-
+      - name: Collect data and run the four agents
+        if: steps.gate.outputs.due == 'true'
+        env:
+          OPENWEATHER_API_KEY: ${{ secrets.OPENWEATHER_API_KEY }}
+          AETHERIX_GROQ: ${{ vars.AETHERIX_ALLOW_FREE_GROQ }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GROQ_MODEL: ${{ vars.GROQ_MODEL || 'openai/gpt-oss-20b' }}
+        run: |
+          flags=(--allow-open-meteo-modeled)
+          if [[ "$AETHERIX_GROQ" == 1 ]]; then flags+=(--groq-free); fi
+          python -m scripts.run_pipeline hourly "${flags[@]}"
+          python -m scripts.run_pipeline report
+          python -m scripts.public_feed --trim
+      - name: Raise drift warnings for the team
+        if: steps.gate.outputs.due == 'true'
+        run: python -m scripts.notify_drift
+      - name: Publish to the data-only branch
+        if: steps.gate.outputs.due == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh auth setup-git
+          git init --quiet --initial-branch=live-data feed
+          cd feed
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          if git ls-remote --exit-code origin refs/heads/live-data > /dev/null; then
+            git fetch --quiet --depth 1 origin live-data
+            git reset --quiet --hard FETCH_HEAD
+          fi
+          mkdir -p frontend
+          cp ../outputs/public-feed/latest.json latest.json
+          # Stop Vercel from building a deployment for each data commit.
+          echo '{"git":{"deploymentEnabled":false}}' | tee vercel.json > frontend/vercel.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add latest.json vercel.json frontend/vercel.json
+          git commit --quiet -m "data: forecast issued $(jq -r .run.issue_utc latest.json)"
+          git push --quiet origin live-data
+      - name: Keep the rolling run ledger
+        if: steps.gate.outputs.due == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: outputs/agents/decisions.sqlite3
+          key: feed-ledger-${{ github.run_id }}
+      - name: Report pipeline failure
+        if: failure()
+        run: echo 'The previous feed stays published and the dashboards mark it stale.' >> "$GITHUB_STEP_SUMMARY"
