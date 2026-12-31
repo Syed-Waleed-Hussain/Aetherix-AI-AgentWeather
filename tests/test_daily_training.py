@@ -54,8 +54,11 @@ def test_model_is_replaced_only_when_it_beats_the_live_one_on_unseen_hours():
 
 def test_dry_weeks_cannot_replace_a_rain_model():
     X = pd.DataFrame({"a": np.zeros(4000)})
-    report, estimator = train_daily.evaluate_scope("rain_occurred", 1, X, np.zeros(4000), None)
-    assert report["status"] == "insufficient_wet_and_dry_hours" and estimator is None
+    few = np.zeros(4000)
+    few[::60] = 1  # About five rainy hours in each two-week window.
+    for rain in (np.zeros(4000), few):
+        report, estimator = train_daily.evaluate_scope("rain_occurred", 1, X, rain, None)
+        assert report["status"] == "insufficient_wet_and_dry_hours" and estimator is None
 
 
 def test_recent_hours_continue_the_history_and_stop_at_the_first_incomplete_hour():

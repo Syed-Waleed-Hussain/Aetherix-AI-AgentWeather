@@ -28,6 +28,7 @@ from aetherix_weather.training_hours import append_recent, baseline_hours, featu
 ROOT = Path(__file__).resolve().parents[1]
 WINDOW = 14 * 24
 MIN_IMPROVEMENT = 0.02  # Smaller gains are usually noise on a two-week window.
+MIN_WET_HOURS = 24  # A few rainy hours cannot show that a rain model is better.
 
 
 def series(frame, metric):
@@ -62,7 +63,8 @@ def evaluate_scope(metric, horizon, X, values, incumbent):
     report = {"metric": metric, "horizon": horizon, "selection_metric": score, "train": len(train),
               "selection_rows": len(choose), "validation": len(decide)}
     if metric in ("precipitation_mm", "rain_occurred") and any(
-            len(np.unique(target[index] > 0)) < 2 for index in (train, choose, decide)):
+            min((target[index] > 0).sum(), (target[index] == 0).sum()) < MIN_WET_HOURS
+            for index in (train, choose, decide)):
         return report | {"status": "insufficient_wet_and_dry_hours"}, None
 
     def loss(prediction, index):
