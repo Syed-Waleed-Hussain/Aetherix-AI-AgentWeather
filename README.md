@@ -44,7 +44,7 @@ Karachi's temperature changes little from one day to the next, so the simple bas
 
 | Job | Where it runs | What it does |
 |---|---|---|
-| Forecast feed | GitHub, hourly | Collects data, runs the four agents and updates both dashboards |
+| Forecast feed | GitHub, hourly | Collects data, runs the four agents and updates both dashboards. Opens a GitHub issue when it finds drift |
 | Training | GitHub, daily and when forecasts drift | Retrains all 192 metric and hour combinations on the newest data |
 | Hopsworks | My computer, hourly and daily scheduled tasks | Stores each run, keeps the training history and registers the models |
 
@@ -63,7 +63,7 @@ Before every upload they check that the project is still on the free plan and st
 
 - **Air quality is modeled.** The only Karachi station AQICN offers last reported in March 2025. The pipeline rejects it and uses Open-Meteo estimates, which the dashboards label.
 - **The weather training history is from Open-Meteo.** OpenWeather charges for past weather, and AQICN has no current Karachi station. OpenWeather's past air pollution data is free, so a separate PM2.5 model is trained on 17,899 hours of it. That model beats the baseline 1 and 6 hours ahead, is level at 12 and is worse at 24, so the dashboards do not use it.
-- **Hourly runs can be late.** GitHub delays or skips scheduled jobs. The dashboards show the age of the forecast and mark it stale after 2 hours.
+- **Hourly runs can be late.** GitHub skips many scheduled jobs, so a separate timer job starts the feed about once an hour. The dashboards show the age of the forecast and mark it stale after 2 hours.
 - **Rain amount is hard to predict.** The 24-hour forecast scores worse than always guessing the average (R² of -0.51). Rain probability does better.
 - **High humidity is missed.** The 24-hour forecast caught none of the 211 test hours at 90% or above.
 - **Hopsworks is updated only while my computer is on.** Seven model packages are registered there. The temperature, UV, wind direction and daily refresh packages wait for the daily upload limit.

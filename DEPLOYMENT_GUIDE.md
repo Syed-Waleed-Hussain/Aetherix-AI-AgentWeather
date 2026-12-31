@@ -16,6 +16,8 @@ Activate it after the reviewed revision is on `main`:
 4. Set the repository variable `AETHERIX_ENABLE_PUBLIC_FEED=1`.
 5. Run **Public forecast feed** once from the Actions tab. Confirm that `live-data/latest.json` exists and that both dashboards show **Live pipeline forecast**.
 
+GitHub skips many scheduled runs, so [Hourly feed timer](.github/workflows/feed-timer.yml) also starts the feed. Create an environment named `feed-hourly` with a 59 minute wait timer, then run the workflow once. Each run waits without using a runner, starts the feed and starts the next timer.
+
 To stop it, clear `AETHERIX_ENABLE_PUBLIC_FEED`. The dashboards then move to stale and expired labels without further changes. GitHub can delay or drop scheduled runs, so the job tries every ten minutes and skips an hour that is already published. GitHub also disables schedules after 60 days without repository activity.
 
 `VITE_FEED_URL` (React build) and `AETHERIX_FEED_URL` (Streamlit) override the feed address. Set either to `off` to show only the archive.
