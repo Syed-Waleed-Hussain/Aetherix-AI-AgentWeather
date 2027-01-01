@@ -16,8 +16,8 @@ it('shows the real archive and disables execution if the configured API is unrea
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   render(<QueryClientProvider client={client}><MemoryRouter initialEntries={['/agents']}><Dashboard /></MemoryRouter></QueryClientProvider>)
   expect(await screen.findByText(/local API unavailable/i)).toBeVisible()
-  expect(screen.getByText('HISTORICAL')).toBeVisible()
-  expect(screen.getByRole('button', { name: 'Run forecast' })).toBeDisabled()
+  expect(screen.getByText('Historical')).toBeVisible()
+  expect(screen.queryByRole('button', { name: /run.*forecast/i })).not.toBeInTheDocument()
   fireEvent.click(screen.getByRole('button', { name: 'Reconnect' }))
   expect(fetch).toHaveBeenCalledTimes(2)
 })
@@ -27,7 +27,7 @@ it('falls back to the archive when the workspace response is malformed', async (
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   render(<QueryClientProvider client={client}><MemoryRouter initialEntries={['/agents']}><Dashboard /></MemoryRouter></QueryClientProvider>)
   expect(await screen.findByText(/local API unavailable/i)).toBeVisible()
-  expect(screen.getByText('HISTORICAL')).toBeVisible()
+  expect(screen.getByText('Historical')).toBeVisible()
 })
 
 it('exposes failed Groq calls with sanitized timing in agent operations', () => {

@@ -51,9 +51,12 @@ export function useFeed(enabled = true) {
 }
 
 export const statusLabels: Record<Run['data_status'], string> = {
-  historical: 'HISTORICAL', synthetic: 'SYNTHETIC', unavailable: 'UNAVAILABLE', current: 'LIVE',
-  modeled_inputs: 'LIVE · MODELED INPUTS', stale_current: 'STALE', archived_current: 'ARCHIVED',
+  historical: 'Historical', synthetic: 'Synthetic', unavailable: 'Unavailable', current: 'Live',
+  modeled_inputs: 'Live', stale_current: 'Stale', archived_current: 'Archived',
 }
+
+const sourceNames: Record<string, string> = { openweather: 'OpenWeather', open_meteo_modeled: 'Open-Meteo model estimate' }
+export function sourceName(value?: string) { return value ? sourceNames[value] ?? friendly(value) : 'Saved input' }
 
 export function dataFacts(run: Run): [string, string][] {
   const sources = run.model_provenance.sources
@@ -62,12 +65,12 @@ export function dataFacts(run: Run): [string, string][] {
   const stamps = Object.values(run.model_provenance.field_lineage ?? {}).map(row => row.source_timestamp).filter(Boolean)
   const latest = stamps.sort((a, b) => Date.parse(a) - Date.parse(b)).at(-1) ?? run.issue_utc
   const current = run.mode === 'current'
-  const freshness = !current ? 'Expired · fixed archive' : run.data_status === 'stale_current' ? 'Stale · over 2 hours old'
-    : run.data_status === 'archived_current' ? 'Expired · over 24 hours old' : 'Fresh · under 2 hours old'
+  const freshness = !current ? 'Expired, fixed archive' : run.data_status === 'stale_current' ? 'Stale, over 2 hours old'
+    : run.data_status === 'archived_current' ? 'Expired, over 24 hours old' : 'Fresh, under 2 hours old'
   return [
     ['Forecast generated', localTime(run.completed_at_utc)],
     ['Latest input data', localTime(latest)],
-    ['Input sources', [...new Set(Object.values(sources))].map(friendly).join(', ') || 'Unavailable'],
+    ['Input sources', [...new Set(Object.values(sources))].map(sourceName).join(', ') || 'Unavailable'],
     ['Freshness', freshness],
     ['Modeled inputs', modeled.join(', ') || 'None'],
     ['Data mode', run.mode === 'synthetic' ? 'Synthetic demonstration' : !current ? 'Historical demonstration'

@@ -1,20 +1,30 @@
 import snapshot from 'virtual:aetherix-snapshot'
 
 export const metrics = {
-  temperature_c: ['Temperature', '°C', 1, '#50ddff'],
-  relative_humidity_percent: ['Humidity', '%', 1, '#799dff'],
-  wind_speed_kmh: ['Wind speed', 'km/h', 1, '#6df0ce'],
-  wind_direction_degrees: ['Wind direction', '°', 0, '#c3b6ff'],
-  precipitation_mm: ['Precipitation', 'mm', 2, '#61adff'],
-  rain_occurred: ['Rain probability', '%', 1, '#76ceff'],
-  uv_index: ['UV index', 'UV index', 1, '#ffc574'],
-  us_aqi: ['Air quality', 'US AQI', 0, '#b5a6ff'],
+  temperature_c: ['Temperature', '°C', 1],
+  relative_humidity_percent: ['Humidity', '%', 1],
+  wind_speed_kmh: ['Wind speed', 'km/h', 1],
+  wind_direction_degrees: ['Wind direction', '°', 0],
+  precipitation_mm: ['Precipitation', 'mm', 2],
+  rain_occurred: ['Rain probability', '%', 1],
+  uv_index: ['UV index', 'UV index', 1],
+  us_aqi: ['Air quality', 'US AQI', 0],
 } as const
 export type Metric = keyof typeof metrics
 export type Cohort = 'LSTM' | 'SARIMAX'
 export type Audience = 'general' | 'outdoor_workers' | 'sensitive_groups'
 export const audiences: Record<Audience, string> = {
   general: 'General public', outdoor_workers: 'Outdoor workers', sensitive_groups: 'Children and sensitive groups',
+}
+/** Alert Agent thresholds from aetherix_weather/agent_reporting.py: [elevated, high] in stored units. */
+export const ALERT_LEVELS: Partial<Record<Metric, [number, number]>> = {
+  temperature_c: [38, 42], relative_humidity_percent: [90, 97], wind_speed_kmh: [40, 60],
+  precipitation_mm: [7.5, 15], rain_occurred: [.85, .95], uv_index: [6, 8], us_aqi: [101, 151],
+}
+/** US EPA category for an AQI value. */
+export function aqiBand(value: number): [string, string] {
+  return value <= 50 ? ['Good', '#4fa37a'] : value <= 100 ? ['Moderate', '#d9b44a'] : value <= 150 ? ['Unhealthy for sensitive groups', '#dd8a3e']
+    : value <= 200 ? ['Unhealthy', '#dc6552'] : value <= 300 ? ['Very unhealthy', '#a56fc4'] : ['Hazardous', '#a3445a']
 }
 const precautions: Record<string, [string, string, string]> = {
   high_aqi: ['Reduce prolonged strenuous outdoor activity.', 'Move strenuous tasks indoors where practical and plan indoor breaks.', 'Choose lighter outdoor activities or spend more time indoors.'],
@@ -104,12 +114,13 @@ export function friendly(value?: string | null) {
   return value ? value.replaceAll('_', ' ') : 'Unavailable'
 }
 export function modelName(value: string) {
-  if (value.startsWith('ridge_alpha_')) return 'Ridge Regression · α ' + value.replace('ridge_alpha_', '')
-  if (value.includes('sarimax')) return 'SARIMAX · ' + value
+  if (value.startsWith('ridge_alpha_')) return 'Ridge regression (α ' + value.replace('ridge_alpha_', '') + ')'
+  if (value.includes('sarimax')) return 'SARIMAX'
   if (value.includes('lstm')) return 'LSTM'
-  if (value === 'random_forest') return 'Random Forest'
+  if (value === 'random_forest') return 'Random forest'
   if (value === 'seasonal_naive') return 'Seasonal baseline'
-  return friendly(value)
+  const label = friendly(value)
+  return label[0].toUpperCase() + label.slice(1)
 }
 
 export const apiBase = import.meta.env.VITE_API_URL?.trim().replace(/\/$/, '') || ''

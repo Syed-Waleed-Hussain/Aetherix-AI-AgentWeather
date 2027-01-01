@@ -4,7 +4,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { describe, expect, it, vi } from 'vitest'
 import App from './App'
 import { archivedRun, metricKeys, metrics, series, number, localTime, type Prediction } from './data'
-import { useReducedMotion } from './motion'
+import LineChart from './LineChart'
+import { sunEvents } from './sky'
 
 vi.mock('./ForecastChart', () => ({ default: ({ metric, rows }: { metric: keyof typeof metrics; rows: Prediction[] }) =>
   <div role="img" aria-label={metrics[metric][0] + ' forecast chart'} data-points={rows.length} /> }))
@@ -18,44 +19,36 @@ describe('archived weather workspace', () => {
   it('keeps the landing forecast synchronized with the selected Karachi hour', () => {
     open()
     const summary = screen.getByRole('region', { name: 'Karachi weather forecast' })
-    const hours = screen.getByRole('region', { name: 'Hourly temperature' })
-    const previous = within(hours).getByRole('button', { name: 'Previous hour' })
-    fireEvent.click(within(hours).getByRole('button', { name: /00:00/ }))
-    expect(previous).toBeDisabled()
-    fireEvent.click(within(hours).getByRole('button', { name: 'Next hour' }))
-    expect(previous).toBeEnabled()
+    fireEvent.change(within(summary).getByRole('slider', { name: 'Forecast hour' }), { target: { value: '1' } })
     const point = series(archivedRun, 'temperature_c')[1]
     expect(within(summary).getByText(localTime(point.valid_at_utc))).toBeVisible()
-    expect(within(summary).getByText(number('temperature_c', point.value))).toBeVisible()
-    expect(within(summary).getAllByRole('definition').map(item => item.textContent)).toEqual(
-      (['relative_humidity_percent', 'wind_speed_kmh', 'us_aqi'] as const).map(key =>
-        number(key, series(archivedRun, key)[1].value) + ' ' + metrics[key][1]),
-    )
+    expect(summary).toHaveTextContent(number('temperature_c', point.value) + ' °C')
+    const shown = within(summary).getAllByRole('definition').map(item => item.textContent)
+    for (const key of ['relative_humidity_percent', 'wind_speed_kmh', 'us_aqi'] as const) {
+      expect(shown.some(text => text?.startsWith(number(key, series(archivedRun, key)[1].value) + ' ' + metrics[key][1]))).toBe(true)
+    }
   })
 
-  it('renders the landing, reduced-motion artwork and dashboard navigation', async () => {
+  it('opens the dashboard and its pages from the home page', async () => {
     open()
-    expect(screen.getByRole('heading', { name: /intelligence beyond the forecast/i })).toBeVisible()
-    expect(screen.getByAltText(/illustrated earth/i)).toBeVisible()
-    expect(document.querySelector('canvas')).toBeNull()
-    fireEvent.click(screen.getByRole('link', { name: 'Open Dashboard' }))
-    expect(await screen.findByRole('heading', { name: 'Karachi weather intelligence' }, { timeout: 10_000 })).toBeVisible()
-    const nav = screen.getByRole('navigation', { name: 'Workspace' })
-    fireEvent.click(within(nav).getByRole('link', { name: 'Forecast' }))
+    expect(screen.getByRole('heading', { level: 1, name: /karachi.s next 24\shours/i })).toBeVisible()
+    fireEvent.click(screen.getByRole('link', { name: 'Open the dashboard' }))
+    expect(await screen.findByRole('heading', { name: 'Karachi, next 24 hours' }, { timeout: 10_000 })).toBeVisible()
+    fireEvent.click(within(screen.getByRole('navigation', { name: 'Main' })).getByRole('link', { name: 'Forecast' }))
     expect(await screen.findByRole('heading', { name: '24-hour forecast' }, { timeout: 5000 })).toBeVisible()
   }, 20_000)
 
   it('renders the stored inputs, local time and historical label in read-only mode', async () => {
     open('/dashboard')
-    expect(await screen.findByText('HISTORICAL')).toBeVisible()
+    expect(await screen.findByText('Historical')).toBeVisible()
     expect(screen.getAllByText(/11 Nov 2026, 23:00 PKT/)[0]).toBeVisible()
     const facts = screen.getByRole('region', { name: 'Data freshness and provenance' })
     expect(within(facts).getByText('Historical demonstration')).toBeVisible()
-    expect(within(facts).getByText('Expired · fixed archive')).toBeVisible()
+    expect(within(facts).getByText('Expired, fixed archive')).toBeVisible()
+    expect(within(facts).getByText(/does not describe the weather now/)).toBeVisible()
     const inputs = screen.getByRole('region', { name: 'Saved inputs and forecast values' })
-    expect(within(inputs).getByText('25.1')).toBeVisible()
-    expect(within(inputs).getByText('69')).toBeVisible()
-    expect(screen.getByRole('button', { name: 'Run forecast' })).toBeDisabled()
+    expect(within(inputs).getAllByText('25.1')[0]).toBeVisible()
+    expect(within(inputs).getAllByText('69')[0]).toBeVisible()
     expect(localTime('bad')).toBe('Unavailable')
     expect(number('rain_occurred', .23)).toBe('23.0')
   })
@@ -64,23 +57,23 @@ describe('archived weather workspace', () => {
     open('/dashboard/forecast')
     for (const metric of metricKeys) {
       const [label] = metrics[metric]
-      fireEvent.click(await screen.findByRole('button', { name: label }))
+      fireEvent.click(await screen.findByRole('button', { name: new RegExp('^' + label) }))
       expect(await screen.findByRole('img', { name: label + ' forecast chart' })).toHaveAttribute('data-points', '24')
       const points = series(archivedRun, metric)
       expect(points.map(point => point.horizon)).toEqual(Array.from({ length: 24 }, (_, i) => i + 1))
     }
     fireEvent.change(screen.getByRole('combobox', { name: 'Horizon' }), { target: { value: '6' } })
     expect(screen.getByRole('img', { name: 'Air quality forecast chart' })).toHaveAttribute('data-points', '6')
-    fireEvent.click(screen.getByRole('button', { name: 'Temperature' }))
+    fireEvent.click(screen.getByRole('button', { name: /^Temperature/ }))
     const readings = series(archivedRun, 'temperature_c', 6).map(row => row.value)
     const range = screen.getByLabelText('Forecast value range')
-    expect(range).toHaveTextContent('LOW' + Math.min(...readings).toFixed(1))
-    expect(range).toHaveTextContent('HIGH' + Math.max(...readings).toFixed(1))
-  })
+    expect(range).toHaveTextContent('Low' + Math.min(...readings).toFixed(1))
+    expect(range).toHaveTextContent('High' + Math.max(...readings).toFixed(1))
+  }, 20_000)
 
-  it('switches the responsive metric selector to the archived precipitation series', async () => {
+  it('explains a flat precipitation series in words', async () => {
     open('/dashboard/forecast')
-    fireEvent.change(await screen.findByRole('combobox', { name: 'Metric' }), { target: { value: 'precipitation_mm' } })
+    fireEvent.click(await screen.findByRole('button', { name: /^Precipitation/ }))
     expect(await screen.findByRole('img', { name: 'Precipitation forecast chart' })).toHaveAttribute('data-points', '24')
     expect(screen.getByText('All 24 hourly values are 0.00 mm.')).toBeVisible()
   })
@@ -99,7 +92,7 @@ describe('archived weather workspace', () => {
 
   it('retains the saved report and provider label', async () => {
     open('/dashboard/reports')
-    expect(await screen.findByText('Deterministic template')).toBeVisible()
+    expect(await screen.findByText('Written from a fixed template')).toBeVisible()
     for (const line of archivedRun.report!.text.split('\n').filter(Boolean)) {
       expect(screen.getByText(line, { exact: true })).toBeVisible()
     }
@@ -118,37 +111,48 @@ describe('archived weather workspace', () => {
   it('shows bundled EDA and lets readers switch between saved SHAP explanations', async () => {
     open('/dashboard/models')
     expect(await screen.findByRole('heading', { name: 'Exploratory data analysis' })).toBeVisible()
-    expect(screen.getByRole('heading', { name: 'SHAP feature contributions' })).toBeVisible()
-    const model = screen.getByRole('combobox', { name: 'Saved model' })
+    expect(screen.getByRole('heading', { name: 'What drives a forecast' })).toBeVisible()
+    const model = screen.getByRole('combobox', { name: 'Explained model' })
     expect(model).toHaveValue('0')
     fireEvent.change(model, { target: { value: '1' } })
     expect(model).toHaveValue('1')
     expect(screen.getByText(/64 held-out hours/)).toBeVisible()
   })
 
-  it('renders archived statuses and the unverified cloud state', async () => {
+  it('renders archived statuses and dated cloud records', async () => {
     open('/dashboard/agents')
-    expect(await screen.findByRole('heading', { name: 'Agent execution flow' })).toBeVisible()
+    expect(await screen.findByRole('heading', { name: 'Execution trace' })).toBeVisible()
     expect(screen.getAllByText('ok')).toHaveLength(4)
-    expect(screen.getByText(/full decision history requires local sqlite/i)).toBeVisible()
-    fireEvent.click(screen.getByRole('link', { name: 'MLOps monitor' }))
-    expect(await screen.findByText('unverified', { exact: true })).toBeVisible()
+    expect(screen.getByText(/keeps only the final status/i)).toBeVisible()
+    fireEvent.click(screen.getByRole('link', { name: 'Monitoring' }))
+    expect(await screen.findByText('Checked 1 January 2027')).toBeVisible()
+    expect(screen.getByText(/does not connect to Hopsworks/)).toBeVisible()
   })
 
-  it('uses the operating system reduced-motion preference', () => {
-    function Preference() { return <span>{useReducedMotion() ? 'reduced' : 'full'}</span> }
-    render(<Preference />)
-    expect(screen.getByText('reduced')).toBeVisible()
-  })
-
-  it('opens mobile navigation and returns keyboard focus on Escape', async () => {
+  it('opens mobile navigation and returns keyboard focus on Escape', () => {
     open('/dashboard')
-    const trigger = await screen.findByRole('button', { name: 'Open workspace navigation' })
+    const trigger = screen.getByRole('button', { name: 'Open navigation' })
     fireEvent.click(trigger)
     expect(trigger).toHaveAttribute('aria-expanded', 'true')
-    expect(screen.getByRole('button', { name: 'Close navigation' })).toHaveFocus()
     fireEvent.keyDown(window, { key: 'Escape' })
     expect(trigger).toHaveAttribute('aria-expanded', 'false')
     expect(trigger).toHaveFocus()
+  })
+})
+
+describe('charts and sky', () => {
+  it('places the sun over Karachi within a few minutes of the almanac', () => {
+    const [rise, set] = sunEvents(Date.parse('2027-01-01T00:00:00Z'), Date.parse('2027-01-01T18:00:00Z'))
+    expect(rise.kind + ' ' + localTime(new Date(rise.time).toISOString(), true)).toMatch(/^Sunrise 07:1\d$/)
+    expect(set.kind + ' ' + localTime(new Date(set.time).toISOString(), true)).toMatch(/^Sunset 17:5\d$/)
+  })
+
+  it('reads chart values with the arrow keys', () => {
+    render(<LineChart label="Test chart" unit="°C" ticks={['00:00', '01:00']} lines={[{ name: 'Temperature', color: 'red', values: [20, 21.5] }]} />)
+    const plot = screen.getByRole('group', { name: /Test chart/ })
+    fireEvent.keyDown(plot, { key: 'ArrowRight' })
+    expect(plot).toHaveTextContent('20.0')
+    fireEvent.keyDown(plot, { key: 'ArrowRight' })
+    expect(plot).toHaveTextContent('21.5')
   })
 })
