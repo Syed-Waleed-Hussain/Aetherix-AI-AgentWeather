@@ -17,7 +17,7 @@
 |---|---|---|
 | Hourly pipeline | LIVE | Request `37189353-67b4-4a6d-bcaf-29f6874800f0`, issue 31 December 11:00 UTC. 192 predictions. All four agents `ok`. |
 | Input sources | LIVE | OpenWeather supplied temperature, humidity and wind. Open-Meteo modeled estimates supplied AQI, PM2.5, UV and precipitation. |
-| AQICN | LIVE | A community sensor at the University of Karachi (`A401143`, 14 km away) gave a measured AQI of 111 on 1 January, against 83 in the modeled data for the same hour. It is stored locally for comparison only. Station 11790 (last reading 4 March 2025) and a station 1,069 km away are still rejected. |
+| AQICN | LIVE | A community sensor at the University of Karachi (`A401143`, 14 km away) gave a measured AQI of 111 on 1 January, against 83 in the modeled data for the same hour. It is stored locally for comparison only. The AQICN service sometimes times out, as it did in the 16:10 and 17:10 runs, and the run then continues without the reading. Station 11790 (last reading 4 March 2025) and a station 1,069 km away are still rejected. |
 | Groq news report | LIVE | The configured `llama-3.3-70b-versatile` returned 404 because it is retired. `openai/gpt-oss-20b` then succeeded in 1.5 s and passed the fact check. Both attempts were logged. |
 | Drift | LIVE | 10 input flags and no matched forecast errors. No retraining request. |
 | Public feed build | LOCAL | Built from the live run at 143 KB and passed the validation the dashboards use. |
@@ -25,7 +25,7 @@
 | React on the live feed | LOCAL | Desktop and 375 px views rendered. No console errors or sideways overflow on the pages measured. |
 | Streamlit on the live feed | LOCAL | Overview checked in the browser. All pages rendered in the app test with a fixture feed. |
 | Alerts for all three audiences | FIXTURE | No live run has crossed an alert threshold yet. |
-| Python suite | LOCAL | 208 passed, 2 skipped. The skipped tests are the opt-in Hopsworks live read and a check that needs `jq`, which GitHub CI has. |
+| Python suite | LOCAL | 209 passed, 2 skipped. The skipped tests are the opt-in Hopsworks live read and a check that needs `jq`, which GitHub CI has. |
 | Clean checkout without secrets, models or data | LIVE | [CI run 53130997117](https://github.com/Syed-Waleed-Hussain/Aetherix-AI-AgentWeather/actions/runs/53130997117): 207 passed, 2 skipped, and 18 frontend tests passed with the production build. It runs the `jq` check and skips the test that needs local model files. |
 | Frontend | LOCAL | 18 tests passed. TypeScript and the production build passed. |
 | Workflow lint | LOCAL | `actionlint` passed on all six workflows on 31 December. Three were edited on 1 January and checked only as valid YAML and by the tests. |

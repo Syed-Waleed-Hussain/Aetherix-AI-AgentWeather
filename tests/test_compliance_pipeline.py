@@ -88,6 +88,24 @@ def test_karachi_station_search(monkeypatch, scenario):
     assert all("@13747" not in url for url in calls)
 
 
+def test_provider_read_timeout_is_tried_once_more(monkeypatch):
+    monkeypatch.setenv("OPENWEATHER_API_KEY", "fixture")
+    monkeypatch.setattr("aetherix_weather.current_providers.sleep", lambda _: None)
+    replies = [requests.ReadTimeout(), SimpleNamespace(
+        status_code=200, json=lambda: {"dt": int(ISSUE.timestamp()), "main": {"temp": 28}})]
+
+    def get(*_args, **_kwargs):
+        reply = replies.pop(0)
+        if isinstance(reply, Exception):
+            raise reply
+        return reply
+
+    assert openweather(SimpleNamespace(get=get), ISSUE)["temperature_c"] == 28
+    replies[:] = [requests.ReadTimeout(), requests.ReadTimeout()]
+    with pytest.raises(ProviderUnavailable, match="openweather_network_error"):
+        openweather(SimpleNamespace(get=get), ISSUE)
+
+
 def test_unverified_cached_station_cannot_override_modeled_air():
     rows = [("air", observation("aqicn", station_id=13747, us_aqi=99)),
             ("air", observation("open_meteo_modeled", us_aqi=72))]

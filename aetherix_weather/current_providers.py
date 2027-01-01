@@ -20,7 +20,7 @@ def _fetch(session, url, params, provider, diagnostics=None):
         for attempt in range(2):
             try:
                 response = session.get(url, params=params, timeout=(3, 7), allow_redirects=False)
-            except (requests.ConnectionError, requests.ConnectTimeout):
+            except (requests.ConnectionError, requests.Timeout):
                 if attempt:
                     raise
             else:
