@@ -134,6 +134,9 @@ def test_event_group_retry_preserves_all_six_groups(budget, monkeypatch):
         def filter(self, expression):
             return SimpleNamespace(read=lambda **_: self.frame[expression])
 
+        def commit_details(self, limit):
+            return {1: {}} if len(self.frame) else {}
+
     groups = {}
 
     def group(**kwargs):
@@ -162,6 +165,9 @@ def test_event_group_retry_preserves_all_six_groups(budget, monkeypatch):
     assert len(inserts) == 7  # Six tables and one retry. The second pass found everything stored.
     later = {"agent_log": batch["agent_log"] + [events.event("new", "2026-12-22T01:00:00Z", {})]}
     events.persist(events.merge_batches([batch, later]), authorized=True)
+    sent = len(inserts)
+    events.persist({"agent_log": [events.event("new", "2026-12-22T01:00:00Z", {"changed": 1})]}, authorized=True)
+    assert len(inserts) == sent  # A stored event is never rewritten.
     assert len(inserts) == 8 and len(groups[events.GROUPS["agent_log"]].frame) == 2
 
 

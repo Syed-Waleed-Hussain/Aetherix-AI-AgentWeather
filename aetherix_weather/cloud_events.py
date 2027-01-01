@@ -125,7 +125,11 @@ def retry(action, delays=(0, 20, 60)):
 
 
 def store_events(fs, kind, frame, read_counts=None):
-    """Write only the events the table does not hold yet, then read all of them back."""
+    """Add the events the table does not hold yet, then read all of them back.
+
+    Stored events are never rewritten. Hopsworks' Hudi version fails on every update of an existing
+    row, and the rejected rows then block all later writes to that table.
+    """
     from hsfs.feature import Feature
 
     name = GROUPS[kind]
@@ -145,8 +149,14 @@ def store_events(fs, kind, frame, read_counts=None):
         try:
             found = stored(existing[0])
         except Exception:
-            found = pd.DataFrame()  # Created but never filled. The upsert is safe to repeat in full.
-        missing = not_stored(frame, found)
+            if _quiet_sdk_call(lambda: existing[0].commit_details(limit=1)):
+                raise
+            found = pd.DataFrame(columns=list(COLUMNS))  # Created but never filled.
+        differs = not_stored(frame, found)
+        missing = differs.loc[~differs["event_id"].isin(found["event_id"])]
+        if len(differs) > len(missing):
+            print(f"{name}: kept the stored version of {len(differs) - len(missing)} events.", flush=True)
+            frame = frame.drop(differs.index.difference(missing.index))
         if missing.empty:
             return
     reserve(len(missing.to_json(orient="records", date_format="iso").encode()), 1)

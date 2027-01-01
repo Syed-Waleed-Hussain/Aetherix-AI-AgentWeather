@@ -1,7 +1,7 @@
 """Keep the training history and every trained model in Hopsworks.
 
 data    add new hours to the Feature Store, then read the whole history back for training
-air     add new and revised OpenWeather air-pollution hours
+air     add OpenWeather air-pollution hours once the provider has stopped revising them
 models  register the model packages and check each one by downloading it again
 download  fetch the registered packages for an inference test
 """
@@ -35,12 +35,18 @@ TABLES = {
 }
 
 
+# Updating a stored row crashes the Hopsworks write job and blocks the table, so rows are only added.
+# Version 1 of the air table holds early values that OpenWeather revised later. It is no longer written.
+VERSIONS = {"aetherix_training_hours": 1, "aetherix_openweather_air": 2}
+SETTLED = pd.Timedelta("7D")  # OpenWeather revised up to four days of history.
+
+
 def table(store, name):
     from hsfs.feature import Feature
     description, columns = TABLES[name]
     schema = {"event_timestamp": "timestamp", **columns}
     group = _quiet_sdk_call(lambda: store.get_or_create_feature_group(
-        name=name, version=1, description=description, primary_key=["event_timestamp"],
+        name=name, version=VERSIONS[name], description=description, primary_key=["event_timestamp"],
         event_time="event_timestamp", online_enabled=False, time_travel_format="HUDI", stream=True,
         statistics_config=False, features=[Feature(name=k, type=v) for k, v in schema.items()]))
     if {f.name: f.type for f in group.features} != schema or group.online_enabled is not False:
@@ -82,17 +88,17 @@ def changed(frame, stored, columns):
 def read_stored(store, name):
     """An unreadable table must stop the job. Only a table that was never created counts as empty."""
     columns = TABLES[name][1]
-    if not _quiet_sdk_call(lambda: store.get_feature_groups(name)):
+    if not any(g.version == VERSIONS[name] for g in _quiet_sdk_call(lambda: store.get_feature_groups(name)) or []):
         return pd.DataFrame(columns=["timestamp_utc", *columns])
     return read(table(store, name), columns)
 
 
 def add_hours(store, name, frame):
-    """Upload new and revised hours, then compare the whole table."""
+    """Upload new hours, then compare the whole table. Stored hours are never rewritten."""
     columns = TABLES[name][1]
     stored = read_stored(store, name)
-    fresh = changed(frame, stored, columns)
-    revised = int(fresh["timestamp_utc"].isin(stored["timestamp_utc"]).sum())
+    differs = changed(frame, stored, columns)
+    fresh = differs.loc[~differs["timestamp_utc"].isin(stored["timestamp_utc"])]
     group = table(store, name)
     if len(fresh):
         reserve(len(fresh.to_csv(index=False).encode()), 1)
@@ -102,14 +108,13 @@ def add_hours(store, name, frame):
         _quiet_sdk_call(lambda: group.insert(payload, overwrite=False, operation="upsert", storage="offline",
                                              write_options={"start_offline_materialization": True,
                                                             "wait_for_job": True}))
-    # Hours the provider no longer returns stay stored.
-    expected = pd.concat([stored.loc[~stored["timestamp_utc"].isin(frame["timestamp_utc"])], frame])
-    expected = expected.sort_values("timestamp_utc").reset_index(drop=True)
+    expected = (pd.concat([stored, fresh]) if len(stored) else fresh).sort_values("timestamp_utc").reset_index(drop=True)
     for delay in (0, 5, 15):
         sleep(delay)
         actual = read(group, columns)
         if same(expected, actual, columns):
-            print(f"{name}: {len(actual)} rows verified, {len(fresh) - revised} new, {revised} revised.")
+            print(f"{name}: {len(actual)} rows verified, {len(fresh)} new. "
+                  f"{len(differs) - len(fresh)} stored hours differ from the provider now and were kept.")
             return actual
     raise ValueError(f"{name} does not match after the upload.")
 
@@ -127,7 +132,8 @@ def sync_hours(store):
 def sync_air(store):
     air = pd.read_csv(AIR_HISTORY)
     air["timestamp_utc"] = [stamp.isoformat() for stamp in pd.to_datetime(air["timestamp_utc"], utc=True)]
-    add_hours(store, "aetherix_openweather_air", air)
+    settled = pd.to_datetime(air["timestamp_utc"], utc=True) < pd.Timestamp.now(tz="UTC") - SETTLED
+    add_hours(store, "aetherix_openweather_air", air.loc[settled].reset_index(drop=True))
 
 
 def packages():

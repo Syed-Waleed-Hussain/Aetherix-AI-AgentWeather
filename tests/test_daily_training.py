@@ -200,7 +200,7 @@ def test_stalled_step_is_stopped_and_waiting_uploads_still_run(tmp_path, monkeyp
     assert shown["failed"] == 1 and len(shown["gaps_without_a_run"]) == 1
 
 
-def test_provider_revisions_are_uploaded_and_dropped_hours_are_kept():
+def test_revised_and_new_hours_are_found():
     columns = {"pm2_5": "double", "note": "string"}
     stored = pd.DataFrame({"timestamp_utc": ["a", "b", "c"], "pm2_5": [1.0, 2.0, np.nan], "note": list("xyz")})
     frame = pd.DataFrame({"timestamp_utc": ["b", "c", "d"], "pm2_5": [2.5, np.nan, 4.0], "note": list("yzw")})
@@ -217,7 +217,37 @@ def test_unreadable_table_is_not_treated_as_new(monkeypatch):
     name = "aetherix_training_hours"
     assert hopsworks_training.read_stored(SimpleNamespace(get_feature_groups=lambda _: []), name).empty
     with pytest.raises(ConnectionError):
-        hopsworks_training.read_stored(SimpleNamespace(get_feature_groups=lambda _: [1]), name)
+        hopsworks_training.read_stored(SimpleNamespace(get_feature_groups=lambda _: [SimpleNamespace(version=1)]), name)
+    # An older version of the table does not count as the current one.
+    store = SimpleNamespace(get_feature_groups=lambda _: [SimpleNamespace(version=1)])
+    assert hopsworks_training.read_stored(store, "aetherix_openweather_air").empty
+
+
+def test_stored_hours_are_never_rewritten(monkeypatch, capsys):
+    name, gases = "aetherix_openweather_air", hopsworks_training.GASES
+    now = pd.Timestamp.now(tz="UTC").floor("h")
+    stamps = [(now - pd.Timedelta(days=d)).isoformat() for d in (20, 10, 1)]
+    remote = pd.DataFrame({"timestamp_utc": stamps[:1], **{g: [1.0] for g in gases}})
+    sent = []
+
+    def insert(payload, **_):
+        sent.append(payload)
+        remote.loc[len(remote)] = [payload["event_timestamp"].iloc[0].isoformat(), *payload[list(gases)].iloc[0]]
+
+    monkeypatch.setattr(hopsworks_training, "read_stored", lambda *_: remote.copy())
+    monkeypatch.setattr(hopsworks_training, "read", lambda *_: remote.copy())
+    monkeypatch.setattr(hopsworks_training, "table", lambda *_: SimpleNamespace(insert=insert))
+    monkeypatch.setattr(hopsworks_training, "_quiet_sdk_call", lambda call: call())
+    monkeypatch.setattr(hopsworks_training, "reserve", lambda *_: None)
+    monkeypatch.setattr(hopsworks_training, "sleep", lambda _: None)
+    history = pd.DataFrame({"timestamp_utc": stamps, **{g: [5.0, 2.0, 3.0] for g in gases}})
+    monkeypatch.setattr(hopsworks_training.pd, "read_csv", lambda _: history.copy())
+    hopsworks_training.sync_air(None)
+    hopsworks_training.sync_air(None)
+    # Only the settled new hour is sent, once. The revised first hour keeps its stored value.
+    assert len(sent) == 1 and list(sent[0]["event_timestamp"].map(pd.Timestamp.isoformat)) == stamps[1:2]
+    assert remote["pm2_5"].tolist() == [1.0, 2.0]
+    assert "1 stored hours differ" in capsys.readouterr().out
 
 
 def test_boosting_learns_the_change_and_survives_saving(tmp_path):
