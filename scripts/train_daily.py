@@ -17,6 +17,7 @@ import pandas as pd
 import sklearn
 
 from aetherix_weather.agent_forecast import LocalForecastSource, UNITS
+from aetherix_weather.boosting import AnchoredBoosting
 from aetherix_weather.dataset import RAIN_OCCURRENCE_THRESHOLD_MM
 from aetherix_weather.hopsworks_features import sha256_file
 from aetherix_weather.model_registry import feature_schema_hash
@@ -52,6 +53,18 @@ def windows(count, horizon):
     return np.arange(0, choose - horizon), np.arange(choose, decide - horizon), np.arange(decide, count - horizon)
 
 
+def candidates(metric):
+    """Every model family that competes for a scope. The replacement rule is the same for all."""
+    boosting = [] if metric in ("rain_occurred", "wind_direction_degrees") else [("boosting", None)]
+    return _candidate_names(metric) + boosting
+
+
+def fit(name, alpha, metric, X, target):
+    if name == "boosting":
+        return AnchoredBoosting(None if metric == "precipitation_mm" else metric).fit(X, target)
+    return _fit_candidate(name, alpha, metric, X, target)
+
+
 def evaluate_scope(metric, horizon, X, values, incumbent):
     """Return the comparison report and, only when it wins, the fitted replacement."""
     train, choose, decide = windows(len(values), horizon)
@@ -71,8 +84,8 @@ def evaluate_scope(metric, horizon, X, values, incumbent):
         return _metrics(metric, target[index], bounded(metric, prediction))[score]
 
     fitted, scores = {}, {}
-    for name, alpha in _candidate_names(metric):
-        fitted[name] = _fit_candidate(name, alpha, metric, X.iloc[train], target[train])
+    for name, alpha in candidates(metric):
+        fitted[name] = fit(name, alpha, metric, X.iloc[train], target[train])
         scores[name] = loss(_candidate_predictions(fitted[name], metric, X.iloc[choose]), choose)
     best = min(scores, key=scores.get)
     candidate = loss(_candidate_predictions(fitted[best], metric, X.iloc[decide]), decide)
@@ -90,7 +103,7 @@ def activate(source, report, estimator, columns, last_observed, rows_hash):
     folder = source.scope_path(report["metric"], report["horizon"])
     folder.mkdir(parents=True, exist_ok=True)
     staged = folder / "candidate.tmp"
-    joblib.dump(estimator, staged, compress=3)
+    joblib.dump(estimator, staged, compress=("xz", 3))
     digest = sha256_file(staged)
     staged.replace(folder / f"{digest}.joblib")
     write_json_atomic(folder / "active.json", report | {

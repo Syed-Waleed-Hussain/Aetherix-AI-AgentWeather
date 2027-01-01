@@ -34,3 +34,16 @@ jobs:
             exit 1
           fi
           gh workflow run feed-timer.yml --repo "$GITHUB_REPOSITORY" --ref main
+      - name: Start daily training if GitHub skipped its schedule
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Done means: a full training that succeeded in the last 23 hours, or any run that is active or
+          # only 3 hours old. A drift run covers a few models, so it does not count as the daily one.
+          due=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow train-models.yml --limit 20 --json status,conclusion,createdAt,displayTitle | jq '
+            [.[] | (now - (.createdAt | fromdateiso8601)) as $age
+             | select(.status != "completed" or (.conclusion == "success" and $age < 82800 and (.displayTitle | startswith("Training (daily"))) or $age < 10800)]
+            | length == 0')
+          if [[ "$due" == true ]]; then
+            gh workflow run train-models.yml --repo "$GITHUB_REPOSITORY" --ref main -f trigger=daily -f started_by=timer
+          fi

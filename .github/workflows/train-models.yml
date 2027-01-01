@@ -1,4 +1,5 @@
 name: Daily and drift training
+run-name: "Training (${{ inputs.trigger || 'daily' }}, started by ${{ inputs.started_by || github.event_name }})"
 
 # Retrains on the newest Open-Meteo history and compares each model with the live one.
 # A model is replaced only when it wins on two unseen weeks. The public feed then uses it.
@@ -12,6 +13,9 @@ on:
         type: choice
         options: [daily, drift]
         default: daily
+      started_by:
+        description: What started this run
+        default: hand
 
 permissions:
   contents: read
@@ -26,6 +30,7 @@ jobs:
     timeout-minutes: 60
     permissions:
       contents: write  # GitHub shows draft releases only to tokens with write access.
+      issues: write  # Tells the team when training fails.
     env:
       OMP_NUM_THREADS: '1'
       OPENBLAS_NUM_THREADS: '1'
@@ -71,3 +76,13 @@ jobs:
         with:
           name: training-report
           path: outputs/training/latest.json
+      - name: Tell the team about a failed training
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title='Model training failed'
+          open=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --limit 100 --json title | jq --arg title "$title" '[.[] | select(.title == $title)] | length')
+          if [[ "$open" == 0 ]]; then
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body "The live models were not changed. Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          fi

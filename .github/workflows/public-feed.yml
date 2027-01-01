@@ -148,7 +148,7 @@ jobs:
           if jq -e '.run.drift.retraining_review_requested == true' outputs/public-feed/latest.json > /dev/null; then
             recent=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow train-models.yml --created ">=$(date -u -d '12 hours ago' +%FT%TZ)" --json databaseId --jq length)
             if [[ "$recent" == 0 ]]; then
-              gh workflow run train-models.yml --repo "$GITHUB_REPOSITORY" --ref main -f trigger=drift
+              gh workflow run train-models.yml --repo "$GITHUB_REPOSITORY" --ref main -f trigger=drift -f started_by=drift_agent
             fi
           fi
       - name: Report pipeline failure
