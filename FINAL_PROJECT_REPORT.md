@@ -99,6 +99,7 @@ The input checks flag a Kolmogorov–Smirnov statistic of at least 0.25 or a mis
 | 11 November, 18:00 | 8 | 56 flagged comparisons in the archived snapshot | Historical evidence for review |
 | 25 December, 10:00 | 13 of 17 | No matched observed errors available | Input shift only. No retraining request. |
 | 31 December, 11:00 | 10 | No matched observed errors available | After the repair below. Input shift only. |
+| 1 January, 12:00 | 10 | 4 flagged comparisons with observed values | First live forecast-error drift. Retraining review requested. |
 
 Earlier runs flagged calendar features such as day of year every time, because a recent window always differs from a full year. Calendar features are now excluded and recent data is compared with training hours from the same season. Each remaining flag is stored with its time, metric, drift type, score, threshold and action.
 
@@ -115,7 +116,7 @@ Earlier runs flagged calendar features such as day of year every time, because a
 | Hopsworks' Hudi version crashes when a stored row is updated, and the rejected rows then block the table | Tables are append-only. The blocked air-pollution table was replaced by version 2 and version 1 was left as it was |
 | Hopsworks jobs sometimes fail or stall | Each table is tried three times, each step has a 45-minute limit, and waiting runs are merged into one upload |
 | Hours were missing in Hopsworks after the computer had been off | The next run rebuilds them from the public feed history and marks their origin |
-| GitHub did not start the daily training on 1 January | The hourly timer starts it when no daily run has succeeded in 23 hours |
+| GitHub starts scheduled jobs late or not at all. The daily training on 1 January started about eight hours late | The hourly timer starts it when no daily run has succeeded in 23 hours |
 
 ## Automation and release status
 
