@@ -24,7 +24,7 @@ To stop it, clear `AETHERIX_ENABLE_PUBLIC_FEED`. The dashboards then move to sta
 
 ## Daily training and Hopsworks
 
-[Daily and drift training](.github/workflows/train-models.yml) uses the same draft release and the same `AETHERIX_ENABLE_PUBLIC_FEED` switch as the feed. It passes replaced models to the feed through the Actions cache and does not contact Hopsworks.
+[Daily and drift training](.github/workflows/train-models.yml) uses the same draft release and the same `AETHERIX_ENABLE_PUBLIC_FEED` switch as the feed. It passes replaced models to the feed through the Actions cache and does not contact Hopsworks. GitHub can skip its daily schedule, so the hourly timer also starts it when no daily run has succeeded in 23 hours. The run name shows what started it. A failed run opens a **Model training failed** issue.
 
 Hopsworks work runs on the computer that holds the key in `.env`. It needs both `.venv` and `.venv-hopsworks`:
 
@@ -34,6 +34,18 @@ Hopsworks work runs on the computer that holds the key in `.env`. It needs both 
 ```
 
 `hourly` stores one run in the six log tables. `daily` updates the training history, trains from it and registers the models. Uploads stop if the project leaves the free plan or reaches 200 MB or 200 jobs in a UTC day. Models that do not fit are registered on the next run.
+
+A failed step stops only the steps that need its result. Uploads are tried three times and each step stops after 45 minutes. Batches that could not be sent wait in `outputs/hopsworks-batch/outbox` and go out together on the next run. The hourly job also rebuilds hours missed while the computer was off from the history of the `live-data` branch. Those rows have `run_origin` set to `github_public_feed`.
+
+Check the state at any time, and test the registered models:
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.hopsworks_job status
+.\.venv-hopsworks\Scripts\python.exe -m scripts.hopsworks_training download
+.\.venv\Scripts\python.exe -m scripts.registry_inference
+```
+
+Do not run the download while a scheduled job is running. Two Hopsworks sessions at once break each other's certificates.
 
 On Windows, Task Scheduler runs them as **Aetherix Hopsworks hourly** (10 minutes past each hour) and **Aetherix Hopsworks daily** (5:30 AM). They run only while the owner is signed in. Progress is written to `outputs/hopsworks-job.log`. To stop them, disable both tasks.
 
@@ -71,7 +83,7 @@ Use a runtime with both project requirements and the Hopsworks SDK. Install the 
 .\.venv\Scripts\python.exe -m scripts.train_feature_store --trigger daily --execute-training --execute-cloud --confirm-write
 ```
 
-Omit --allow-aqicn-storage for payloads with no AQICN-derived data. The first command queues a payload before sending. The sync command retries pending payloads with stable keys. The refresh command consumes recent eligible Feature Store vintages, rotates through eight metrics at horizons 1 to 24, and retains the incumbent if sample gates, comparison, registration or hash verification fail. The original classical, LSTM and SARIMAX artifacts stay in their versioned local directories. See operator flags for historical Feature Store and LSTM registry workflows.
+Without --allow-aqicn-storage, AQICN readings are left out of the payload and stay on this computer. The first command queues a payload before sending. The sync command retries pending payloads with stable keys. The refresh command consumes recent eligible Feature Store vintages, rotates through eight metrics at horizons 1 to 24, and retains the incumbent if sample gates, comparison, registration or hash verification fail. The original classical, LSTM and SARIMAX artifacts stay in their versioned local directories. See operator flags for historical Feature Store and LSTM registry workflows.
 
 ```powershell
 .\.venv-hopsworks\Scripts\python.exe -m scripts.sync_hopsworks_features --help

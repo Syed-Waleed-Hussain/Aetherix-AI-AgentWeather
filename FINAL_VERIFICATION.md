@@ -1,4 +1,4 @@
-# Final verification | 31 December 2026
+# Final verification | 1 January 2027
 
 [Vercel dashboard](https://aetherix-ai.vercel.app/) · [Streamlit dashboard](https://aetherix-ai-agentweather-ehmuptrinjmjlnjuhnunin.streamlit.app/) · [Project report](FINAL_PROJECT_REPORT.md) · [Setup](README.md)
 
@@ -17,32 +17,36 @@
 |---|---|---|
 | Hourly pipeline | LIVE | Request `37189353-67b4-4a6d-bcaf-29f6874800f0`, issue 31 December 11:00 UTC. 192 predictions. All four agents `ok`. |
 | Input sources | LIVE | OpenWeather supplied temperature, humidity and wind. Open-Meteo modeled estimates supplied AQI, PM2.5, UV and precipitation. |
-| AQICN | BLOCKED | Karachi station 11790 last reported on 4 March 2025. The coordinate lookup returned a station 1,069 km away. Both were rejected, as intended. |
+| AQICN | LIVE | A community sensor at the University of Karachi (`A401143`, 14 km away) gave a measured AQI of 111 on 1 January, against 83 in the modeled data for the same hour. It is stored locally for comparison only. Station 11790 (last reading 4 March 2025) and a station 1,069 km away are still rejected. |
 | Groq news report | LIVE | The configured `llama-3.3-70b-versatile` returned 404 because it is retired. `openai/gpt-oss-20b` then succeeded in 1.5 s and passed the fact check. Both attempts were logged. |
 | Drift | LIVE | 10 input flags and no matched forecast errors. No retraining request. |
 | Public feed build | LOCAL | Built from the live run at 143 KB and passed the validation the dashboards use. |
 | Feed publishing step | LOCAL | Two consecutive publishes to a throwaway local Git repository appended without force-push. |
 | React on the live feed | LOCAL | Desktop and 375 px views rendered. No console errors or sideways overflow on the pages measured. |
 | Streamlit on the live feed | LOCAL | Overview checked in the browser. All pages rendered in the app test with a fixture feed. |
-| Alerts for all three audiences | FIXTURE | The live run crossed no alert threshold. |
-| Python suite | LOCAL | 198 passed, 1 skipped. The skipped test is the opt-in Hopsworks live read. |
-| Clean checkout without secrets, models or data | LOCAL | 182 passed, 2 skipped. |
+| Alerts for all three audiences | FIXTURE | No live run has crossed an alert threshold yet. |
+| Python suite | LOCAL | 208 passed, 2 skipped. The skipped tests are the opt-in Hopsworks live read and a check that needs `jq`, which GitHub CI has. |
+| Clean checkout without secrets, models or data | LIVE | [CI run 53130997117](https://github.com/Syed-Waleed-Hussain/Aetherix-AI-AgentWeather/actions/runs/53130997117): 207 passed, 2 skipped, and 18 frontend tests passed with the production build. It runs the `jq` check and skips the test that needs local model files. |
 | Frontend | LOCAL | 18 tests passed. TypeScript and the production build passed. |
-| Workflow lint | LOCAL | `actionlint` passed on all six workflows. |
+| Workflow lint | LOCAL | `actionlint` passed on all six workflows on 31 December. Three were edited on 1 January and checked only as valid YAML and by the tests. |
 | Hosted feed run | LIVE | [Run 52966812305](https://github.com/Syed-Waleed-Hussain/Aetherix-AI-AgentWeather/actions/runs/52966812305) produced 192 predictions from OpenWeather and Open-Meteo, wrote the Groq report and published the feed. It was started by hand. |
 | Vercel site | LIVE | Shows the forecast published by GitHub. |
 | Streamlit site | LIVE | Shows the same forecast. It sleeps when idle and then needs a wake-up click. |
+| Hourly automation on GitHub | LIVE | The timer kept the feed running through 1 January. The last 27 feed runs all succeeded, 24 started by the timer or by hand and 3 by GitHub's own schedule. |
+| Daily training schedule | BLOCKED | GitHub did not start it on 1 January. The hourly timer now starts it when it is overdue. This needs the change on `main` before it can be confirmed there. |
 | Hopsworks jobs hosted on GitHub | BLOCKED | They need the Hopsworks key as a GitHub secret. It was kept off GitHub on purpose, so `scripts.hopsworks_job` does this work locally. |
 | Daily training on GitHub | LIVE | [Run 52973284121](https://github.com/Syed-Waleed-Hussain/Aetherix-AI-AgentWeather/actions/runs/52973284121), started by hand, compared 192 models on 18,504 hours. It replaced 30, kept 114 and skipped 48 rain models because the test weeks had too few rainy hours. |
 | Replaced models in the live feed | LIVE | [Run 52973969978](https://github.com/Syed-Waleed-Hussain/Aetherix-AI-AgentWeather/actions/runs/52973969978) used all 30 replaced models. |
 | Team alert for drift | LIVE | [Run 52983427213](https://github.com/Syed-Waleed-Hussain/Aetherix-AI-AgentWeather/actions/runs/52983427213) opened [issue 2](https://github.com/Syed-Waleed-Hussain/Aetherix-AI-AgentWeather/issues/2). |
-| Drift-triggered training | FIXTURE | Covered by tests. No live forecast error has crossed the threshold yet. |
-| Training history in Hopsworks | LIVE | `aetherix_hourly_weather_features` 17,448 rows, `aetherix_training_hours` 18,504 rows and `aetherix_openweather_air` 17,899 rows, all read back and compared. |
-| Training from Hopsworks | LIVE | 192 models compared on the 18,504 hours read back from the Feature Store. It replaced 31, kept 113 and skipped 48. |
-| OpenWeather PM2.5 model | LIVE | Trained on 17,899 hours of OpenWeather history. Test MAE (µg/m³) against the baseline of 8.62: 1.32 at 1 h, 5.81 at 6 h, 8.53 at 12 h and 11.99 at 24 h. |
-| Hopsworks log tables | LIVE | Two runs uploaded and read back. Totals: 148 raw observations, 2 feature rows, 384 forecasts, 8 agent decisions, 4 LLM calls and 22 drift records. |
-| Hopsworks Model Registry | LIVE | Seven entries registered and checked by downloading them again: the LSTM, SARIMAX, the OpenWeather PM2.5 model, and the rain, humidity, AQI and wind speed models. |
-| Remaining registrations | BLOCKED | The temperature, UV, wind direction and daily refresh models wait for the 200 MB daily upload limit to reset. |
+| Drift-triggered training | FIXTURE | Tests cover the full path from drift to the training request. No live forecast error has crossed the threshold yet. |
+| Training history in Hopsworks | LIVE | `aetherix_hourly_weather_features` 17,448 rows, `aetherix_training_hours` 18,528 rows and `aetherix_openweather_air` version 2 with 17,754 rows, all read back and compared. |
+| Training from Hopsworks | LIVE | On 1 January, 192 models were compared on the 18,528 hours read back from the Feature Store. 45 were replaced, 99 kept and 48 rain models skipped. A full pipeline run with the new models gave 192 valid forecasts, 42 of them from gradient boosting. |
+| Daily Hopsworks job | LIVE | The 1 January run ended with exit code 1. Training and registration succeeded, but the air-pollution upload failed. That step was repaired and then succeeded when run on its own. A complete daily run without errors has not happened yet. |
+| Hourly Hopsworks job | LIVE | The scheduled run of 1 January, 16:10, ended with exit code 0. It stored and verified 20 waiting runs, 15 of them hours missed while the computer was off, and recovered from two Hopsworks errors. |
+| OpenWeather PM2.5 model | LIVE | Trained on 17,921 hours of OpenWeather history. Test MAE (µg/m³) against the baseline of 8.62: 0.80 at 1 h, 5.08 at 6 h, 7.92 at 12 h and 9.79 at 24 h. |
+| Hopsworks log tables | LIVE | A separate read on 1 January found 215 raw observations, 11 feature rows, 4,992 forecasts, 104 agent decisions, 38 LLM calls and 286 drift records. There are no duplicate IDs. The forecasts cover all 24 hours from 31 December 12:00 to 1 January 11:00 UTC. |
+| Hopsworks Model Registry | LIVE | Ten of eleven packages are registered and verified by download: the LSTM, SARIMAX, the OpenWeather PM2.5 model (version 2), and the rain, humidity, temperature, AQI, UV, wind direction and wind speed models. The models in version 1 of all ten packages were loaded and gave valid forecasts. |
+| Remaining registration | BLOCKED | `aetherix_daily_models` holds 62 models in 33 MB. All 62 load and forecast locally. It does not fit in the daily upload limit that was left on 1 January. The daily job registers it once there is room, and skips it if it is already there. |
 
 The local evidence is in `outputs/audit31/`, which Git ignores.
 
@@ -58,9 +62,8 @@ The local evidence is in `outputs/audit31/`, which Git ignores.
 | Alerts stored advice for one audience | Each alert stores advice for all three |
 | Keys pasted with a stray space or line break made both providers fail on the first hosted run | Surrounding whitespace is removed before use |
 | Public dashboards could only show a frozen file | Hourly sanitized feed with validation, freshness labels and archive fallback |
+| Updating a stored row crashes the Hopsworks write job and blocks the table | Stored rows are never rewritten, and OpenWeather hours are stored only once they are 7 days old |
 | Plain `pytest` collected a third-party suite | `pytest.ini` limits collection to `tests` |
-
-On the published revision `4cb1e06`, the Hopsworks pilot command imports `reviewed_pilot`, which was never committed. The hourly and daily commands are unaffected. This working tree contains the missing code.
 
 ## Reproduce
 

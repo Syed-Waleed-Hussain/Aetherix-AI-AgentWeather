@@ -1,6 +1,6 @@
 # AETHERIX AI | Karachi weather and air quality
 
-**10Pearls project report · 31 December 2026**
+**10Pearls project report · 1 January 2027**
 
 [Vercel dashboard](https://aetherix-ai.vercel.app/) · [Streamlit dashboard](https://aetherix-ai-agentweather-ehmuptrinjmjlnjuhnunin.streamlit.app/) · [Verification record](FINAL_VERIFICATION.md)
 
@@ -12,7 +12,7 @@ The training archive covers 17,448 aligned hourly timestamps from 15 November 20
 
 The hourly pipeline groups samples by UTC hour, prefers eligible provider values field by field and preserves timestamps and source lineage. OpenWeather Unix timestamps are interpreted in UTC and wind speeds are converted from m/s to km/h. AQICN timestamps use their station offset. An earlier coordinate lookup returned station 13747 about 590 km away. The adapter now checks station identity, requires Karachi in the name and applies a 35 km radius. If needed, it searches for local candidates. Future readings and observations older than two hours are rejected.
 
-OpenWeather passed a separate live check with a 191-second-old reading. Karachi station 11790 last reported on 4 March 2025 and failed freshness validation. The 31 December forecast used OpenWeather for temperature, humidity and wind. Explicitly enabled Open-Meteo modeled estimates supplied AQI, PM2.5, UV and precipitation. The dashboards name both sources and list the modeled fields.
+OpenWeather passed a separate live check with a 191-second-old reading. AQICN's keyword search offers only station 11790 in Karachi, which last reported on 4 March 2025 and is rejected as stale. Its map also lists a community sensor at the University of Karachi, 14 km from the forecast point. On 1 January 2027 the adapter was extended to find it and read an AQI of 111, observed 19 minutes earlier. The modeled value for that area was 83. The AQI models learned the modeled scale, so the reading is stored locally for comparison and is not a model input. AQICN's terms do not allow redistribution, so it is not sent to Hopsworks or the public feed. The 31 December forecast used OpenWeather for temperature, humidity and wind. Explicitly enabled Open-Meteo modeled estimates supplied AQI, PM2.5, UV and precipitation. The dashboards name both sources and list the modeled fields.
 
 Forward filling was disabled in the audited archive and current pipeline. Missing values carry flags. Classical estimators use training-set medians for missing predictors. Missing rainfall stays unknown. Explicit modeled supplementation can provide UV, AQI and lag history. Without adequate coverage, the runner records gaps. Modeled inputs are excluded from observed labels for refresh and live error monitoring.
 
@@ -45,6 +45,27 @@ The saved temperature comparison aligns the following models on the same 2,594 i
 Source artifacts are artifacts/day3_5/test_predictions.csv and artifacts/day4b/model_comparison.csv in the trusted local archive. Random Forest had the lowest temperature RMSE. Seasonal naive had the lowest MAE. The full matched four-model comparison covers temperature. Classical models and seasonal baselines cover all eight outputs.
 
 At +24 hours, seasonal naive was selected for precipitation and UV. Precipitation R² of −0.5071 means squared error exceeded the constant test-mean reference. Frequent dry hours make the small MAE misleading. The rain classifier improved Brier score to 0.0658 from 0.1179 for seasonal naive. Occurrence skill does not establish accurate rainfall amounts. Wet-hour errors and severe events need separate evaluation.
+
+### Gradient boosting candidate
+
+A gradient boosting model was added on 1 January 2027. It predicts the change from the current value instead of the value itself. It was compared with the saved models on the original split for six metrics and all 24 hours. The validation period made the choice, with the same 2% margin as daily training, and the test period was only used for reporting.
+
+| Metric | Hours where it was chosen | Average change in test MAE there |
+|---|---|---:|
+| Temperature | 1 to 12, 15 to 17 | -12.8% |
+| Relative humidity | 1 to 10 | -12.3% |
+| Wind speed | 1 to 5, 7 to 9 | -6.6% |
+| UV index | 1 to 4 | -22.9% |
+| US AQI | 1 to 9 | -24.1% |
+| Precipitation | 1 | -7.8% |
+
+It was chosen for 47 of 144 combinations and lowered the test error for 44 of them. Temperature at 15 and 16 hours and humidity at 10 hours came out slightly worse. It was not chosen 24 hours ahead for any metric, so the 24-hour table above still applies. All results are in [boosting_evaluation.csv](docs/boosting_evaluation.csv), produced by `scripts/evaluate_boosting.py`.
+
+Boosting is now a candidate in daily training. It reaches the live feed only where it passes the normal replacement rule.
+
+Precipitation shows a limit of that rule. Boosting raises the 24-hour R² from -0.51 to 0.13, but models are chosen by MAE. Most hours are dry, and MAE then favors a forecast of zero. The rule was left unchanged. Choosing precipitation models by RMSE would be a sensible next decision, and it needs a wetter season to test.
+
+For humidity, warning at a lower forecast value was also tried. At 24 hours it caught 120 of the 211 hours but raised 351 false alarms. Repeating yesterday's value caught 85 with 120 false alarms, so the lower warning level was not adopted.
 
 ## Agent performance and advisories
 
@@ -89,7 +110,12 @@ Earlier runs flagged calendar features such as day of year every time, because a
 | The Groq model was retired by the provider | Automatic retry with a supported model |
 | The LLM did not write the report | Groq writes it and a fact check guards it |
 | Drift was flagged on every run | Same-season comparison without calendar features |
-| AQICN returned distant or stale stations | Name, distance and age checks reject them, and the modeled fallback is labeled |
+| AQICN returned distant or stale stations | Name, distance and age checks reject them. The map lookup finds the one active Karachi sensor |
+| OpenWeather revises its last few days, which made the Hopsworks comparison fail and stopped the daily job | Hours are stored only after they are 7 days old and no longer change. A failed step stops only the steps that need it |
+| Hopsworks' Hudi version crashes when a stored row is updated, and the rejected rows then block the table | Tables are append-only. The blocked air-pollution table was replaced by version 2 and version 1 was left as it was |
+| Hopsworks jobs sometimes fail or stall | Each table is tried three times, each step has a 45-minute limit, and waiting runs are merged into one upload |
+| Hours were missing in Hopsworks after the computer had been off | The next run rebuilds them from the public feed history and marks their origin |
+| GitHub did not start the daily training on 1 January | The hourly timer starts it when no daily run has succeeded in 23 hours |
 
 ## Automation and release status
 
@@ -99,6 +125,8 @@ The training job is scheduled daily and is also started by the feed when forecas
 
 Some gains are large and some are small. Two weeks of dry December weather decided them, so they show that the new models fit the current season better, not that they are better all year.
 
-Hopsworks project `aetherix_agentweather` holds the 17,448-row feature history, 18,504 hours of training data and 17,899 hours of OpenWeather air-pollution history. Each table was read back and compared after the upload. `scripts/hopsworks_job.py` stores hourly runs in six log tables, reads the training data back, trains from it and registers the models. The Hopsworks key is deliberately not on GitHub, so these jobs run only on the development computer. Every upload first checks that the project is still on the free plan and stays within 200 MB and 200 jobs a day. On 31 December that limit left four of the eleven model packages for a later run. The two older GitHub workflows that need the key stay switched off.
+Hopsworks project `aetherix_agentweather` holds the 17,448-row feature history, 18,528 hours of training data and 17,754 hours of OpenWeather air-pollution history. Each table was read back and compared after the upload. `scripts/hopsworks_job.py` stores hourly runs in six log tables, reads the training data back, trains from it and registers the models. The Hopsworks key is deliberately not on GitHub, so these jobs run only on the development computer. Every upload first checks that the project is still on the free plan and stays within 200 MB and 200 jobs a day. Ten of the eleven model packages are registered. Each was downloaded again and its models produced valid forecasts. The last one, with the daily retrained models, is 33 MB and counts four times against the limit, so it waits for the next day's run. The two older GitHub workflows that need the key stay switched off.
 
-A separate PM2.5 model is trained on OpenWeather's own history. Its test error in µg/m³ is 1.32 at 1 hour, 5.81 at 6, 8.53 at 12 and 11.99 at 24, against 8.62 for the seasonal baseline. It is therefore not used for the 24-hour dashboards.
+The daily job on 1 January compared 192 models on 18,528 hours read back from Hopsworks. It replaced 45, kept 99 and skipped 48 rain models. Of the 45, 42 are gradient boosting. These are the models on the development computer. GitHub trains its own set, which the public feed uses.
+
+A separate PM2.5 model is trained on OpenWeather's own history. With gradient boosting its test error in µg/m³ is 0.80 at 1 hour, 5.08 at 6, 7.92 at 12 and 9.79 at 24, against 8.62 for the seasonal baseline. It is therefore not used for the 24-hour dashboards.
