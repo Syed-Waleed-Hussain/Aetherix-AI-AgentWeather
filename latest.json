@@ -8,6 +8,86 @@
       "action": "Logged for source and seasonal review",
       "drift_type": "data_distribution",
       "metric": "temperature_c",
+      "score": 0.3422861014324429,
+      "threshold": 0.25,
+      "time_utc": "2027-01-01T00:00:00+00:00"
+    },
+    {
+      "action": "Logged for source and seasonal review",
+      "drift_type": "data_distribution",
+      "metric": "relative_humidity_percent",
+      "score": 0.6652632597754549,
+      "threshold": 0.25,
+      "time_utc": "2027-01-01T00:00:00+00:00"
+    },
+    {
+      "action": "Logged for source and seasonal review",
+      "drift_type": "data_distribution",
+      "metric": "wind_speed_kmh",
+      "score": 0.5096786682152535,
+      "threshold": 0.25,
+      "time_utc": "2027-01-01T00:00:00+00:00"
+    },
+    {
+      "action": "Logged for source and seasonal review",
+      "drift_type": "data_distribution",
+      "metric": "us_aqi",
+      "score": 0.6815718157181572,
+      "threshold": 0.25,
+      "time_utc": "2027-01-01T00:00:00+00:00"
+    },
+    {
+      "action": "Logged for source and seasonal review",
+      "drift_type": "data_distribution",
+      "metric": "pm2_5_ug_m3",
+      "score": 0.4855303910181959,
+      "threshold": 0.25,
+      "time_utc": "2027-01-01T00:00:00+00:00"
+    },
+    {
+      "action": "Logged for source and seasonal review",
+      "drift_type": "data_distribution",
+      "metric": "temperature_c_lag_24h",
+      "score": 0.34295392953929543,
+      "threshold": 0.25,
+      "time_utc": "2027-01-01T00:00:00+00:00"
+    },
+    {
+      "action": "Logged for source and seasonal review",
+      "drift_type": "data_distribution",
+      "metric": "temperature_c_lag_48h",
+      "score": 0.36077235772357724,
+      "threshold": 0.25,
+      "time_utc": "2027-01-01T00:00:00+00:00"
+    },
+    {
+      "action": "Logged for source and seasonal review",
+      "drift_type": "data_distribution",
+      "metric": "relative_humidity_percent_lag_24h",
+      "score": 0.695460704607046,
+      "threshold": 0.25,
+      "time_utc": "2027-01-01T00:00:00+00:00"
+    },
+    {
+      "action": "Logged for source and seasonal review",
+      "drift_type": "data_distribution",
+      "metric": "wind_speed_kmh_lag_24h",
+      "score": 0.6570460704607046,
+      "threshold": 0.25,
+      "time_utc": "2027-01-01T00:00:00+00:00"
+    },
+    {
+      "action": "Logged for source and seasonal review",
+      "drift_type": "data_distribution",
+      "metric": "us_aqi_lag_24h",
+      "score": 0.8173441734417344,
+      "threshold": 0.25,
+      "time_utc": "2027-01-01T00:00:00+00:00"
+    },
+    {
+      "action": "Logged for source and seasonal review",
+      "drift_type": "data_distribution",
+      "metric": "temperature_c",
       "score": 0.33769631371012504,
       "threshold": 0.25,
       "time_utc": "2026-12-31T23:00:00+00:00"
@@ -1047,6 +1127,16 @@
   ],
   "history": [
     {
+      "completed_at_utc": "2027-01-01T00:33:59.535051+00:00",
+      "drift_status": "input_shift",
+      "forecast_status": "ok",
+      "issue_utc": "2027-01-01T00:00:00+00:00",
+      "llm_failure": null,
+      "llm_latency_ms": 632.07,
+      "mode": "current",
+      "request_id": "614bf00f-40cb-45eb-b80d-db3791aa83f1"
+    },
+    {
       "completed_at_utc": "2026-12-31T23:34:35.879829+00:00",
       "drift_status": "input_shift",
       "forecast_status": "ok",
@@ -1177,15 +1267,22 @@
       "request_id": "d1c73f22-2f7a-49c6-b9d2-250df7e3db96"
     }
   ],
-  "latest_data_utc": "2026-12-31T23:34:32+00:00",
+  "latest_data_utc": "2027-01-01T00:26:13+00:00",
   "llm_audit": {
     "failure": null,
     "model": "openai/gpt-oss-20b",
-    "prompt": "You are a weather news writer. Write one short local news report of 70 to 120 words in plain English prose, using only the forecast facts in the JSON below. Copy numbers and 24-hour PKT times exactly. Do not add numbers, places, causes, comparisons or advice that are not in the facts. Mention every listed alert. If the alerts list is empty, say no alert thresholds are reached. No headings, lists, markdown or links.\nFACTS: {\"alerts\": [], \"city\": \"Karachi\", \"horizon_hours\": 24, \"issued\": \"04:00 PKT, 01 Jan 2027\", \"outlook\": {\"precipitation_mm\": {\"high\": 0.0, \"same_all_hours\": true, \"unit\": \"mm\"}, \"rain_occurred\": {\"high\": 1.4, \"high_at\": \"23:00 PKT, 01 Jan 2027\", \"low\": 0.0, \"low_at\": \"11:00 PKT, 01 Jan 2027\", \"unit\": \"%\"}, \"relative_humidity_percent\": {\"high\": 43.6, \"high_at\": \"02:00 PKT, 02 Jan 2027\", \"low\": 18.4, \"low_at\": \"14:00 PKT, 01 Jan 2027\", \"unit\": \"%\"}, \"temperature_c\": {\"high\": 24.2, \"high_at\": \"16:00 PKT, 01 Jan 2027\", \"low\": 15.2, \"low_at\": \"06:00 PKT, 01 Jan 2027\", \"unit\": \"\u00b0C\"}, \"us_aqi\": {\"category_at_high\": \"moderate\", \"high\": 90.5, \"high_at\": \"04:00 PKT, 02 Jan 2027\", \"low\": 85.3, \"low_at\": \"13:00 PKT, 01 Jan 2027\", \"unit\": \"US AQI\"}, \"uv_index\": {\"high\": 4.7, \"high_at\": \"13:00 PKT, 01 Jan 2027\", \"low\": 0.0, \"low_at\": \"07:00 PKT, 01 Jan 2027\", \"unit\": \"UV index\"}, \"wind_from\": \"north-east\", \"wind_speed_kmh\": {\"high\": 15.4, \"high_at\": \"05:00 PKT, 01 Jan 2027\", \"low\": 8.1, \"low_at\": \"02:00 PKT, 02 Jan 2027\", \"unit\": \"km/h\"}}}",
-    "response": "Issued at 04:00 PKT, 01 Jan 2027, the 24-hour outlook for Karachi shows no alert thresholds are reached. Precipitation is expected to remain at 0.0 mm, with rain occurring at a high of 1.4 % at 23:00 PKT, 01 Jan 2027 and a low of 0.0 % at 11:00 PKT, 01 Jan 2027. Relative humidity will peak at 43.6 % at 02:00 PKT, 02 Jan 2027 and fall to 18.4 % at 14:00 PKT, 01 Jan 2027. Temperature will reach a high of 24.2 \u00b0C at 16:00 PKT, 01 Jan 2027 and drop to a low of 15.2 \u00b0C at 06:00 PKT, 01 Jan 2027. The US AQI will hit a high of 90.5 at 04:00 PKT, 02 Jan 2027 and a low of 85.3 at 13:00 PKT, 01 Jan 2027. UV index will be highest at 4.7 at 13:00 PKT, 01 Jan 2027 and lowest at 0.0 at 07:00 PKT, 01 Jan 2027. Wind will come from the north-east, with speed peaking at 15.4 km/h at 05:00 PKT, 01 Jan 2027 and falling to 8.1 km/h at 02:00 PKT, 02 Jan 2027.",
+    "prompt": "You are a weather news writer. Write one short local news report of 70 to 120 words in plain English prose, using only the forecast facts in the JSON below. Copy numbers and 24-hour PKT times exactly. Do not add numbers, places, causes, comparisons or advice that are not in the facts. Mention every listed alert. If the alerts list is empty, say no alert thresholds are reached. No headings, lists, markdown or links.\nFACTS: {\"alerts\": [], \"city\": \"Karachi\", \"horizon_hours\": 24, \"issued\": \"05:00 PKT, 01 Jan 2027\", \"outlook\": {\"precipitation_mm\": {\"high\": 0.0, \"same_all_hours\": true, \"unit\": \"mm\"}, \"rain_occurred\": {\"high\": 2.5, \"high_at\": \"02:00 PKT, 02 Jan 2027\", \"low\": 0.0, \"low_at\": \"12:00 PKT, 01 Jan 2027\", \"unit\": \"%\"}, \"relative_humidity_percent\": {\"high\": 44.1, \"high_at\": \"03:00 PKT, 02 Jan 2027\", \"low\": 18.2, \"low_at\": \"14:00 PKT, 01 Jan 2027\", \"unit\": \"%\"}, \"temperature_c\": {\"high\": 24.7, \"high_at\": \"15:00 PKT, 01 Jan 2027\", \"low\": 14.2, \"low_at\": \"07:00 PKT, 01 Jan 2027\", \"unit\": \"\u00b0C\"}, \"us_aqi\": {\"category_at_high\": \"moderate\", \"high\": 90.7, \"high_at\": \"19:00 PKT, 01 Jan 2027\", \"low\": 83.8, \"low_at\": \"14:00 PKT, 01 Jan 2027\", \"unit\": \"US AQI\"}, \"uv_index\": {\"high\": 4.7, \"high_at\": \"13:00 PKT, 01 Jan 2027\", \"low\": 0.0, \"low_at\": \"19:00 PKT, 01 Jan 2027\", \"unit\": \"UV index\"}, \"wind_from\": \"north-east\", \"wind_speed_kmh\": {\"high\": 11.8, \"high_at\": \"18:00 PKT, 01 Jan 2027\", \"low\": 7.7, \"low_at\": \"12:00 PKT, 01 Jan 2027\", \"unit\": \"km/h\"}}}",
+    "response": "Issued at 05:00 PKT, 01 Jan 2027, the 24-hour outlook for Karachi shows no alerts. Precipitation is expected to be 0.0 mm and rain will not occur. Relative humidity will reach a high of 44.1 % at 03:00 PKT, 02 Jan 2027 and fall to a low of 18.2 % at 14:00 PKT, 01 Jan 2027. Temperature will peak at 24.7 \u00b0C at 15:00 PKT, 01 Jan 2027 and drop to 14.2 \u00b0C at 07:00 PKT, 01 Jan 2027. The US AQI will be moderate, with a high of 90.7 at 19:00 PKT, 01 Jan 2027 and a low of 83.8 at 14:00 PKT, 01 Jan 2027. UV index will reach 4.7 at 13:00 PKT, 01 Jan 2027 and fall to 0.0 at 19:00 PKT, 01 Jan 2027. Wind will come from the north-east, with a high speed of 11.8 km/h at 18:00 PKT, 01 Jan 2027 and a low of 7.7 km/h at 12:00 PKT, 01 Jan 2027.",
     "status": "ok"
   },
   "llm_calls": [
+    {
+      "called_at_utc": "2027-01-01T00:33:58.124149+00:00",
+      "failure": null,
+      "latency_ms": 629.85,
+      "model": "openai/gpt-oss-20b",
+      "status": "ok"
+    },
     {
       "called_at_utc": "2026-12-31T23:34:34.862072+00:00",
       "failure": null,
@@ -1278,40 +1375,40 @@
       "status": "failed"
     }
   ],
-  "published_at_utc": "2026-12-31T23:34:37.551975+00:00",
+  "published_at_utc": "2027-01-01T00:34:01.671987+00:00",
   "run": {
     "alerts": [],
     "city": "karachi",
-    "completed_at_utc": "2026-12-31T23:34:35.879829Z",
+    "completed_at_utc": "2027-01-01T00:33:59.535051Z",
     "coverage_gaps": [],
     "data_status": "current",
     "decisions": [
       {
         "agent": "forecast",
         "decision": "192 predictions, 0 coverage gaps, 0 seasonal fallbacks.",
-        "finished_at_utc": "2026-12-31T23:34:34.846646Z",
-        "started_at_utc": "2026-12-31T23:34:33.361667Z",
+        "finished_at_utc": "2027-01-01T00:33:58.103911Z",
+        "started_at_utc": "2027-01-01T00:33:55.431948Z",
         "status": "ok"
       },
       {
         "agent": "alert",
         "decision": "Found 0 alert windows.",
-        "finished_at_utc": "2026-12-31T23:34:34.851301Z",
-        "started_at_utc": "2026-12-31T23:34:34.851240Z",
+        "finished_at_utc": "2027-01-01T00:33:58.109498Z",
+        "started_at_utc": "2027-01-01T00:33:58.109349Z",
         "status": "ok"
       },
       {
         "agent": "weather_report",
         "decision": "groq_report",
-        "finished_at_utc": "2026-12-31T23:34:35.426737Z",
-        "started_at_utc": "2026-12-31T23:34:34.853592Z",
+        "finished_at_utc": "2027-01-01T00:33:58.756667Z",
+        "started_at_utc": "2027-01-01T00:33:58.112014Z",
         "status": "ok"
       },
       {
         "agent": "drift_detection",
         "decision": "input_shift",
-        "finished_at_utc": "2026-12-31T23:34:35.879829Z",
-        "started_at_utc": "2026-12-31T23:34:35.479364Z",
+        "finished_at_utc": "2027-01-01T00:33:59.535051Z",
+        "started_at_utc": "2027-01-01T00:33:58.759834Z",
         "status": "ok"
       }
     ],
@@ -1329,31 +1426,31 @@
         "us_aqi_lag_24h"
       ],
       "affected_models": [],
-      "evaluated_as_of_utc": "2026-12-31T23:00:00Z",
+      "evaluated_as_of_utc": "2027-01-01T00:00:00Z",
       "events": [
         {
           "action": "Logged for source and seasonal review",
           "drift_type": "data_distribution",
           "metric": "temperature_c",
-          "score": 0.33769631371012504,
+          "score": 0.3422861014324429,
           "threshold": 0.25,
-          "time_utc": "2026-12-31T23:00:00+00:00"
+          "time_utc": "2027-01-01T00:00:00+00:00"
         },
         {
           "action": "Logged for source and seasonal review",
           "drift_type": "data_distribution",
           "metric": "relative_humidity_percent",
-          "score": 0.6651198289091325,
+          "score": 0.6652632597754549,
           "threshold": 0.25,
-          "time_utc": "2026-12-31T23:00:00+00:00"
+          "time_utc": "2027-01-01T00:00:00+00:00"
         },
         {
           "action": "Logged for source and seasonal review",
           "drift_type": "data_distribution",
           "metric": "wind_speed_kmh",
-          "score": 0.5082443595520292,
+          "score": 0.5096786682152535,
           "threshold": 0.25,
-          "time_utc": "2026-12-31T23:00:00+00:00"
+          "time_utc": "2027-01-01T00:00:00+00:00"
         },
         {
           "action": "Logged for source and seasonal review",
@@ -1361,31 +1458,31 @@
           "metric": "us_aqi",
           "score": 0.6815718157181572,
           "threshold": 0.25,
-          "time_utc": "2026-12-31T23:00:00+00:00"
+          "time_utc": "2027-01-01T00:00:00+00:00"
         },
         {
           "action": "Logged for source and seasonal review",
           "drift_type": "data_distribution",
           "metric": "pm2_5_ug_m3",
-          "score": 0.48481323668658377,
+          "score": 0.4855303910181959,
           "threshold": 0.25,
-          "time_utc": "2026-12-31T23:00:00+00:00"
+          "time_utc": "2027-01-01T00:00:00+00:00"
         },
         {
           "action": "Logged for source and seasonal review",
           "drift_type": "data_distribution",
           "metric": "temperature_c_lag_24h",
-          "score": 0.3364567543980525,
+          "score": 0.34295392953929543,
           "threshold": 0.25,
-          "time_utc": "2026-12-31T23:00:00+00:00"
+          "time_utc": "2027-01-01T00:00:00+00:00"
         },
         {
           "action": "Logged for source and seasonal review",
           "drift_type": "data_distribution",
           "metric": "temperature_c_lag_48h",
-          "score": 0.35283584978706933,
+          "score": 0.36077235772357724,
           "threshold": 0.25,
-          "time_utc": "2026-12-31T23:00:00+00:00"
+          "time_utc": "2027-01-01T00:00:00+00:00"
         },
         {
           "action": "Logged for source and seasonal review",
@@ -1393,23 +1490,23 @@
           "metric": "relative_humidity_percent_lag_24h",
           "score": 0.695460704607046,
           "threshold": 0.25,
-          "time_utc": "2026-12-31T23:00:00+00:00"
+          "time_utc": "2027-01-01T00:00:00+00:00"
         },
         {
           "action": "Logged for source and seasonal review",
           "drift_type": "data_distribution",
           "metric": "wind_speed_kmh_lag_24h",
-          "score": 0.657663864774241,
+          "score": 0.6570460704607046,
           "threshold": 0.25,
-          "time_utc": "2026-12-31T23:00:00+00:00"
+          "time_utc": "2027-01-01T00:00:00+00:00"
         },
         {
           "action": "Logged for source and seasonal review",
           "drift_type": "data_distribution",
           "metric": "us_aqi_lag_24h",
-          "score": 0.8156492581874972,
+          "score": 0.8173441734417344,
           "threshold": 0.25,
-          "time_utc": "2026-12-31T23:00:00+00:00"
+          "time_utc": "2027-01-01T00:00:00+00:00"
         }
       ],
       "feature_flag_count": null,
@@ -1417,20 +1514,20 @@
         {
           "feature": "temperature_c",
           "flagged": true,
-          "ks": 0.33769631371012504,
+          "ks": 0.3422861014324429,
           "missing_rate_change": 0.0,
           "recent_missing_rate": 0.0,
-          "recent_rows": 83.0,
+          "recent_rows": 84.0,
           "reference_missing_rate": 0.0,
           "reference_rows": 2952.0
         },
         {
           "feature": "relative_humidity_percent",
           "flagged": true,
-          "ks": 0.6651198289091325,
+          "ks": 0.6652632597754549,
           "missing_rate_change": 0.0,
           "recent_missing_rate": 0.0,
-          "recent_rows": 83.0,
+          "recent_rows": 84.0,
           "reference_missing_rate": 0.0,
           "reference_rows": 2952.0
         },
@@ -1440,27 +1537,27 @@
           "ks": 0.0030487804878048808,
           "missing_rate_change": 0.0,
           "recent_missing_rate": 0.0,
-          "recent_rows": 83.0,
+          "recent_rows": 84.0,
           "reference_missing_rate": 0.0,
           "reference_rows": 2952.0
         },
         {
           "feature": "wind_speed_kmh",
           "flagged": true,
-          "ks": 0.5082443595520292,
+          "ks": 0.5096786682152535,
           "missing_rate_change": 0.0,
           "recent_missing_rate": 0.0,
-          "recent_rows": 83.0,
+          "recent_rows": 84.0,
           "reference_missing_rate": 0.0,
           "reference_rows": 2952.0
         },
         {
           "feature": "uv_index",
           "flagged": false,
-          "ks": 0.06866898488261997,
+          "ks": 0.0725416182733255,
           "missing_rate_change": 0.0,
           "recent_missing_rate": 0.0,
-          "recent_rows": 83.0,
+          "recent_rows": 84.0,
           "reference_missing_rate": 0.0,
           "reference_rows": 2952.0
         },
@@ -1470,37 +1567,37 @@
           "ks": 0.6815718157181572,
           "missing_rate_change": 0.0,
           "recent_missing_rate": 0.0,
-          "recent_rows": 83.0,
+          "recent_rows": 84.0,
           "reference_missing_rate": 0.0,
           "reference_rows": 2952.0
         },
         {
           "feature": "pm2_5_ug_m3",
           "flagged": true,
-          "ks": 0.48481323668658377,
+          "ks": 0.4855303910181959,
           "missing_rate_change": 0.0,
           "recent_missing_rate": 0.0,
-          "recent_rows": 83.0,
+          "recent_rows": 84.0,
           "reference_missing_rate": 0.0,
           "reference_rows": 2952.0
         },
         {
           "feature": "temperature_c_lag_24h",
           "flagged": true,
-          "ks": 0.3364567543980525,
+          "ks": 0.34295392953929543,
           "missing_rate_change": 0.0,
           "recent_missing_rate": 0.0,
-          "recent_rows": 59.0,
+          "recent_rows": 60.0,
           "reference_missing_rate": 0.0,
           "reference_rows": 2952.0
         },
         {
           "feature": "temperature_c_lag_48h",
           "flagged": true,
-          "ks": 0.35283584978706933,
+          "ks": 0.36077235772357724,
           "missing_rate_change": 0.0,
           "recent_missing_rate": 0.0,
-          "recent_rows": 35.0,
+          "recent_rows": 36.0,
           "reference_missing_rate": 0.0,
           "reference_rows": 2952.0
         },
@@ -1510,37 +1607,37 @@
           "ks": 0.695460704607046,
           "missing_rate_change": 0.0,
           "recent_missing_rate": 0.0,
-          "recent_rows": 59.0,
+          "recent_rows": 60.0,
           "reference_missing_rate": 0.0,
           "reference_rows": 2952.0
         },
         {
           "feature": "wind_speed_kmh_lag_24h",
           "flagged": true,
-          "ks": 0.657663864774241,
+          "ks": 0.6570460704607046,
           "missing_rate_change": 0.0,
           "recent_missing_rate": 0.0,
-          "recent_rows": 59.0,
+          "recent_rows": 60.0,
           "reference_missing_rate": 0.0,
           "reference_rows": 2952.0
         },
         {
           "feature": "uv_index_lag_24h",
           "flagged": false,
-          "ks": 0.08820793716411746,
+          "ks": 0.09329268292682924,
           "missing_rate_change": 0.0,
           "recent_missing_rate": 0.0,
-          "recent_rows": 59.0,
+          "recent_rows": 60.0,
           "reference_missing_rate": 0.0,
           "reference_rows": 2952.0
         },
         {
           "feature": "us_aqi_lag_24h",
           "flagged": true,
-          "ks": 0.8156492581874972,
+          "ks": 0.8173441734417344,
           "missing_rate_change": 0.0,
           "recent_missing_rate": 0.0,
-          "recent_rows": 59.0,
+          "recent_rows": 60.0,
           "reference_missing_rate": 0.0,
           "reference_rows": 2952.0
         }
@@ -1564,52 +1661,52 @@
     "forecast_status": "ok",
     "horizon": 24,
     "inference_enabled": false,
-    "issue_utc": "2026-12-31T23:00:00Z",
+    "issue_utc": "2027-01-01T00:00:00Z",
     "llm_failure": null,
-    "llm_latency_ms": 564.33,
+    "llm_latency_ms": 632.07,
     "mode": "current",
     "model_provenance": {
       "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
       "field_lineage": {
         "pm2_5_ug_m3": {
-          "ingested_at_utc": "2026-12-31T23:34:30.839394+00:00",
+          "ingested_at_utc": "2027-01-01T00:33:52.767067+00:00",
           "source": "open_meteo_modeled",
-          "source_timestamp": "2026-12-31T23:00:00+00:00"
+          "source_timestamp": "2027-01-01T00:00:00+00:00"
         },
         "precipitation_mm": {
-          "ingested_at_utc": "2026-12-31T23:34:30.839394+00:00",
+          "ingested_at_utc": "2027-01-01T00:33:52.767067+00:00",
           "source": "open_meteo_modeled",
-          "source_timestamp": "2026-12-31T23:00:00+00:00"
+          "source_timestamp": "2027-01-01T00:00:00+00:00"
         },
         "relative_humidity_percent": {
-          "ingested_at_utc": "2026-12-31T23:34:32.517269+00:00",
+          "ingested_at_utc": "2027-01-01T00:33:54.774292+00:00",
           "source": "openweather",
-          "source_timestamp": "2026-12-31T23:34:32+00:00"
+          "source_timestamp": "2027-01-01T00:26:13+00:00"
         },
         "temperature_c": {
-          "ingested_at_utc": "2026-12-31T23:34:32.517269+00:00",
+          "ingested_at_utc": "2027-01-01T00:33:54.774292+00:00",
           "source": "openweather",
-          "source_timestamp": "2026-12-31T23:34:32+00:00"
+          "source_timestamp": "2027-01-01T00:26:13+00:00"
         },
         "us_aqi": {
-          "ingested_at_utc": "2026-12-31T23:34:30.839394+00:00",
+          "ingested_at_utc": "2027-01-01T00:33:52.767067+00:00",
           "source": "open_meteo_modeled",
-          "source_timestamp": "2026-12-31T23:00:00+00:00"
+          "source_timestamp": "2027-01-01T00:00:00+00:00"
         },
         "uv_index": {
-          "ingested_at_utc": "2026-12-31T23:34:30.839394+00:00",
+          "ingested_at_utc": "2027-01-01T00:33:52.767067+00:00",
           "source": "open_meteo_modeled",
-          "source_timestamp": "2026-12-31T23:00:00+00:00"
+          "source_timestamp": "2027-01-01T00:00:00+00:00"
         },
         "wind_direction_degrees": {
-          "ingested_at_utc": "2026-12-31T23:34:32.517269+00:00",
+          "ingested_at_utc": "2027-01-01T00:33:54.774292+00:00",
           "source": "openweather",
-          "source_timestamp": "2026-12-31T23:34:32+00:00"
+          "source_timestamp": "2027-01-01T00:26:13+00:00"
         },
         "wind_speed_kmh": {
-          "ingested_at_utc": "2026-12-31T23:34:32.517269+00:00",
+          "ingested_at_utc": "2027-01-01T00:33:54.774292+00:00",
           "source": "openweather",
-          "source_timestamp": "2026-12-31T23:34:32+00:00"
+          "source_timestamp": "2027-01-01T00:26:13+00:00"
         }
       },
       "mode": "current_modeled_inputs",
@@ -1643,8 +1740,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "\u00b0C",
-        "valid_at_utc": "2027-01-01T00:00:00Z",
-        "value": 15.581652321848447
+        "valid_at_utc": "2027-01-01T01:00:00Z",
+        "value": 14.380389081211328
       },
       {
         "horizon": 2,
@@ -1660,8 +1757,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "\u00b0C",
-        "valid_at_utc": "2027-01-01T01:00:00Z",
-        "value": 15.179244693627886
+        "valid_at_utc": "2027-01-01T02:00:00Z",
+        "value": 14.19409142527599
       },
       {
         "horizon": 3,
@@ -1677,8 +1774,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "\u00b0C",
-        "valid_at_utc": "2027-01-01T02:00:00Z",
-        "value": 15.21485635728431
+        "valid_at_utc": "2027-01-01T03:00:00Z",
+        "value": 14.759812614504705
       },
       {
         "horizon": 4,
@@ -1694,8 +1791,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "\u00b0C",
-        "valid_at_utc": "2027-01-01T03:00:00Z",
-        "value": 15.494132451745342
+        "valid_at_utc": "2027-01-01T04:00:00Z",
+        "value": 16.110531475985244
       },
       {
         "horizon": 5,
@@ -1711,8 +1808,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "\u00b0C",
-        "valid_at_utc": "2027-01-01T04:00:00Z",
-        "value": 16.594733603543176
+        "valid_at_utc": "2027-01-01T05:00:00Z",
+        "value": 18.002057321514933
       },
       {
         "horizon": 6,
@@ -1728,8 +1825,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "\u00b0C",
-        "valid_at_utc": "2027-01-01T05:00:00Z",
-        "value": 18.398568717347487
+        "valid_at_utc": "2027-01-01T06:00:00Z",
+        "value": 20.00736294889106
       },
       {
         "horizon": 7,
@@ -1745,28 +1842,11 @@
         },
         "physical_bounds_applied": false,
         "unit": "\u00b0C",
-        "valid_at_utc": "2027-01-01T06:00:00Z",
-        "value": 20.014774696202
+        "valid_at_utc": "2027-01-01T07:00:00Z",
+        "value": 21.688199472228515
       },
       {
         "horizon": 8,
-        "metric": "temperature_c",
-        "model": {
-          "artifact": "seasonal_history",
-          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
-          "fallback_for": null,
-          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
-          "name": "seasonal_naive",
-          "registry_version": null,
-          "selection": "validation"
-        },
-        "physical_bounds_applied": false,
-        "unit": "\u00b0C",
-        "valid_at_utc": "2027-01-01T07:00:00Z",
-        "value": 21.8
-      },
-      {
-        "horizon": 9,
         "metric": "temperature_c",
         "model": {
           "artifact": "seasonal_history",
@@ -1783,7 +1863,7 @@
         "value": 23.2
       },
       {
-        "horizon": 10,
+        "horizon": 9,
         "metric": "temperature_c",
         "model": {
           "artifact": "seasonal_history",
@@ -1800,6 +1880,23 @@
         "value": 24.1
       },
       {
+        "horizon": 10,
+        "metric": "temperature_c",
+        "model": {
+          "artifact": "seasonal_history",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "seasonal_naive",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "\u00b0C",
+        "valid_at_utc": "2027-01-01T10:00:00Z",
+        "value": 24.7
+      },
+      {
         "horizon": 11,
         "metric": "temperature_c",
         "model": {
@@ -1813,8 +1910,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "\u00b0C",
-        "valid_at_utc": "2027-01-01T10:00:00Z",
-        "value": 23.47450047994647
+        "valid_at_utc": "2027-01-01T11:00:00Z",
+        "value": 23.197002627113147
       },
       {
         "horizon": 12,
@@ -1830,8 +1927,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "\u00b0C",
-        "valid_at_utc": "2027-01-01T11:00:00Z",
-        "value": 24.176251508280153
+        "valid_at_utc": "2027-01-01T12:00:00Z",
+        "value": 22.657795347518547
       },
       {
         "horizon": 13,
@@ -1847,8 +1944,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "\u00b0C",
-        "valid_at_utc": "2027-01-01T12:00:00Z",
-        "value": 22.592570620703853
+        "valid_at_utc": "2027-01-01T13:00:00Z",
+        "value": 21.608727660583952
       },
       {
         "horizon": 14,
@@ -1864,28 +1961,11 @@
         },
         "physical_bounds_applied": false,
         "unit": "\u00b0C",
-        "valid_at_utc": "2027-01-01T13:00:00Z",
-        "value": 20.925087629057977
+        "valid_at_utc": "2027-01-01T14:00:00Z",
+        "value": 18.81344430383631
       },
       {
         "horizon": 15,
-        "metric": "temperature_c",
-        "model": {
-          "artifact": "seasonal_history",
-          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
-          "fallback_for": null,
-          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
-          "name": "seasonal_naive",
-          "registry_version": null,
-          "selection": "validation"
-        },
-        "physical_bounds_applied": false,
-        "unit": "\u00b0C",
-        "valid_at_utc": "2027-01-01T14:00:00Z",
-        "value": 18.07
-      },
-      {
-        "horizon": 16,
         "metric": "temperature_c",
         "model": {
           "artifact": "seasonal_history",
@@ -1902,6 +1982,23 @@
         "value": 17.07
       },
       {
+        "horizon": 16,
+        "metric": "temperature_c",
+        "model": {
+          "artifact": "seasonal_history",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "seasonal_naive",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "\u00b0C",
+        "valid_at_utc": "2027-01-01T16:00:00Z",
+        "value": 15.07
+      },
+      {
         "horizon": 17,
         "metric": "temperature_c",
         "model": {
@@ -1915,8 +2012,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "\u00b0C",
-        "valid_at_utc": "2027-01-01T16:00:00Z",
-        "value": 16.421498642380463
+        "valid_at_utc": "2027-01-01T17:00:00Z",
+        "value": 15.471335145934
       },
       {
         "horizon": 18,
@@ -1932,8 +2029,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "\u00b0C",
-        "valid_at_utc": "2027-01-01T17:00:00Z",
-        "value": 18.59688924641258
+        "valid_at_utc": "2027-01-01T18:00:00Z",
+        "value": 17.87926702995196
       },
       {
         "horizon": 19,
@@ -1949,8 +2046,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "\u00b0C",
-        "valid_at_utc": "2027-01-01T18:00:00Z",
-        "value": 17.41532165682226
+        "valid_at_utc": "2027-01-01T19:00:00Z",
+        "value": 17.43763781261922
       },
       {
         "horizon": 20,
@@ -1966,8 +2063,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "\u00b0C",
-        "valid_at_utc": "2027-01-01T19:00:00Z",
-        "value": 16.96097848756873
+        "valid_at_utc": "2027-01-01T20:00:00Z",
+        "value": 16.698535969762943
       },
       {
         "horizon": 21,
@@ -1983,8 +2080,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "\u00b0C",
-        "valid_at_utc": "2027-01-01T20:00:00Z",
-        "value": 16.173812181425223
+        "valid_at_utc": "2027-01-01T21:00:00Z",
+        "value": 16.064821352057322
       },
       {
         "horizon": 22,
@@ -2000,8 +2097,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "\u00b0C",
-        "valid_at_utc": "2027-01-01T21:00:00Z",
-        "value": 15.705510064708744
+        "valid_at_utc": "2027-01-01T22:00:00Z",
+        "value": 15.648199895132668
       },
       {
         "horizon": 23,
@@ -2017,8 +2114,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "\u00b0C",
-        "valid_at_utc": "2027-01-01T22:00:00Z",
-        "value": 15.557563929940113
+        "valid_at_utc": "2027-01-01T23:00:00Z",
+        "value": 15.405458688527926
       },
       {
         "horizon": 24,
@@ -2034,8 +2131,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "\u00b0C",
-        "valid_at_utc": "2027-01-01T23:00:00Z",
-        "value": 15.570732449724375
+        "valid_at_utc": "2027-01-02T00:00:00Z",
+        "value": 15.050841167058532
       },
       {
         "horizon": 1,
@@ -2051,8 +2148,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "%",
-        "valid_at_utc": "2027-01-01T00:00:00Z",
-        "value": 20.032916530271436
+        "valid_at_utc": "2027-01-01T01:00:00Z",
+        "value": 24.121797901570282
       },
       {
         "horizon": 2,
@@ -2068,8 +2165,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "%",
-        "valid_at_utc": "2027-01-01T01:00:00Z",
-        "value": 22.853125370056574
+        "valid_at_utc": "2027-01-01T02:00:00Z",
+        "value": 28.417995407891496
       },
       {
         "horizon": 3,
@@ -2085,8 +2182,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "%",
-        "valid_at_utc": "2027-01-01T02:00:00Z",
-        "value": 25.70979841765994
+        "valid_at_utc": "2027-01-01T03:00:00Z",
+        "value": 29.757765583484133
       },
       {
         "horizon": 4,
@@ -2102,8 +2199,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "%",
-        "valid_at_utc": "2027-01-01T03:00:00Z",
-        "value": 26.892310557951866
+        "valid_at_utc": "2027-01-01T04:00:00Z",
+        "value": 27.64663925196328
       },
       {
         "horizon": 5,
@@ -2119,8 +2216,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "%",
-        "valid_at_utc": "2027-01-01T04:00:00Z",
-        "value": 31.938514108778655
+        "valid_at_utc": "2027-01-01T05:00:00Z",
+        "value": 28.46207807554534
       },
       {
         "horizon": 6,
@@ -2136,8 +2233,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "%",
-        "valid_at_utc": "2027-01-01T05:00:00Z",
-        "value": 28.732217360301274
+        "valid_at_utc": "2027-01-01T06:00:00Z",
+        "value": 22.74266958371095
       },
       {
         "horizon": 7,
@@ -2153,8 +2250,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "%",
-        "valid_at_utc": "2027-01-01T06:00:00Z",
-        "value": 23.86910322541835
+        "valid_at_utc": "2027-01-01T07:00:00Z",
+        "value": 19.353490294911445
       },
       {
         "horizon": 8,
@@ -2170,8 +2267,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "%",
-        "valid_at_utc": "2027-01-01T07:00:00Z",
-        "value": 20.515336203687195
+        "valid_at_utc": "2027-01-01T08:00:00Z",
+        "value": 19.593448947037537
       },
       {
         "horizon": 9,
@@ -2187,8 +2284,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "%",
-        "valid_at_utc": "2027-01-01T08:00:00Z",
-        "value": 19.433146093266693
+        "valid_at_utc": "2027-01-01T09:00:00Z",
+        "value": 18.241291507022016
       },
       {
         "horizon": 10,
@@ -2204,8 +2301,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "%",
-        "valid_at_utc": "2027-01-01T09:00:00Z",
-        "value": 18.37598482676135
+        "valid_at_utc": "2027-01-01T10:00:00Z",
+        "value": 18.4069942539519
       },
       {
         "horizon": 11,
@@ -2221,8 +2318,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "%",
-        "valid_at_utc": "2027-01-01T10:00:00Z",
-        "value": 18.67989983026386
+        "valid_at_utc": "2027-01-01T11:00:00Z",
+        "value": 18.66688433398096
       },
       {
         "horizon": 12,
@@ -2238,8 +2335,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "%",
-        "valid_at_utc": "2027-01-01T11:00:00Z",
-        "value": 20.470454185827045
+        "valid_at_utc": "2027-01-01T12:00:00Z",
+        "value": 21.51539264439817
       },
       {
         "horizon": 13,
@@ -2255,8 +2352,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "%",
-        "valid_at_utc": "2027-01-01T12:00:00Z",
-        "value": 23.286878991056106
+        "valid_at_utc": "2027-01-01T13:00:00Z",
+        "value": 24.78149619631362
       },
       {
         "horizon": 14,
@@ -2272,8 +2369,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "%",
-        "valid_at_utc": "2027-01-01T13:00:00Z",
-        "value": 24.588281314389754
+        "valid_at_utc": "2027-01-01T14:00:00Z",
+        "value": 27.43531123304486
       },
       {
         "horizon": 15,
@@ -2289,8 +2386,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "%",
-        "valid_at_utc": "2027-01-01T14:00:00Z",
-        "value": 28.23515037996637
+        "valid_at_utc": "2027-01-01T15:00:00Z",
+        "value": 32.529107715793124
       },
       {
         "horizon": 16,
@@ -2306,8 +2403,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "%",
-        "valid_at_utc": "2027-01-01T15:00:00Z",
-        "value": 31.88201041311196
+        "valid_at_utc": "2027-01-01T16:00:00Z",
+        "value": 31.2636609258788
       },
       {
         "horizon": 17,
@@ -2323,8 +2420,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "%",
-        "valid_at_utc": "2027-01-01T16:00:00Z",
-        "value": 32.445534119503016
+        "valid_at_utc": "2027-01-01T17:00:00Z",
+        "value": 32.729429501601544
       },
       {
         "horizon": 18,
@@ -2340,8 +2437,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "%",
-        "valid_at_utc": "2027-01-01T17:00:00Z",
-        "value": 34.91147976666858
+        "valid_at_utc": "2027-01-01T18:00:00Z",
+        "value": 34.96883029913688
       },
       {
         "horizon": 19,
@@ -2357,8 +2454,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "%",
-        "valid_at_utc": "2027-01-01T18:00:00Z",
-        "value": 37.41040378418499
+        "valid_at_utc": "2027-01-01T19:00:00Z",
+        "value": 37.588355944760146
       },
       {
         "horizon": 20,
@@ -2374,8 +2471,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "%",
-        "valid_at_utc": "2027-01-01T19:00:00Z",
-        "value": 38.337950201886706
+        "valid_at_utc": "2027-01-01T20:00:00Z",
+        "value": 39.674080151236794
       },
       {
         "horizon": 21,
@@ -2391,8 +2488,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "%",
-        "valid_at_utc": "2027-01-01T20:00:00Z",
-        "value": 35.95022412686778
+        "valid_at_utc": "2027-01-01T21:00:00Z",
+        "value": 38.76834555407262
       },
       {
         "horizon": 22,
@@ -2408,8 +2505,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "%",
-        "valid_at_utc": "2027-01-01T21:00:00Z",
-        "value": 43.60580464688293
+        "valid_at_utc": "2027-01-01T22:00:00Z",
+        "value": 44.05311137455739
       },
       {
         "horizon": 23,
@@ -2425,8 +2522,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "%",
-        "valid_at_utc": "2027-01-01T22:00:00Z",
-        "value": 40.073131009910846
+        "valid_at_utc": "2027-01-01T23:00:00Z",
+        "value": 38.882028322976176
       },
       {
         "horizon": 24,
@@ -2442,8 +2539,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "%",
-        "valid_at_utc": "2027-01-01T23:00:00Z",
-        "value": 40.33981033468486
+        "valid_at_utc": "2027-01-02T00:00:00Z",
+        "value": 41.56850682905877
       },
       {
         "horizon": 1,
@@ -2459,8 +2556,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "km/h",
-        "valid_at_utc": "2027-01-01T00:00:00Z",
-        "value": 15.401465703025941
+        "valid_at_utc": "2027-01-01T01:00:00Z",
+        "value": 11.605002091394251
       },
       {
         "horizon": 2,
@@ -2476,8 +2573,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "km/h",
-        "valid_at_utc": "2027-01-01T01:00:00Z",
-        "value": 10.527776161034252
+        "valid_at_utc": "2027-01-01T02:00:00Z",
+        "value": 10.909686371188624
       },
       {
         "horizon": 3,
@@ -2493,8 +2590,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "km/h",
-        "valid_at_utc": "2027-01-01T02:00:00Z",
-        "value": 9.905029204433188
+        "valid_at_utc": "2027-01-01T03:00:00Z",
+        "value": 10.395079091870885
       },
       {
         "horizon": 4,
@@ -2510,8 +2607,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "km/h",
-        "valid_at_utc": "2027-01-01T03:00:00Z",
-        "value": 9.386159782844134
+        "valid_at_utc": "2027-01-01T04:00:00Z",
+        "value": 9.813908835643783
       },
       {
         "horizon": 5,
@@ -2527,8 +2624,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "km/h",
-        "valid_at_utc": "2027-01-01T04:00:00Z",
-        "value": 8.26674542350581
+        "valid_at_utc": "2027-01-01T05:00:00Z",
+        "value": 9.57597252906835
       },
       {
         "horizon": 6,
@@ -2544,8 +2641,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "km/h",
-        "valid_at_utc": "2027-01-01T05:00:00Z",
-        "value": 8.608040264922305
+        "valid_at_utc": "2027-01-01T06:00:00Z",
+        "value": 9.493538577892
       },
       {
         "horizon": 7,
@@ -2561,8 +2658,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "km/h",
-        "valid_at_utc": "2027-01-01T06:00:00Z",
-        "value": 8.422933297540295
+        "valid_at_utc": "2027-01-01T07:00:00Z",
+        "value": 7.747048714051935
       },
       {
         "horizon": 8,
@@ -2578,8 +2675,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "km/h",
-        "valid_at_utc": "2027-01-01T07:00:00Z",
-        "value": 8.473733523861625
+        "valid_at_utc": "2027-01-01T08:00:00Z",
+        "value": 8.585025341966322
       },
       {
         "horizon": 9,
@@ -2595,8 +2692,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "km/h",
-        "valid_at_utc": "2027-01-01T08:00:00Z",
-        "value": 8.764794712454973
+        "valid_at_utc": "2027-01-01T09:00:00Z",
+        "value": 9.629662547190772
       },
       {
         "horizon": 10,
@@ -2612,8 +2709,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "km/h",
-        "valid_at_utc": "2027-01-01T09:00:00Z",
-        "value": 9.189805816353578
+        "valid_at_utc": "2027-01-01T10:00:00Z",
+        "value": 10.79804869970398
       },
       {
         "horizon": 11,
@@ -2629,8 +2726,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "km/h",
-        "valid_at_utc": "2027-01-01T10:00:00Z",
-        "value": 9.990576708148106
+        "valid_at_utc": "2027-01-01T11:00:00Z",
+        "value": 11.6539646984742
       },
       {
         "horizon": 12,
@@ -2646,8 +2743,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "km/h",
-        "valid_at_utc": "2027-01-01T11:00:00Z",
-        "value": 10.84599366280244
+        "valid_at_utc": "2027-01-01T12:00:00Z",
+        "value": 11.823757718258484
       },
       {
         "horizon": 13,
@@ -2663,8 +2760,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "km/h",
-        "valid_at_utc": "2027-01-01T12:00:00Z",
-        "value": 11.80364443960401
+        "valid_at_utc": "2027-01-01T13:00:00Z",
+        "value": 11.83589829944404
       },
       {
         "horizon": 14,
@@ -2680,8 +2777,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "km/h",
-        "valid_at_utc": "2027-01-01T13:00:00Z",
-        "value": 11.948313256050211
+        "valid_at_utc": "2027-01-01T14:00:00Z",
+        "value": 11.163875708628098
       },
       {
         "horizon": 15,
@@ -2697,8 +2794,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "km/h",
-        "valid_at_utc": "2027-01-01T14:00:00Z",
-        "value": 11.65234806508112
+        "valid_at_utc": "2027-01-01T15:00:00Z",
+        "value": 10.177562418969426
       },
       {
         "horizon": 16,
@@ -2714,8 +2811,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "km/h",
-        "valid_at_utc": "2027-01-01T15:00:00Z",
-        "value": 10.977468353224427
+        "valid_at_utc": "2027-01-01T16:00:00Z",
+        "value": 9.336177878088739
       },
       {
         "horizon": 17,
@@ -2731,8 +2828,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "km/h",
-        "valid_at_utc": "2027-01-01T16:00:00Z",
-        "value": 10.261798000468403
+        "valid_at_utc": "2027-01-01T17:00:00Z",
+        "value": 8.652022857878302
       },
       {
         "horizon": 18,
@@ -2748,8 +2845,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "km/h",
-        "valid_at_utc": "2027-01-01T17:00:00Z",
-        "value": 9.578865903542084
+        "valid_at_utc": "2027-01-01T18:00:00Z",
+        "value": 8.27205579734027
       },
       {
         "horizon": 19,
@@ -2765,8 +2862,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "km/h",
-        "valid_at_utc": "2027-01-01T18:00:00Z",
-        "value": 8.946728090877404
+        "valid_at_utc": "2027-01-01T19:00:00Z",
+        "value": 8.29315664018459
       },
       {
         "horizon": 20,
@@ -2782,8 +2879,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "km/h",
-        "valid_at_utc": "2027-01-01T19:00:00Z",
-        "value": 8.787541901426861
+        "valid_at_utc": "2027-01-01T20:00:00Z",
+        "value": 8.297656956140006
       },
       {
         "horizon": 21,
@@ -2799,8 +2896,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "km/h",
-        "valid_at_utc": "2027-01-01T20:00:00Z",
-        "value": 9.21203814684196
+        "valid_at_utc": "2027-01-01T21:00:00Z",
+        "value": 8.562313863351587
       },
       {
         "horizon": 22,
@@ -2816,8 +2913,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "km/h",
-        "valid_at_utc": "2027-01-01T21:00:00Z",
-        "value": 8.115355055104763
+        "valid_at_utc": "2027-01-01T22:00:00Z",
+        "value": 8.45874266593557
       },
       {
         "horizon": 23,
@@ -2833,8 +2930,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "km/h",
-        "valid_at_utc": "2027-01-01T22:00:00Z",
-        "value": 10.387905918008858
+        "valid_at_utc": "2027-01-01T23:00:00Z",
+        "value": 10.588527505812873
       },
       {
         "horizon": 24,
@@ -2850,8 +2947,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "km/h",
-        "valid_at_utc": "2027-01-01T23:00:00Z",
-        "value": 11.268872162343577
+        "valid_at_utc": "2027-01-02T00:00:00Z",
+        "value": 10.949102237179765
       },
       {
         "horizon": 1,
@@ -2867,8 +2964,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "\u00b0",
-        "valid_at_utc": "2027-01-01T00:00:00Z",
-        "value": 23.07496074839498
+        "valid_at_utc": "2027-01-01T01:00:00Z",
+        "value": 29.69338528069869
       },
       {
         "horizon": 2,
@@ -2884,8 +2981,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "\u00b0",
-        "valid_at_utc": "2027-01-01T01:00:00Z",
-        "value": 27.82727573736108
+        "valid_at_utc": "2027-01-01T02:00:00Z",
+        "value": 35.10868873898403
       },
       {
         "horizon": 3,
@@ -2901,8 +2998,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "\u00b0",
-        "valid_at_utc": "2027-01-01T02:00:00Z",
-        "value": 30.039555526652844
+        "valid_at_utc": "2027-01-01T03:00:00Z",
+        "value": 31.69370680616747
       },
       {
         "horizon": 4,
@@ -2918,8 +3015,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "\u00b0",
-        "valid_at_utc": "2027-01-01T03:00:00Z",
-        "value": 38.1219141004025
+        "valid_at_utc": "2027-01-01T04:00:00Z",
+        "value": 37.647529234343516
       },
       {
         "horizon": 5,
@@ -2935,8 +3032,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "\u00b0",
-        "valid_at_utc": "2027-01-01T04:00:00Z",
-        "value": 35.16059887342652
+        "valid_at_utc": "2027-01-01T05:00:00Z",
+        "value": 38.92838224187903
       },
       {
         "horizon": 6,
@@ -2952,8 +3049,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "\u00b0",
-        "valid_at_utc": "2027-01-01T05:00:00Z",
-        "value": 42.12671555590814
+        "valid_at_utc": "2027-01-01T06:00:00Z",
+        "value": 44.22752367015673
       },
       {
         "horizon": 7,
@@ -2969,8 +3066,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "\u00b0",
-        "valid_at_utc": "2027-01-01T06:00:00Z",
-        "value": 41.29856646909007
+        "valid_at_utc": "2027-01-01T07:00:00Z",
+        "value": 49.46474989161925
       },
       {
         "horizon": 8,
@@ -2986,8 +3083,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "\u00b0",
-        "valid_at_utc": "2027-01-01T07:00:00Z",
-        "value": 58.04582372092541
+        "valid_at_utc": "2027-01-01T08:00:00Z",
+        "value": 49.85818204706408
       },
       {
         "horizon": 9,
@@ -3003,8 +3100,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "\u00b0",
-        "valid_at_utc": "2027-01-01T08:00:00Z",
-        "value": 54.561110196146494
+        "valid_at_utc": "2027-01-01T09:00:00Z",
+        "value": 73.82389662064801
       },
       {
         "horizon": 10,
@@ -3020,8 +3117,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "\u00b0",
-        "valid_at_utc": "2027-01-01T09:00:00Z",
-        "value": 11.593992018506219
+        "valid_at_utc": "2027-01-01T10:00:00Z",
+        "value": 75.96478955988562
       },
       {
         "horizon": 11,
@@ -3037,8 +3134,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "\u00b0",
-        "valid_at_utc": "2027-01-01T10:00:00Z",
-        "value": 47.65585428478782
+        "valid_at_utc": "2027-01-01T11:00:00Z",
+        "value": 22.3187909340768
       },
       {
         "horizon": 12,
@@ -3054,8 +3151,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "\u00b0",
-        "valid_at_utc": "2027-01-01T11:00:00Z",
-        "value": 332.2592330170616
+        "valid_at_utc": "2027-01-01T12:00:00Z",
+        "value": 319.2952155515122
       },
       {
         "horizon": 13,
@@ -3071,8 +3168,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "\u00b0",
-        "valid_at_utc": "2027-01-01T12:00:00Z",
-        "value": 8.255763027166175
+        "valid_at_utc": "2027-01-01T13:00:00Z",
+        "value": 302.0503509241511
       },
       {
         "horizon": 14,
@@ -3088,8 +3185,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "\u00b0",
-        "valid_at_utc": "2027-01-01T13:00:00Z",
-        "value": 1.6966497597646222
+        "valid_at_utc": "2027-01-01T14:00:00Z",
+        "value": 324.61197425580417
       },
       {
         "horizon": 15,
@@ -3105,8 +3202,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "\u00b0",
-        "valid_at_utc": "2027-01-01T14:00:00Z",
-        "value": 356.6054820479297
+        "valid_at_utc": "2027-01-01T15:00:00Z",
+        "value": 1.0574969670799885
       },
       {
         "horizon": 16,
@@ -3122,8 +3219,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "\u00b0",
-        "valid_at_utc": "2027-01-01T15:00:00Z",
-        "value": 354.6009756845845
+        "valid_at_utc": "2027-01-01T16:00:00Z",
+        "value": 357.07163058717504
       },
       {
         "horizon": 17,
@@ -3139,8 +3236,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "\u00b0",
-        "valid_at_utc": "2027-01-01T16:00:00Z",
-        "value": 4.7689762525852055
+        "valid_at_utc": "2027-01-01T17:00:00Z",
+        "value": 8.578921708502216
       },
       {
         "horizon": 18,
@@ -3156,8 +3253,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "\u00b0",
-        "valid_at_utc": "2027-01-01T17:00:00Z",
-        "value": 19.025596222913546
+        "valid_at_utc": "2027-01-01T18:00:00Z",
+        "value": 26.544492777513117
       },
       {
         "horizon": 19,
@@ -3173,8 +3270,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "\u00b0",
-        "valid_at_utc": "2027-01-01T18:00:00Z",
-        "value": 15.79793636004713
+        "valid_at_utc": "2027-01-01T19:00:00Z",
+        "value": 18.971073568405277
       },
       {
         "horizon": 20,
@@ -3190,8 +3287,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "\u00b0",
-        "valid_at_utc": "2027-01-01T19:00:00Z",
-        "value": 20.235126011059492
+        "valid_at_utc": "2027-01-01T20:00:00Z",
+        "value": 20.69825946891538
       },
       {
         "horizon": 21,
@@ -3207,8 +3304,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "\u00b0",
-        "valid_at_utc": "2027-01-01T20:00:00Z",
-        "value": 20.456889295092044
+        "valid_at_utc": "2027-01-01T21:00:00Z",
+        "value": 19.629073988399007
       },
       {
         "horizon": 22,
@@ -3224,8 +3321,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "\u00b0",
-        "valid_at_utc": "2027-01-01T21:00:00Z",
-        "value": 14.513095789109999
+        "valid_at_utc": "2027-01-01T22:00:00Z",
+        "value": 20.985092764659097
       },
       {
         "horizon": 23,
@@ -3241,8 +3338,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "\u00b0",
-        "valid_at_utc": "2027-01-01T22:00:00Z",
-        "value": 20.59947024633359
+        "valid_at_utc": "2027-01-01T23:00:00Z",
+        "value": 23.630242941735396
       },
       {
         "horizon": 24,
@@ -3258,8 +3355,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "\u00b0",
-        "valid_at_utc": "2027-01-01T23:00:00Z",
-        "value": 22.742536175229738
+        "valid_at_utc": "2027-01-02T00:00:00Z",
+        "value": 26.227341812186733
       },
       {
         "horizon": 1,
@@ -3275,7 +3372,7 @@
         },
         "physical_bounds_applied": false,
         "unit": "mm",
-        "valid_at_utc": "2027-01-01T00:00:00Z",
+        "valid_at_utc": "2027-01-01T01:00:00Z",
         "value": 0.0
       },
       {
@@ -3292,7 +3389,7 @@
         },
         "physical_bounds_applied": false,
         "unit": "mm",
-        "valid_at_utc": "2027-01-01T01:00:00Z",
+        "valid_at_utc": "2027-01-01T02:00:00Z",
         "value": 0.0
       },
       {
@@ -3309,7 +3406,7 @@
         },
         "physical_bounds_applied": false,
         "unit": "mm",
-        "valid_at_utc": "2027-01-01T02:00:00Z",
+        "valid_at_utc": "2027-01-01T03:00:00Z",
         "value": 0.0
       },
       {
@@ -3326,7 +3423,7 @@
         },
         "physical_bounds_applied": false,
         "unit": "mm",
-        "valid_at_utc": "2027-01-01T03:00:00Z",
+        "valid_at_utc": "2027-01-01T04:00:00Z",
         "value": 0.0
       },
       {
@@ -3343,7 +3440,7 @@
         },
         "physical_bounds_applied": false,
         "unit": "mm",
-        "valid_at_utc": "2027-01-01T04:00:00Z",
+        "valid_at_utc": "2027-01-01T05:00:00Z",
         "value": 0.0
       },
       {
@@ -3360,7 +3457,7 @@
         },
         "physical_bounds_applied": false,
         "unit": "mm",
-        "valid_at_utc": "2027-01-01T05:00:00Z",
+        "valid_at_utc": "2027-01-01T06:00:00Z",
         "value": 0.0
       },
       {
@@ -3377,7 +3474,7 @@
         },
         "physical_bounds_applied": false,
         "unit": "mm",
-        "valid_at_utc": "2027-01-01T06:00:00Z",
+        "valid_at_utc": "2027-01-01T07:00:00Z",
         "value": 0.0
       },
       {
@@ -3394,7 +3491,7 @@
         },
         "physical_bounds_applied": false,
         "unit": "mm",
-        "valid_at_utc": "2027-01-01T07:00:00Z",
+        "valid_at_utc": "2027-01-01T08:00:00Z",
         "value": 0.0
       },
       {
@@ -3411,7 +3508,7 @@
         },
         "physical_bounds_applied": false,
         "unit": "mm",
-        "valid_at_utc": "2027-01-01T08:00:00Z",
+        "valid_at_utc": "2027-01-01T09:00:00Z",
         "value": 0.0
       },
       {
@@ -3428,7 +3525,7 @@
         },
         "physical_bounds_applied": false,
         "unit": "mm",
-        "valid_at_utc": "2027-01-01T09:00:00Z",
+        "valid_at_utc": "2027-01-01T10:00:00Z",
         "value": 0.0
       },
       {
@@ -3445,7 +3542,7 @@
         },
         "physical_bounds_applied": false,
         "unit": "mm",
-        "valid_at_utc": "2027-01-01T10:00:00Z",
+        "valid_at_utc": "2027-01-01T11:00:00Z",
         "value": 0.0
       },
       {
@@ -3462,7 +3559,7 @@
         },
         "physical_bounds_applied": false,
         "unit": "mm",
-        "valid_at_utc": "2027-01-01T11:00:00Z",
+        "valid_at_utc": "2027-01-01T12:00:00Z",
         "value": 0.0
       },
       {
@@ -3479,7 +3576,7 @@
         },
         "physical_bounds_applied": false,
         "unit": "mm",
-        "valid_at_utc": "2027-01-01T12:00:00Z",
+        "valid_at_utc": "2027-01-01T13:00:00Z",
         "value": 0.0
       },
       {
@@ -3496,7 +3593,7 @@
         },
         "physical_bounds_applied": false,
         "unit": "mm",
-        "valid_at_utc": "2027-01-01T13:00:00Z",
+        "valid_at_utc": "2027-01-01T14:00:00Z",
         "value": 0.0
       },
       {
@@ -3513,7 +3610,7 @@
         },
         "physical_bounds_applied": false,
         "unit": "mm",
-        "valid_at_utc": "2027-01-01T14:00:00Z",
+        "valid_at_utc": "2027-01-01T15:00:00Z",
         "value": 0.0
       },
       {
@@ -3530,7 +3627,7 @@
         },
         "physical_bounds_applied": false,
         "unit": "mm",
-        "valid_at_utc": "2027-01-01T15:00:00Z",
+        "valid_at_utc": "2027-01-01T16:00:00Z",
         "value": 0.0
       },
       {
@@ -3547,7 +3644,7 @@
         },
         "physical_bounds_applied": false,
         "unit": "mm",
-        "valid_at_utc": "2027-01-01T16:00:00Z",
+        "valid_at_utc": "2027-01-01T17:00:00Z",
         "value": 0.0
       },
       {
@@ -3564,7 +3661,7 @@
         },
         "physical_bounds_applied": false,
         "unit": "mm",
-        "valid_at_utc": "2027-01-01T17:00:00Z",
+        "valid_at_utc": "2027-01-01T18:00:00Z",
         "value": 0.0
       },
       {
@@ -3581,7 +3678,7 @@
         },
         "physical_bounds_applied": false,
         "unit": "mm",
-        "valid_at_utc": "2027-01-01T18:00:00Z",
+        "valid_at_utc": "2027-01-01T19:00:00Z",
         "value": 0.0
       },
       {
@@ -3598,7 +3695,7 @@
         },
         "physical_bounds_applied": false,
         "unit": "mm",
-        "valid_at_utc": "2027-01-01T19:00:00Z",
+        "valid_at_utc": "2027-01-01T20:00:00Z",
         "value": 0.0
       },
       {
@@ -3615,7 +3712,7 @@
         },
         "physical_bounds_applied": false,
         "unit": "mm",
-        "valid_at_utc": "2027-01-01T20:00:00Z",
+        "valid_at_utc": "2027-01-01T21:00:00Z",
         "value": 0.0
       },
       {
@@ -3632,7 +3729,7 @@
         },
         "physical_bounds_applied": false,
         "unit": "mm",
-        "valid_at_utc": "2027-01-01T21:00:00Z",
+        "valid_at_utc": "2027-01-01T22:00:00Z",
         "value": 0.0
       },
       {
@@ -3649,7 +3746,7 @@
         },
         "physical_bounds_applied": false,
         "unit": "mm",
-        "valid_at_utc": "2027-01-01T22:00:00Z",
+        "valid_at_utc": "2027-01-01T23:00:00Z",
         "value": 0.0
       },
       {
@@ -3666,7 +3763,7 @@
         },
         "physical_bounds_applied": false,
         "unit": "mm",
-        "valid_at_utc": "2027-01-01T23:00:00Z",
+        "valid_at_utc": "2027-01-02T00:00:00Z",
         "value": 0.0
       },
       {
@@ -3683,7 +3780,7 @@
         },
         "physical_bounds_applied": false,
         "unit": "probability",
-        "valid_at_utc": "2027-01-01T00:00:00Z",
+        "valid_at_utc": "2027-01-01T01:00:00Z",
         "value": 0.000273697415548015
       },
       {
@@ -3700,8 +3797,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "probability",
-        "valid_at_utc": "2027-01-01T01:00:00Z",
-        "value": 0.011625692512788898
+        "valid_at_utc": "2027-01-01T02:00:00Z",
+        "value": 0.00029310552958612267
       },
       {
         "horizon": 3,
@@ -3717,8 +3814,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "probability",
-        "valid_at_utc": "2027-01-01T02:00:00Z",
-        "value": 0.0032742567768218995
+        "valid_at_utc": "2027-01-01T03:00:00Z",
+        "value": 0.00023934322629346372
       },
       {
         "horizon": 4,
@@ -3734,8 +3831,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "probability",
-        "valid_at_utc": "2027-01-01T03:00:00Z",
-        "value": 0.00012110167841660588
+        "valid_at_utc": "2027-01-01T04:00:00Z",
+        "value": 0.0001022230678823412
       },
       {
         "horizon": 5,
@@ -3751,8 +3848,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "probability",
-        "valid_at_utc": "2027-01-01T04:00:00Z",
-        "value": 0.00015731825495492296
+        "valid_at_utc": "2027-01-01T05:00:00Z",
+        "value": 0.00014456253934151623
       },
       {
         "horizon": 6,
@@ -3768,8 +3865,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "probability",
-        "valid_at_utc": "2027-01-01T05:00:00Z",
-        "value": 0.0004976003493036716
+        "valid_at_utc": "2027-01-01T06:00:00Z",
+        "value": 0.00032564179128824255
       },
       {
         "horizon": 7,
@@ -3785,7 +3882,7 @@
         },
         "physical_bounds_applied": false,
         "unit": "probability",
-        "valid_at_utc": "2027-01-01T06:00:00Z",
+        "valid_at_utc": "2027-01-01T07:00:00Z",
         "value": 4.376670885832451e-05
       },
       {
@@ -3802,7 +3899,7 @@
         },
         "physical_bounds_applied": false,
         "unit": "probability",
-        "valid_at_utc": "2027-01-01T07:00:00Z",
+        "valid_at_utc": "2027-01-01T08:00:00Z",
         "value": 0.00011904973855814862
       },
       {
@@ -3819,7 +3916,7 @@
         },
         "physical_bounds_applied": false,
         "unit": "probability",
-        "valid_at_utc": "2027-01-01T08:00:00Z",
+        "valid_at_utc": "2027-01-01T09:00:00Z",
         "value": 0.00042247968768307576
       },
       {
@@ -3836,8 +3933,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "probability",
-        "valid_at_utc": "2027-01-01T09:00:00Z",
-        "value": 0.0003604530875942802
+        "valid_at_utc": "2027-01-01T10:00:00Z",
+        "value": 0.00041810105069958373
       },
       {
         "horizon": 11,
@@ -3853,8 +3950,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "probability",
-        "valid_at_utc": "2027-01-01T10:00:00Z",
-        "value": 0.004332699309279026
+        "valid_at_utc": "2027-01-01T11:00:00Z",
+        "value": 0.004357669481097126
       },
       {
         "horizon": 12,
@@ -3870,7 +3967,7 @@
         },
         "physical_bounds_applied": false,
         "unit": "probability",
-        "valid_at_utc": "2027-01-01T11:00:00Z",
+        "valid_at_utc": "2027-01-01T12:00:00Z",
         "value": 0.00014952857827872548
       },
       {
@@ -3887,8 +3984,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "probability",
-        "valid_at_utc": "2027-01-01T12:00:00Z",
-        "value": 0.006435210319188134
+        "valid_at_utc": "2027-01-01T13:00:00Z",
+        "value": 0.00014357834583259683
       },
       {
         "horizon": 14,
@@ -3904,8 +4001,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "probability",
-        "valid_at_utc": "2027-01-01T13:00:00Z",
-        "value": 8.956943494695593e-05
+        "valid_at_utc": "2027-01-01T14:00:00Z",
+        "value": 7.373662937380837e-05
       },
       {
         "horizon": 15,
@@ -3921,8 +4018,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "probability",
-        "valid_at_utc": "2027-01-01T14:00:00Z",
-        "value": 0.00010568595335444696
+        "valid_at_utc": "2027-01-01T15:00:00Z",
+        "value": 4.485870274617444e-05
       },
       {
         "horizon": 16,
@@ -3938,8 +4035,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "probability",
-        "valid_at_utc": "2027-01-01T15:00:00Z",
-        "value": 0.0008120726722336801
+        "valid_at_utc": "2027-01-01T16:00:00Z",
+        "value": 0.000822526362386304
       },
       {
         "horizon": 17,
@@ -3955,7 +4052,7 @@
         },
         "physical_bounds_applied": false,
         "unit": "probability",
-        "valid_at_utc": "2027-01-01T16:00:00Z",
+        "valid_at_utc": "2027-01-01T17:00:00Z",
         "value": 4.4161853933828637e-05
       },
       {
@@ -3972,7 +4069,7 @@
         },
         "physical_bounds_applied": false,
         "unit": "probability",
-        "valid_at_utc": "2027-01-01T17:00:00Z",
+        "valid_at_utc": "2027-01-01T18:00:00Z",
         "value": 0.00022537262533876986
       },
       {
@@ -3989,8 +4086,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "probability",
-        "valid_at_utc": "2027-01-01T18:00:00Z",
-        "value": 0.014441778439116615
+        "valid_at_utc": "2027-01-01T19:00:00Z",
+        "value": 0.0043227308200689965
       },
       {
         "horizon": 20,
@@ -4006,8 +4103,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "probability",
-        "valid_at_utc": "2027-01-01T19:00:00Z",
-        "value": 0.00047557952801845205
+        "valid_at_utc": "2027-01-01T20:00:00Z",
+        "value": 0.0005038433985221827
       },
       {
         "horizon": 21,
@@ -4023,8 +4120,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "probability",
-        "valid_at_utc": "2027-01-01T20:00:00Z",
-        "value": 0.007174252238525314
+        "valid_at_utc": "2027-01-01T21:00:00Z",
+        "value": 0.025344858389442705
       },
       {
         "horizon": 22,
@@ -4040,8 +4137,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "probability",
-        "valid_at_utc": "2027-01-01T21:00:00Z",
-        "value": 0.008177330310374412
+        "valid_at_utc": "2027-01-01T22:00:00Z",
+        "value": 0.003526976098487594
       },
       {
         "horizon": 23,
@@ -4057,8 +4154,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "probability",
-        "valid_at_utc": "2027-01-01T22:00:00Z",
-        "value": 0.0006471939749218341
+        "valid_at_utc": "2027-01-01T23:00:00Z",
+        "value": 0.00016714170320955685
       },
       {
         "horizon": 24,
@@ -4074,8 +4171,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "probability",
-        "valid_at_utc": "2027-01-01T23:00:00Z",
-        "value": 0.010558559905064083
+        "valid_at_utc": "2027-01-02T00:00:00Z",
+        "value": 0.005542894389303337
       },
       {
         "horizon": 1,
@@ -4091,8 +4188,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "UV index",
-        "valid_at_utc": "2027-01-01T00:00:00Z",
-        "value": 0.035537775115186535
+        "valid_at_utc": "2027-01-01T01:00:00Z",
+        "value": 0.009827449242350047
       },
       {
         "horizon": 2,
@@ -4108,28 +4205,11 @@
         },
         "physical_bounds_applied": false,
         "unit": "UV index",
-        "valid_at_utc": "2027-01-01T01:00:00Z",
-        "value": 0.06970848848531912
+        "valid_at_utc": "2027-01-01T02:00:00Z",
+        "value": 0.09497324697859426
       },
       {
         "horizon": 3,
-        "metric": "uv_index",
-        "model": {
-          "artifact": "seasonal_history",
-          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
-          "fallback_for": null,
-          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
-          "name": "seasonal_naive",
-          "registry_version": null,
-          "selection": "validation"
-        },
-        "physical_bounds_applied": false,
-        "unit": "UV index",
-        "valid_at_utc": "2027-01-01T02:00:00Z",
-        "value": 0.0
-      },
-      {
-        "horizon": 4,
         "metric": "uv_index",
         "model": {
           "artifact": "seasonal_history",
@@ -4146,7 +4226,7 @@
         "value": 0.1
       },
       {
-        "horizon": 5,
+        "horizon": 4,
         "metric": "uv_index",
         "model": {
           "artifact": "seasonal_history",
@@ -4163,7 +4243,7 @@
         "value": 0.9
       },
       {
-        "horizon": 6,
+        "horizon": 5,
         "metric": "uv_index",
         "model": {
           "artifact": "seasonal_history",
@@ -4180,7 +4260,7 @@
         "value": 2.15
       },
       {
-        "horizon": 7,
+        "horizon": 6,
         "metric": "uv_index",
         "model": {
           "artifact": "seasonal_history",
@@ -4197,7 +4277,7 @@
         "value": 3.45
       },
       {
-        "horizon": 8,
+        "horizon": 7,
         "metric": "uv_index",
         "model": {
           "artifact": "seasonal_history",
@@ -4214,7 +4294,7 @@
         "value": 4.4
       },
       {
-        "horizon": 9,
+        "horizon": 8,
         "metric": "uv_index",
         "model": {
           "artifact": "seasonal_history",
@@ -4231,7 +4311,7 @@
         "value": 4.65
       },
       {
-        "horizon": 10,
+        "horizon": 9,
         "metric": "uv_index",
         "model": {
           "artifact": "seasonal_history",
@@ -4248,7 +4328,7 @@
         "value": 4.2
       },
       {
-        "horizon": 11,
+        "horizon": 10,
         "metric": "uv_index",
         "model": {
           "artifact": "seasonal_history",
@@ -4265,7 +4345,7 @@
         "value": 3.35
       },
       {
-        "horizon": 12,
+        "horizon": 11,
         "metric": "uv_index",
         "model": {
           "artifact": "seasonal_history",
@@ -4282,7 +4362,7 @@
         "value": 2.3
       },
       {
-        "horizon": 13,
+        "horizon": 12,
         "metric": "uv_index",
         "model": {
           "artifact": "seasonal_history",
@@ -4299,7 +4379,7 @@
         "value": 1.1
       },
       {
-        "horizon": 14,
+        "horizon": 13,
         "metric": "uv_index",
         "model": {
           "artifact": "seasonal_history",
@@ -4316,7 +4396,7 @@
         "value": 0.15
       },
       {
-        "horizon": 15,
+        "horizon": 14,
         "metric": "uv_index",
         "model": {
           "artifact": "seasonal_history",
@@ -4333,7 +4413,7 @@
         "value": 0.0
       },
       {
-        "horizon": 16,
+        "horizon": 15,
         "metric": "uv_index",
         "model": {
           "artifact": "seasonal_history",
@@ -4350,7 +4430,7 @@
         "value": 0.0
       },
       {
-        "horizon": 17,
+        "horizon": 16,
         "metric": "uv_index",
         "model": {
           "artifact": "seasonal_history",
@@ -4367,7 +4447,7 @@
         "value": 0.0
       },
       {
-        "horizon": 18,
+        "horizon": 17,
         "metric": "uv_index",
         "model": {
           "artifact": "seasonal_history",
@@ -4384,7 +4464,7 @@
         "value": 0.0
       },
       {
-        "horizon": 19,
+        "horizon": 18,
         "metric": "uv_index",
         "model": {
           "artifact": "seasonal_history",
@@ -4401,7 +4481,7 @@
         "value": 0.0
       },
       {
-        "horizon": 20,
+        "horizon": 19,
         "metric": "uv_index",
         "model": {
           "artifact": "seasonal_history",
@@ -4418,7 +4498,7 @@
         "value": 0.0
       },
       {
-        "horizon": 21,
+        "horizon": 20,
         "metric": "uv_index",
         "model": {
           "artifact": "seasonal_history",
@@ -4435,7 +4515,7 @@
         "value": 0.0
       },
       {
-        "horizon": 22,
+        "horizon": 21,
         "metric": "uv_index",
         "model": {
           "artifact": "seasonal_history",
@@ -4452,6 +4532,23 @@
         "value": 0.0
       },
       {
+        "horizon": 22,
+        "metric": "uv_index",
+        "model": {
+          "artifact": "seasonal_history",
+          "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
+          "fallback_for": null,
+          "feature_schema_sha256": "54b320f469aa16cec9e8dd2a31b9ac999ae09e452f742cdab7910f67cd4903dc",
+          "name": "seasonal_naive",
+          "registry_version": null,
+          "selection": "validation"
+        },
+        "physical_bounds_applied": false,
+        "unit": "UV index",
+        "valid_at_utc": "2027-01-01T22:00:00Z",
+        "value": 0.0
+      },
+      {
         "horizon": 23,
         "metric": "uv_index",
         "model": {
@@ -4465,8 +4562,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "UV index",
-        "valid_at_utc": "2027-01-01T22:00:00Z",
-        "value": 0.012153611597289771
+        "valid_at_utc": "2027-01-01T23:00:00Z",
+        "value": 0.008815577976409436
       },
       {
         "horizon": 24,
@@ -4482,7 +4579,7 @@
         },
         "physical_bounds_applied": false,
         "unit": "UV index",
-        "valid_at_utc": "2027-01-01T23:00:00Z",
+        "valid_at_utc": "2027-01-02T00:00:00Z",
         "value": 0.0
       },
       {
@@ -4499,8 +4596,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "US AQI",
-        "valid_at_utc": "2027-01-01T00:00:00Z",
-        "value": 90.04988179965537
+        "valid_at_utc": "2027-01-01T01:00:00Z",
+        "value": 89.6482226063588
       },
       {
         "horizon": 2,
@@ -4516,8 +4613,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "US AQI",
-        "valid_at_utc": "2027-01-01T01:00:00Z",
-        "value": 89.99538196462822
+        "valid_at_utc": "2027-01-01T02:00:00Z",
+        "value": 89.63729026575669
       },
       {
         "horizon": 3,
@@ -4533,8 +4630,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "US AQI",
-        "valid_at_utc": "2027-01-01T02:00:00Z",
-        "value": 89.55787920461695
+        "valid_at_utc": "2027-01-01T03:00:00Z",
+        "value": 90.38520244940486
       },
       {
         "horizon": 4,
@@ -4550,8 +4647,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "US AQI",
-        "valid_at_utc": "2027-01-01T03:00:00Z",
-        "value": 87.36607978746495
+        "valid_at_utc": "2027-01-01T04:00:00Z",
+        "value": 87.87484127981588
       },
       {
         "horizon": 5,
@@ -4567,8 +4664,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "US AQI",
-        "valid_at_utc": "2027-01-01T04:00:00Z",
-        "value": 90.39380611592297
+        "valid_at_utc": "2027-01-01T05:00:00Z",
+        "value": 88.33569898201888
       },
       {
         "horizon": 6,
@@ -4584,8 +4681,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "US AQI",
-        "valid_at_utc": "2027-01-01T05:00:00Z",
-        "value": 90.12805450135427
+        "valid_at_utc": "2027-01-01T06:00:00Z",
+        "value": 87.59446349540241
       },
       {
         "horizon": 7,
@@ -4601,8 +4698,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "US AQI",
-        "valid_at_utc": "2027-01-01T06:00:00Z",
-        "value": 87.99529367587357
+        "valid_at_utc": "2027-01-01T07:00:00Z",
+        "value": 85.03650192031085
       },
       {
         "horizon": 8,
@@ -4618,8 +4715,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "US AQI",
-        "valid_at_utc": "2027-01-01T07:00:00Z",
-        "value": 85.99614464477973
+        "valid_at_utc": "2027-01-01T08:00:00Z",
+        "value": 84.43710465313028
       },
       {
         "horizon": 9,
@@ -4635,8 +4732,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "US AQI",
-        "valid_at_utc": "2027-01-01T08:00:00Z",
-        "value": 85.33021860017276
+        "valid_at_utc": "2027-01-01T09:00:00Z",
+        "value": 83.84073402119567
       },
       {
         "horizon": 10,
@@ -4652,8 +4749,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "US AQI",
-        "valid_at_utc": "2027-01-01T09:00:00Z",
-        "value": 85.57128062471683
+        "valid_at_utc": "2027-01-01T10:00:00Z",
+        "value": 84.79537809579327
       },
       {
         "horizon": 11,
@@ -4669,8 +4766,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "US AQI",
-        "valid_at_utc": "2027-01-01T10:00:00Z",
-        "value": 86.18481952936074
+        "valid_at_utc": "2027-01-01T11:00:00Z",
+        "value": 86.63794699969183
       },
       {
         "horizon": 12,
@@ -4686,8 +4783,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "US AQI",
-        "valid_at_utc": "2027-01-01T11:00:00Z",
-        "value": 86.89907650826954
+        "valid_at_utc": "2027-01-01T12:00:00Z",
+        "value": 88.74896674865472
       },
       {
         "horizon": 13,
@@ -4703,8 +4800,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "US AQI",
-        "valid_at_utc": "2027-01-01T12:00:00Z",
-        "value": 87.84773570639757
+        "valid_at_utc": "2027-01-01T13:00:00Z",
+        "value": 90.28704967837444
       },
       {
         "horizon": 14,
@@ -4720,8 +4817,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "US AQI",
-        "valid_at_utc": "2027-01-01T13:00:00Z",
-        "value": 88.88114179415494
+        "valid_at_utc": "2027-01-01T14:00:00Z",
+        "value": 90.7075697810516
       },
       {
         "horizon": 15,
@@ -4737,8 +4834,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "US AQI",
-        "valid_at_utc": "2027-01-01T14:00:00Z",
-        "value": 89.41815302665128
+        "valid_at_utc": "2027-01-01T15:00:00Z",
+        "value": 90.11346264008179
       },
       {
         "horizon": 16,
@@ -4754,8 +4851,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "US AQI",
-        "valid_at_utc": "2027-01-01T15:00:00Z",
-        "value": 89.40951513960898
+        "valid_at_utc": "2027-01-01T16:00:00Z",
+        "value": 89.21062899777964
       },
       {
         "horizon": 17,
@@ -4771,8 +4868,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "US AQI",
-        "valid_at_utc": "2027-01-01T16:00:00Z",
-        "value": 89.01798612788996
+        "valid_at_utc": "2027-01-01T17:00:00Z",
+        "value": 88.45985051422605
       },
       {
         "horizon": 18,
@@ -4788,8 +4885,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "US AQI",
-        "valid_at_utc": "2027-01-01T17:00:00Z",
-        "value": 88.9628303439266
+        "valid_at_utc": "2027-01-01T18:00:00Z",
+        "value": 89.2820123473513
       },
       {
         "horizon": 19,
@@ -4805,8 +4902,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "US AQI",
-        "valid_at_utc": "2027-01-01T18:00:00Z",
-        "value": 89.54267193562464
+        "valid_at_utc": "2027-01-01T19:00:00Z",
+        "value": 89.7048035706177
       },
       {
         "horizon": 20,
@@ -4822,8 +4919,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "US AQI",
-        "valid_at_utc": "2027-01-01T19:00:00Z",
-        "value": 89.26780867315823
+        "valid_at_utc": "2027-01-01T20:00:00Z",
+        "value": 88.80896416145927
       },
       {
         "horizon": 21,
@@ -4839,8 +4936,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "US AQI",
-        "valid_at_utc": "2027-01-01T20:00:00Z",
-        "value": 89.4146257427251
+        "valid_at_utc": "2027-01-01T21:00:00Z",
+        "value": 89.13934014855771
       },
       {
         "horizon": 22,
@@ -4856,8 +4953,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "US AQI",
-        "valid_at_utc": "2027-01-01T21:00:00Z",
-        "value": 89.54474223294037
+        "valid_at_utc": "2027-01-01T22:00:00Z",
+        "value": 89.50436003427029
       },
       {
         "horizon": 23,
@@ -4873,8 +4970,8 @@
         },
         "physical_bounds_applied": false,
         "unit": "US AQI",
-        "valid_at_utc": "2027-01-01T22:00:00Z",
-        "value": 90.06328344712317
+        "valid_at_utc": "2027-01-01T23:00:00Z",
+        "value": 90.3086914616573
       },
       {
         "horizon": 24,
@@ -4890,18 +4987,18 @@
         },
         "physical_bounds_applied": false,
         "unit": "US AQI",
-        "valid_at_utc": "2027-01-01T23:00:00Z",
-        "value": 90.49936531467573
+        "valid_at_utc": "2027-01-02T00:00:00Z",
+        "value": 90.69794820536373
       }
     ],
     "report": {
       "alert_count": 0,
       "provider": "groq_report",
-      "text": "Karachi \u2014 Current model outlook using provider-modeled inputs\nIssued 04:00 PKT, 01 Jan 2027 | 24 hours\nIssued at 04:00 PKT, 01 Jan 2027, the 24-hour outlook for Karachi shows no alert thresholds are reached. Precipitation is expected to remain at 0.0 mm, with rain occurring at a high of 1.4 % at 23:00 PKT, 01 Jan 2027 and a low of 0.0 % at 11:00 PKT, 01 Jan 2027. Relative humidity will peak at 43.6 % at 02:00 PKT, 02 Jan 2027 and fall to 18.4 % at 14:00 PKT, 01 Jan 2027. Temperature will reach a high of 24.2 \u00b0C at 16:00 PKT, 01 Jan 2027 and drop to a low of 15.2 \u00b0C at 06:00 PKT, 01 Jan 2027. The US AQI will hit a high of 90.5 at 04:00 PKT, 02 Jan 2027 and a low of 85.3 at 13:00 PKT, 01 Jan 2027. UV index will be highest at 4.7 at 13:00 PKT, 01 Jan 2027 and lowest at 0.0 at 07:00 PKT, 01 Jan 2027. Wind will come from the north-east, with speed peaking at 15.4 km/h at 05:00 PKT, 01 Jan 2027 and falling to 8.1 km/h at 02:00 PKT, 02 Jan 2027.\nNo alert threshold was reached by the available predictions.\nTemperature 15.18\u201324.18 \u00b0C. Peak at 16:00 PKT, 01 Jan 2027.\nHumidity 18.38\u201343.61 %. Peak at 02:00 PKT, 02 Jan 2027.\nWind speed 8.12\u201315.40 km/h. Peak at 05:00 PKT, 01 Jan 2027.\nWind direction starts at 23\u00b0 at 05:00 PKT, 01 Jan 2027.\nHourly precipitation 0.00\u20130.00 mm.\nRain probability 0.0\u20131.4 %. Peak at 23:00 PKT, 01 Jan 2027.\nUV index 0.00\u20134.65 UV index. Peak at 13:00 PKT, 01 Jan 2027.\nAir quality 85.33\u201390.50 US AQI. Peak at 04:00 PKT, 02 Jan 2027."
+      "text": "Karachi \u2014 Current model outlook using provider-modeled inputs\nIssued 05:00 PKT, 01 Jan 2027 | 24 hours\nIssued at 05:00 PKT, 01 Jan 2027, the 24-hour outlook for Karachi shows no alerts. Precipitation is expected to be 0.0 mm and rain will not occur. Relative humidity will reach a high of 44.1 % at 03:00 PKT, 02 Jan 2027 and fall to a low of 18.2 % at 14:00 PKT, 01 Jan 2027. Temperature will peak at 24.7 \u00b0C at 15:00 PKT, 01 Jan 2027 and drop to 14.2 \u00b0C at 07:00 PKT, 01 Jan 2027. The US AQI will be moderate, with a high of 90.7 at 19:00 PKT, 01 Jan 2027 and a low of 83.8 at 14:00 PKT, 01 Jan 2027. UV index will reach 4.7 at 13:00 PKT, 01 Jan 2027 and fall to 0.0 at 19:00 PKT, 01 Jan 2027. Wind will come from the north-east, with a high speed of 11.8 km/h at 18:00 PKT, 01 Jan 2027 and a low of 7.7 km/h at 12:00 PKT, 01 Jan 2027.\nNo alert threshold was reached by the available predictions.\nTemperature 14.19\u201324.70 \u00b0C. Peak at 15:00 PKT, 01 Jan 2027.\nHumidity 18.24\u201344.05 %. Peak at 03:00 PKT, 02 Jan 2027.\nWind speed 7.75\u201311.84 km/h. Peak at 18:00 PKT, 01 Jan 2027.\nWind direction starts at 30\u00b0 at 06:00 PKT, 01 Jan 2027.\nHourly precipitation 0.00\u20130.00 mm.\nRain probability 0.0\u20132.5 %. Peak at 02:00 PKT, 02 Jan 2027.\nUV index 0.00\u20134.65 UV index. Peak at 13:00 PKT, 01 Jan 2027.\nAir quality 83.84\u201390.71 US AQI. Peak at 19:00 PKT, 01 Jan 2027."
     },
-    "request_id": "36ee8cba-73bd-458b-9913-92eaad199bea",
+    "request_id": "614bf00f-40cb-45eb-b80d-db3791aa83f1",
     "source": "feed",
-    "started_at_utc": "2026-12-31T23:34:33.357265Z",
+    "started_at_utc": "2027-01-01T00:33:55.425436Z",
     "statuses": {
       "alert": "ok",
       "drift_detection": "ok",
@@ -4910,12 +5007,12 @@
     },
     "weather_aqi_inputs": {
       "precipitation_mm": 0.0,
-      "relative_humidity_percent": 18.0,
-      "temperature_c": 16.07,
-      "us_aqi": 91.0,
+      "relative_humidity_percent": 20.0,
+      "temperature_c": 15.07,
+      "us_aqi": 90.0,
       "uv_index": 0.0,
-      "wind_direction_degrees": 20.0,
-      "wind_speed_kmh": 14.832
+      "wind_direction_degrees": 30.0,
+      "wind_speed_kmh": 12.96
     }
   },
   "schema_version": 1
