@@ -27,10 +27,10 @@ def test_dashboard_reads_real_graph_state_and_every_metric(tmp_path):
     assert run_history(path)[0]["request_id"] == state["request_id"]
     assert replay(path, state["request_id"]) == state
     assert replay(path, "' OR 1=1 --") == {}
-    assert data_status(state).startswith("SYNTHETIC")
-    assert data_status({**state, "mode": "local"}).startswith("HISTORICAL")
-    assert data_status({**state, "mode": "local", "predictions": []}).startswith("UNAVAILABLE")
-    assert data_status({}).startswith("UNAVAILABLE")
+    assert data_status(state).startswith("Synthetic")
+    assert data_status({**state, "mode": "local"}).startswith("Historical")
+    assert data_status({**state, "mode": "local", "predictions": []}).startswith("Unavailable")
+    assert data_status({}).startswith("Unavailable")
     assert state["drift"]["status"] == "input_shift"
     for metric in METRICS:
         frame = forecast_frame(state, metric)
@@ -191,13 +191,13 @@ def test_streamlit_renders_all_sections_and_plotly_metrics(tmp_path, monkeypatch
     monkeypatch.setenv("AETHERIX_AGENT_DB", str(path))
     app = testing.AppTest.from_file(str(ROOT / "dashboard/app.py"), default_timeout=30).run()
     assert not app.exception
-    assert app.title[0].value == "Karachi weather intelligence"
+    assert app.title[0].value == "Karachi, next 24 hours"
     for page in app.sidebar.radio[0].options[1:]:
         app.sidebar.radio[0].set_value(page).run()
         assert not app.exception
-        if page == app.sidebar.radio[0].options[-1]:
+        if page == "Agents":
             assert any(item.value == "Failed LLM calls" for item in app.subheader)
-        if page == "24-Hour Forecast":
+        if page == "Forecast":
             for metric in METRICS:
                 app.selectbox(key="forecast_metric").set_value(metric).run()
                 assert not app.exception
@@ -231,19 +231,28 @@ def test_bundled_read_only_demo_keeps_forecast_provenance(tmp_path, monkeypatch)
         assert frame["valid_at_pkt"].dt.tz_localize("Asia/Karachi").dt.tz_convert("UTC").tolist() == valid_times
         assert not frame["model"].isin(["Unavailable", "synthetic"]).any()
     app = testing.AppTest.from_file(str(ROOT / "dashboard/app.py"), default_timeout=30).run()
-    assert any("HISTORICAL" in item.value for item in app.markdown)
-    assert any("UNAVAILABLE" in item.value for item in app.caption)
-    assert app.sidebar.button[0].disabled
+    assert any("Historical" in item.value for item in app.markdown)
+    assert any("does not describe the weather now" in item.value for item in app.caption)
+    assert not app.sidebar.button
     for page in app.sidebar.radio[0].options[1:]:
         app.sidebar.radio[0].set_value(page).run()
         assert not app.exception
         assert app.title
-        if page == "Weather Alerts":
+        if page == "Alerts":
             assert any("Seek shade" in item.value for item in app.markdown)
             app.selectbox[0].set_value("Outdoor workers").run()
             assert any("Use shade during breaks" in item.value for item in app.markdown)
-        elif page == "Model Performance":
+        elif page == "Models":
             assert len(app.dataframe[0].value) == 2
             app.selectbox[0].set_value("LSTM").run()
             assert len(app.dataframe[0].value) >= 2
     assert not path.exists()
+
+
+def test_sky_matches_the_almanac_and_the_web_app():
+    from dashboard.charts import sky_color, sun_elevation
+
+    sunrise = pd.Timestamp("2027-01-01T07:17", tz="Asia/Karachi")
+    assert abs(sun_elevation(sunrise) + 0.833) < 0.5
+    assert sky_color(-40) == "rgb(29,49,84)"
+    assert sky_color(0) == "rgb(138,90,82)"

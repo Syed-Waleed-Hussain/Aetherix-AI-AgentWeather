@@ -13,6 +13,7 @@ FEED_URL = ("https://raw.githubusercontent.com/Syed-Waleed-Hussain/"
             "Aetherix-AI-AgentWeather/live-data/latest.json")
 MAX_BYTES = 2_000_000
 LABELS = {"pm2_5_ug_m3": "PM2.5"}
+SOURCE_NAMES = {"openweather": "OpenWeather", "open_meteo_modeled": "Open-Meteo model estimate"}
 
 
 def valid_feed(feed, now=None) -> bool:
@@ -60,20 +61,20 @@ def data_facts(state: dict, feed: dict | None = None) -> dict[str, str]:
     modeled = sorted(key for key, value in sources.items() if "modeled" in value or "reanalysis" in value)
     if state.get("mode") == "current" and state.get("issue_utc"):
         status = current_status(state)
-        fresh = {"stale_current": "Stale · issue is more than 2 hours old",
-                 "archived_current": "Expired · issue is more than 24 hours old"}.get(status, "Fresh · under 2 hours old")
+        fresh = {"stale_current": "Stale, over 2 hours old",
+                 "archived_current": "Expired, over 24 hours old"}.get(status, "Fresh, under 2 hours old")
         kind = ("Live pipeline forecast" if feed else "Local pipeline forecast")
         if status == "archived_current":
             kind = "Archived pipeline forecast"
     else:
-        fresh = "Expired · fixed archive"
+        fresh = "Expired, fixed archive"
         kind = "Synthetic demonstration" if state.get("mode") == "synthetic" else "Historical demonstration"
     stamps = [row["source_timestamp"] for row in lineage.values() if row.get("source_timestamp")]
     latest = max(stamps, key=datetime.fromisoformat) if stamps else state.get("issue_utc")
     return {
         "Forecast generated": local_time(state.get("completed_at_utc")),
         "Latest input data": local_time(latest),
-        "Input sources": ", ".join(sorted({value.replace("_", " ") for value in sources.values()})) or "Unavailable",
+        "Input sources": ", ".join(sorted({SOURCE_NAMES.get(value, value.replace("_", " ")) for value in sources.values()})) or "Unavailable",
         "Freshness": fresh,
         "Modeled inputs": ", ".join(LABELS.get(key) or METRICS.get(key, (key.replace("_", " "),))[0] for key in modeled) or "None",
         "Data mode": kind,

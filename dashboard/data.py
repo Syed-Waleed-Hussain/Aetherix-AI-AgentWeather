@@ -63,17 +63,17 @@ def replay(path: Path, request_id: str) -> dict:
 
 def data_status(state: dict) -> str:
     if state.get("mode") == "synthetic":
-        return "SYNTHETIC · demonstration fixture"
+        return "Synthetic demonstration data"
     if state.get("mode") == "local" and state.get("issue_utc") and state.get("predictions"):
-        return "HISTORICAL · archived model forecast"
+        return "Historical model forecast from the archive"
     if state.get("mode") == "current" and state.get("issue_utc") and state.get("predictions"):
         return {
-            "current": "CURRENT · observation-backed model forecast",
-            "modeled_inputs": "CURRENT · model forecast using provider-modeled inputs",
-            "stale_current": "STALE · latest pipeline forecast, issued more than 2 hours ago",
-            "archived_current": "HISTORICAL · saved current-pipeline forecast",
+            "current": "Live model forecast from reported conditions",
+            "modeled_inputs": "Live model forecast. Some inputs are provider model estimates",
+            "stale_current": "Stale forecast, issued more than 2 hours ago",
+            "archived_current": "Archived forecast, issued more than 24 hours ago",
         }[current_status(state)]
-    return "UNAVAILABLE · forecast data missing"
+    return "Unavailable, forecast data is missing"
 
 
 def current_status(state: dict) -> str:

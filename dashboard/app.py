@@ -20,9 +20,13 @@ from dashboard.data import (
     METRICS, alert_rows, champion_rows, comparisons, data_status, forecast_frame,
     local_time, read_object, replay, run_history,
 )
-from dashboard.live_feed import data_facts, load_feed
-PAGES = ("Overview", "24-Hour Forecast", "Weather Alerts", "AI Weather Report",
-         "Model Performance", "MLOps & Agent Monitoring")
+from dashboard.live_feed import SOURCE_NAMES, data_facts, load_feed
+
+PAGES = ("Overview", "Forecast", "Alerts", "Report", "Agents", "Models", "Monitoring")
+REPORT_SOURCES = {"template": "Written from a fixed template",
+                  "template_fallback": "Written from a fixed template after Groq failed",
+                  "groq_layout": "Arranged by Groq from forecast facts",
+                  "groq_report": "Written by Groq and checked against the forecast values"}
 DB = Path(os.environ.get("AETHERIX_AGENT_DB", str(ROOT / "outputs/agents/decisions.sqlite3")))
 ARTIFACTS = ROOT / "artifacts"
 DEMO = Path(__file__).with_name("demo_snapshot.json")
@@ -77,16 +81,15 @@ def saved_state(history: list[dict], selected: str | None, snapshot: bool, feed:
 
 def controls(history, snapshot, live=False):
     st.sidebar.markdown('<div class="wordmark">AETHERIX AI</div>', unsafe_allow_html=True)
-    page = st.sidebar.radio("Workspace", PAGES)
+    page = st.sidebar.radio("Pages", PAGES, label_visibility="collapsed")
     if snapshot:
-        st.sidebar.caption(("Read-only live feed." if live else "Read-only demonstration.") + " Local forecast runs and saved-run replay are disabled.")
-        st.sidebar.button("Run 24-hour forecast", disabled=True)
+        st.sidebar.caption("Forecasts are published every hour." if live else "Saved example. The live forecast could not be loaded.")
         return page, None
     runs = {row["request_id"]: row for row in history}
     chosen = st.sidebar.selectbox(
         "Saved run", [None, *runs],
         format_func=lambda key: (
-            f"{local_time(runs[key]['issue_utc'])} · {key[:8]}" if key else "Latest saved model run"
+            f"{local_time(runs[key]['issue_utc'])} ({key[:8]})" if key else "Latest saved model run"
         ),
     )
     local_enabled = all(p.is_file() for p in LOCAL_INPUTS[:3]) and find_spec("langgraph") is not None
@@ -128,48 +131,103 @@ def controls(history, snapshot, live=False):
     return page, chosen or st.session_state.get("generated")
 
 
+HEADINGS = {
+    "called_at_utc": "Called (UTC)", "failure": "Failure", "latency_ms": "Latency, ms", "model": "Model", "status": "Status",
+    "metric": "Measure", "horizon": "Hours ahead", "drift_type": "Type", "score": "Score", "threshold": "Limit",
+    "action": "Action", "time_utc": "Checked (UTC)",
+}
+
+
+def log_table(rows):
+    """A stored log with plain headings and timestamps cut to the second."""
+    frame = pd.DataFrame(rows)
+    for name in ("called_at_utc", "time_utc"):
+        if name in frame:
+            frame[name] = frame[name].astype(str).str[:19].str.replace("T", " ")
+    for name in ("drift_type", "metric"):
+        if name in frame:
+            frame[name] = frame[name].map(lambda value: METRICS[value][0] if value in METRICS else str(value).replace("_", " "))
+    order = [name for name in HEADINGS if name in frame]
+    st.dataframe(frame[order + [name for name in frame if name not in order]].rename(columns=HEADINGS), hide_index=True)
+
+
+def readings(items):
+    """Label and value pairs in one wrapping row."""
+    st.html('<dl class="readings">' + "".join(
+        f"<div><dt>{escape(label)}</dt><dd><strong>{escape(value)}</strong> {escape(unit)}</dd></div>"
+        for label, value, unit in items) + "</dl>")
+
+
+def measures_table(state):
+    rows = []
+    sources = state.get("model_provenance", {}).get("sources", {})
+    for key, (label, unit) in METRICS.items():
+        frame = forecast_frame(state, key)
+        value = state.get("weather_aqi_inputs", {}).get(key)
+        source = sources.get(key, sources.get("air_quality_source", "") if key == "us_aqi" else "")
+        spread = not frame.empty and key != "wind_direction_degrees"
+        rows.append({
+            "Measure": label, "Unit": unit, "Input at issue": value,
+            "Input source": SOURCE_NAMES.get(source, source.replace("_", " ")) if value is not None else "Forecast only",
+            "Forecast low": frame["value"].min() if spread else None,
+            "Forecast high": frame["value"].max() if spread else None,
+            "Shape": frame["value"].tolist() if spread else None,
+        })
+    numbers = {name: st.column_config.NumberColumn(format="%.1f") for name in ("Input at issue", "Forecast low", "Forecast high")}
+    st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch",
+                 column_config={**numbers, "Shape": st.column_config.LineChartColumn(width="small")})
+
+
 def overview(state):
-    st.title("Karachi weather intelligence")
-    st.caption("Asia/Karachi · Forecast issue " + local_time(state.get("issue_utc")))
-    st.subheader("Saved issue-hour inputs")
-    st.caption("Weather and modeled AQI used by this forecast.")
-    inputs = state.get("weather_aqi_inputs", {})
-    cols = st.columns(4)
-    for column, key in zip(cols, ("temperature_c", "relative_humidity_percent", "wind_speed_kmh", "us_aqi")):
-        label, unit = METRICS[key]
-        value = inputs.get(key)
-        column.metric(label, f"{value:.1f} {unit}" if isinstance(value, (int, float)) else "Unavailable")
+    st.title("Karachi, next 24 hours")
     forecast = forecast_frame(state, "temperature_c")
-    st.subheader("Temperature outlook")
     if forecast.empty:
         st.info("No temperature forecast is available for this run.")
     else:
-        st.caption(f"{forecast['value'].min():.1f}–{forecast['value'].max():.1f} °C across {len(forecast)} hours")
-        draw_forecast(forecast, "temperature_c")
+        now = pd.Timestamp.now(tz="Asia/Karachi").tz_localize(None)
+        ahead = forecast[forecast["valid_at_pkt"] >= now]
+        hour = int((ahead if len(ahead) else forecast).iloc[0]["horizon"])
+        moment = forecast.loc[forecast["horizon"] == hour, "valid_at_pkt"].iloc[0]
+        st.caption(f"Forecast for {moment:%d %b %Y, %H:%M} PKT")
+        shown = []
+        for key in ("temperature_c", "relative_humidity_percent", "wind_speed_kmh", "rain_occurred", "uv_index", "us_aqi"):
+            frame = forecast_frame(state, key)
+            value = frame.loc[frame["horizon"] == hour, "value"]
+            shown.append((METRICS[key][0], f"{value.iloc[0]:.1f}" if len(value) else "None", "" if key == "uv_index" else METRICS[key][1]))
+        readings(shown)
+        draw_forecast(forecast, "temperature_c", sky=True)
+        st.caption("The line is the forecast temperature in °C. The background is the sky over Karachi at that hour.")
+    st.subheader("Alerts")
     for alert in state.get("alerts", [])[:3]:
-        st.warning(f"{alert['explanation']} {local_time(alert['start_utc'])}")
-    st.subheader("Agent execution")
-    table = status_table(state)
-    if table.empty:
-        st.caption("No agent execution recorded.")
-    else:
-        st.dataframe(table, hide_index=True)
+        st.warning(f"{alert['explanation']} From {local_time(alert['start_utc'])}.")
+    if not state.get("alerts"):
+        st.write("No measure reaches its alert level in the next 24 hours." if state.get("statuses", {}).get("alert") == "ok"
+                 else "Alerts were not checked in this run.")
+    st.subheader("Input and forecast, side by side")
+    measures_table(state)
 
 
 def forecast_page(state):
     st.title("24-hour forecast")
-    metric = st.selectbox("Metric", list(METRICS), format_func=lambda key: METRICS[key][0],
+    metric = st.selectbox("Measure", list(METRICS), format_func=lambda key: METRICS[key][0],
                           key="forecast_metric")
     frame = forecast_frame(state, metric)
-    st.caption("Forecast issue · " + local_time(state.get("issue_utc")))
-    st.caption(f"{len(frame)} of {state.get('horizon', 24)} forecast hours · {METRICS[metric][1]} · Karachi time")
     if frame.empty:
-        st.info("No values are available for this metric in the selected run.")
+        st.info("No values are available for this measure in the selected run.")
         return
+    value = state.get("weather_aqi_inputs", {}).get(metric)
+    label, unit = METRICS[metric]
+    unit = "" if metric == "uv_index" else unit
+    items = [("Input at issue, not a forecast", f"{value:.1f}", unit)] if isinstance(value, (int, float)) else []
+    if metric != "wind_direction_degrees":
+        items += [("Forecast low", f"{frame['value'].min():.1f}", unit), ("Forecast high", f"{frame['value'].max():.1f}", unit)]
+    readings(items)
+    st.caption(f"{len(frame)} of {state.get('horizon', 24)} forecast hours, {METRICS[metric][1]}, Karachi time")
     draw_forecast(frame, metric)
+    st.subheader("Hourly values")
     st.dataframe(frame, hide_index=True)
     if state.get("coverage_gaps"):
-        with st.expander("Forecast coverage gaps"):
+        with st.expander("Missing forecast hours"):
             st.dataframe(state["coverage_gaps"], hide_index=True)
 
 
@@ -178,31 +236,37 @@ def alerts_page(state):
     audience = st.selectbox("Audience", list(AUDIENCES))
     alerts = alert_rows(state, AUDIENCES[audience])
     if not alerts:
-        st.info("No alerts are recorded for the available forecasts." if state.get("predictions")
-                else "Alert coverage is unavailable for this run.")
+        st.info("No measure reaches its alert level in the next 24 hours." if state.get("predictions")
+                else "Alerts were not checked in this run.")
     for alert in alerts:
         with st.container(border=True):
-            st.subheader(f"{alert['severity'].title()} · {METRICS[alert['metric']][0]}")
-            st.caption(f"{alert['display_start']} → {alert['display_end']} (exclusive)")
-            st.write(f"Peak {alert['peak']:g} {alert['unit']} · Threshold {alert['threshold']:g} {alert['unit']}")
-            st.write(alert["precaution"])
-            st.caption("Prediction sources · " + (alert["sources"] or "Unavailable"))
+            st.subheader(METRICS[alert["metric"]][0])
+            st.badge(alert["severity"].title(), color="red" if alert["severity"] == "high" else "orange")
+            st.write(f"{alert['display_start']} until {alert['display_end']}")
+            st.write(f"Peak {alert['peak']:g} {alert['unit']}, alert level {alert['threshold']:g}")
+            st.write(f"**{audience}.** {alert['precaution']}")
+            st.caption("Forecast by " + (alert["sources"] or "an unrecorded model"))
 
 
 def report_page(state):
-    st.title("AI weather report")
-    report = state.get("report", {})
-    names = {"template": "Deterministic template", "template_fallback": "Deterministic fallback",
-             "groq_layout": "Groq layout with forecast-sourced facts",
-             "groq_report": "Groq narrative checked against forecast facts"}
-    st.caption(names.get(report.get("provider"), "Report provider unavailable"))
-    text = report.get("text")
-    if text:
-        st.html('<div class="brief">' + "<br>".join(escape(line) for line in text.splitlines()) + "</div>")
-        zone = "" if "PKT" in text else " · Report timestamps are UTC"
-        st.caption(f"{report.get('alert_count', 0)} forecast alert windows{zone}")
-    else:
-        st.info("A saved report is required.")
+    st.title("Weather report")
+    report = state.get("report") or {}
+    lines = [escape(line) for line in report.get("text", "").splitlines() if line.strip()]
+    if not lines:
+        st.info("No report was saved for this run.")
+        return
+    main, side = st.columns([5, 2], gap="large")
+    with main:
+        prose = "".join(f'<p class="lead">{line}</p>' for line in lines[2:] if len(line) > 160)
+        facts = "".join(f"<li>{line}</li>" for line in lines[2:] if len(line) <= 160)
+        st.html(f'<div class="brief"><h2>{lines[0]}</h2><p class="dek">{"".join(lines[1:2])}</p>{prose}<ul>{facts}</ul></div>')
+    with side:
+        st.caption("Generated")
+        st.write(local_time(state.get("completed_at_utc")))
+        st.caption("Writing")
+        st.write(REPORT_SOURCES.get(report.get("provider"), "Unknown"))
+        st.caption("Alert windows")
+        st.write(str(report.get("alert_count", 0)))
 
 
 def model_evidence(snapshot):
@@ -210,9 +274,10 @@ def model_evidence(snapshot):
     eda = read_object(ROOT / "dashboard/eda_summary.json")
     if eda:
         data = eda["dataset"]
-        st.caption(f"{data['row_count']:,} rows · {data['utc_start']} to {data['utc_end']}")
+        st.caption(f"{data['row_count']:,} hours, {data['utc_start']} to {data['utc_end']}")
         st.dataframe(pd.DataFrame.from_dict(eda["metric_summary"], orient="index"))
-        st.write("Rain occurrence", eda["rain_occurrence"])
+        rain = eda["rain_occurrence"]
+        st.write(f"It rained in {rain['positive_hours']:,} of {rain['valid_hours']:,} hours, which is why rain is hard to learn here.")
         with st.expander("Correlations and data provenance"):
             st.dataframe(pd.DataFrame(eda["core_metric_correlations"]))
             st.code(eda["dataset_sha256"])
@@ -221,13 +286,13 @@ def model_evidence(snapshot):
         if plots:
             plot = st.selectbox("EDA plot", plots, format_func=lambda path: path.stem.replace("_", " ").title())
             st.image(str(plot))
-    st.subheader("SHAP feature contributions")
+    st.subheader("What drives a forecast")
     explanations = read_object(ROOT / "dashboard/shap_summary.json").get("explanations", [])
     if explanations:
-        choices = {f"{METRICS[item['metric']][0]} · +{item['horizon']} h": item for item in explanations}
+        choices = {f"{METRICS[item['metric']][0]}, +{item['horizon']} h": item for item in explanations}
         label = st.selectbox("Explain forecast model", list(choices))
         result = choices[label]
-        st.caption(f"{result['method']} · {result['model']} · {result['evaluation_rows']} held-out hours")
+        st.caption(f"SHAP values, {result['method']}, {result['model']}, {result['evaluation_rows']} held-out hours")
         contributions = pd.DataFrame(result["features"]).nlargest(12, "mean_absolute_shap")
         st.bar_chart(contributions.set_index("name")["mean_absolute_shap"], horizontal=True)
         st.caption(result["limitations"])
@@ -236,12 +301,13 @@ def model_evidence(snapshot):
 
 
 def performance_page(state, snapshot):
-    st.title("Model performance")
+    st.title("Model evaluation")
+    st.write("Fixed test results on hours the models had never seen. They do not score today's forecast.")
     family = st.selectbox("Matched test cohort", ["SARIMAX", "LSTM"])
-    hour = st.slider("Forecast horizon", 1, 24, 1)
+    hour = st.slider("Hours ahead", 1, 24, 1)
     table = (pd.DataFrame(bundled_demo().get("evaluation", {}).get(family, {}).get(str(hour), []))
              if snapshot else evaluation_table(ARTIFACTS, family, hour))
-    st.caption(f"Temperature · {family} matched holdout · MAE and RMSE in °C")
+    st.caption(f"Temperature, {family} matched holdout, MAE and RMSE in °C")
     if table.empty:
         st.info("No verified common-cohort results are available for this selection.")
     else:
@@ -269,54 +335,71 @@ def performance_page(state, snapshot):
         st.json(state.get("model_provenance", {}))
 
 
-def monitoring_page(state, history, snapshot, feed=None):
-    st.title("MLOps & agent monitoring")
-    latest = next((row for row in history if row["mode"] in {"local", "current"}
-                   and row["forecast_status"] == "ok" and row["completed_at_utc"]), None)
-    if snapshot:
-        st.caption("Saved forecast execution · " + local_time(state.get("completed_at_utc")))
+def agents_page(state, history, feed=None):
+    st.title("Agent run log")
+    st.write("What each LangGraph agent did in this run, when, and what it decided.")
+    if state.get("decisions"):
+        steps = pd.DataFrame(state["decisions"])
+        started, finished = (pd.to_datetime(steps[name], utc=True, format="ISO8601") for name in ("started_at_utc", "finished_at_utc"))
+        st.dataframe(pd.DataFrame({
+            "Agent": steps["agent"].str.replace("_", " ").str.capitalize(), "Status": steps["status"],
+            "Started (PKT)": started.dt.tz_convert("Asia/Karachi").dt.strftime("%H:%M:%S"),
+            "Time taken, ms": ((finished - started).dt.total_seconds() * 1000).round(),
+            "Decision": steps["decision"].str.replace("_", " "),
+        }), hide_index=True)
     else:
-        st.caption("Last successful local forecast · " + local_time(latest["completed_at_utc"] if latest else None))
-    if history:
-        st.dataframe(history, hide_index=True)
+        st.dataframe(status_table(state), hide_index=True)
+        st.caption("This run keeps only the final status of each agent.")
+    if state.get("errors"):
+        st.warning("At least one agent failed in this run. See the decisions above.")
     failures = [row for row in history if row.get("llm_failure")]
     if failures:
         st.subheader("Failed LLM calls")
         st.dataframe(failures, hide_index=True)
     calls = (feed or {}).get("llm_calls") or state.get("llm_audit", {}).get("attempts", [])
     if calls:
-        st.subheader("LLM call log")
-        st.dataframe(calls, hide_index=True)
-    st.subheader("Decision trail")
-    if state.get("decisions"):
-        st.dataframe(state["decisions"], hide_index=True)
-    elif snapshot:
-        st.dataframe(status_table(state), hide_index=True)
-        st.caption("Full decision history is available in the local SQLite workspace.")
-    if state.get("errors"):
-        st.warning("This run contains one or more agent errors. See the decision statuses.")
-    st.subheader("Drift monitor")
+        st.subheader("Language model calls")
+        log_table(calls)
+
+
+def monitoring_page(state, history, snapshot, feed=None):
+    st.title("Monitoring")
+    if history:
+        st.subheader("Recent runs")
+        st.dataframe(pd.DataFrame([{
+            "Forecast issue": local_time(row.get("issue_utc")), "Forecast": row.get("forecast_status"),
+            "Drift": (row.get("drift_status") or "not recorded").replace("_", " "),
+        } for row in history]), hide_index=True, height=300)
+    st.subheader("Drift in this run")
     drift = state.get("drift", {})
-    st.write(drift.get("status", "Unavailable").replace("_", " ").title())
     if drift:
-        st.write(drift.get("recommended_action", "Review available evidence."))
-        feature_count = drift.get("feature_flag_count", len(drift.get("affected_features", [])))
-        error_count = drift.get("forecast_error_flag_count", len(drift.get("affected_models", [])))
-        st.caption(f"{feature_count} feature flags · {error_count} target/horizon error flags")
-        st.caption("Drift evaluated as of " + local_time(drift.get("evaluated_as_of_utc")))
-        events = (feed or {}).get("drift_events") or drift.get("events", [])
+        events = drift.get("events") or (feed or {}).get("drift_events") or []
+        feature_count, error_count = drift.get("feature_flag_count"), drift.get("forecast_error_flag_count")
+        if feature_count is None:
+            feature_count = len(drift.get("affected_features") or [row for row in events if row.get("horizon") is None])
+        if error_count is None:
+            error_count = len(drift.get("affected_models") or [row for row in events if row.get("horizon") is not None])
+        status = drift.get("status", "unavailable")
+        st.badge(status.replace("_", " ").capitalize(), color="green" if status == "stable" else "orange")
+        st.write(f"{feature_count} input features and {error_count} forecast errors are above their limits. "
+                 + drift.get("recommended_action", "Review the evidence below."))
+        st.caption("Evaluated " + local_time(drift.get("evaluated_as_of_utc")))
         if events:
-            st.dataframe(events, hide_index=True)
+            log_table(events)
         if drift.get("features") or drift.get("forecast_errors"):
-            with st.expander("Drift measurements and thresholds"):
+            with st.expander("All measurements and limits"):
                 st.json(drift.get("thresholds", {}))
                 st.dataframe(drift.get("features", []), hide_index=True)
                 st.dataframe(drift.get("forecast_errors", []), hide_index=True)
-    st.subheader("Hopsworks")
-    st.markdown("**Feature Store** · 24 rows previously verified. Full sync pending.  \n"
-                "**Model Registry** · Local package prepared. Cloud registration pending.")
+    else:
+        st.write("No drift check is recorded for this run.")
+    st.subheader("Hopsworks records")
+    st.markdown("Checked 1 January 2027 by a manual read-back.\n\n"
+                "- **Training data.** 17,448 feature rows, 18,528 training hours and 17,754 hours of air-pollution history.\n"
+                "- **Run logs.** 4,992 forecasts, 104 agent decisions, 38 language model calls and 286 drift records.\n"
+                "- **Model Registry.** 10 of 11 model packages registered. The daily retrained set waits for the free upload limit.")
     if snapshot:
-        st.caption("Cloud connectivity checks are disabled in read-only mode.")
+        st.caption("This page does not connect to Hopsworks.")
         return
     sdk = ROOT / ".venv-hopsworks" / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
     if st.button("Check connectivity", disabled=not sdk.is_file()):
@@ -328,7 +411,7 @@ def monitoring_page(state, history, snapshot, feed=None):
             st.session_state["hops_status"] = "Available" if result.returncode == 0 else "Check failed"
         except (OSError, subprocess.TimeoutExpired):
             st.session_state["hops_status"] = "Unavailable or timed out"
-    st.caption("Connectivity · " + st.session_state.get("hops_status", "Unverified in this session"))
+    st.caption("Connectivity: " + st.session_state.get("hops_status", "Unverified in this session"))
 
 
 def main():
@@ -350,26 +433,26 @@ def main():
     except (sqlite3.Error, ValueError):
         state = {}
         st.warning("The selected run could not be read.")
-    st.markdown(f'<div class="statusline">{data_status(state)}</div>', unsafe_allow_html=True)
-    if state.get("mode") != "current":
-        st.caption("Live observation · UNAVAILABLE")
-    if state:
-        with st.container(border=True):
-            for column, (label, value) in zip(st.columns(3) * 2, data_facts(state, feed).items()):
-                column.caption(f"**{label}**  \n{value}")
-    if feed:
-        st.caption("Read-only live feed · " + " · ".join(feed.get("attribution", [])))
-    elif snapshot:
-        st.caption("Read-only snapshot · Karachi historical demonstration. The live feed is unavailable.")
-        if not state:
-            st.warning("The forecast snapshot is missing or could not be read.")
-    if page == PAGES[-1]:
+    status = data_status(state)
+    word, _, rest = status.partition(" ")
+    tone = "" if word == "Live" else " past"
+    st.markdown(f'<p class="statusline{tone}"><b>{word}</b> {rest}. Issued {local_time(state.get("issue_utc"))}</p>', unsafe_allow_html=True)
+    if snapshot and not feed:
+        st.caption("This is a past forecast. It does not describe the weather now. The live forecast could not be loaded." if state
+                   else "The saved forecast is missing or could not be read.")
+    if page == "Agents":
+        agents_page(state, history, feed)
+    elif page == "Monitoring":
         monitoring_page(state, history, snapshot, feed)
-    elif page == "Model Performance":
+    elif page == "Models":
         performance_page(state, snapshot)
     else:
-        pages = (overview, forecast_page, alerts_page, report_page)
-        pages[PAGES.index(page)](state)
+        (overview, forecast_page, alerts_page, report_page)[PAGES.index(page)](state)
+    if state:
+        facts = "".join(f"<div><dt>{escape(label)}</dt><dd>{escape(value)}</dd></div>" for label, value in data_facts(state, feed).items())
+        st.markdown(f'<dl class="facts">{facts}</dl>', unsafe_allow_html=True)
+    st.caption(". ".join([*feed.get("attribution", []), "Built by Syed Waleed Hussain as a 10Pearls internship project",
+                          "Forecasts are experimental and do not replace official warnings."]))
 
 
 if __name__ == "__main__":

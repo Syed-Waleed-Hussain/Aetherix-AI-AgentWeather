@@ -1,10 +1,27 @@
 [theme]
 base = "dark"
-primaryColor = "#59e3ee"
-backgroundColor = "#091522"
-secondaryBackgroundColor = "#102235"
-textColor = "#e9f4fb"
-font = "sans serif"
+primaryColor = "#7fd6e2"
+backgroundColor = "#0b1a2b"
+secondaryBackgroundColor = "#0f2338"
+textColor = "#e9f0f4"
+linkColor = "#7fd6e2"
+borderColor = "#24405a"
+baseRadius = "6px"
+showWidgetBorder = true
+font = "Archivo, 'Segoe UI', sans-serif"
+headingFont = "Archivo, 'Segoe UI', sans-serif"
+chartCategoricalColors = ["#3fa9c4", "#d08c3a", "#8e7cc9", "#4fa37a"]
+
+[[theme.fontFaces]]
+family = "Archivo"
+url = "app/static/archivo.woff2"
+weight = "100 900"
+
+[theme.sidebar]
+backgroundColor = "#0b1a2b"
+
+[server]
+enableStaticServing = true
 
 [browser]
 gatherUsageStats = false

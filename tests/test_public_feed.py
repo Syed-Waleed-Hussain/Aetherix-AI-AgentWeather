@@ -108,7 +108,7 @@ def test_freshness_depends_on_issue_age(hours, status, label):
     facts = data_facts(state, {"any": 1})
     assert facts["Freshness"].startswith(label) and facts["Modeled inputs"] == "Air quality"
     assert ("Live" in facts["Data mode"]) == (status != "archived_current")
-    assert data_status(state).startswith({"Fresh": "CURRENT", "Stale": "STALE", "Expired": "HISTORICAL"}[label])
+    assert data_status(state).startswith({"Fresh": "Live", "Stale": "Stale", "Expired": "Archived"}[label])
 
 
 def test_bundled_archive_is_labelled_historical():
@@ -131,12 +131,12 @@ def test_streamlit_renders_a_live_feed(tmp_path, monkeypatch):
     st.cache_data.clear()
     app = testing.AppTest.from_file(str(ROOT / "dashboard/app.py"), default_timeout=30).run()
     assert not app.exception
-    assert any("CURRENT" in item.value for item in app.markdown)
-    assert any("Live pipeline forecast" in item.value for item in app.caption)
+    assert any("Live" in item.value for item in app.markdown)
+    assert any("Live pipeline forecast" in item.value for item in app.markdown)
     for page in app.sidebar.radio[0].options[1:]:
         app.sidebar.radio[0].set_value(page).run()
         assert not app.exception
-        if page == "Model Performance":
+        if page == "Models":
             assert len(app.dataframe[0].value) == 2
     st.cache_data.clear()
 

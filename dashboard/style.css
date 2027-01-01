@@ -1,19 +1,21 @@
-[data-testid="stAppViewContainer"] {
-  font-family: "Segoe UI", system-ui, sans-serif;
-}
-[data-testid="stSidebar"] { border-right: 1px solid #233c50; }
-[data-testid="stSidebar"] [role="radiogroup"] { gap: .35rem; }
-[data-testid="stMainBlockContainer"] { max-width: 1240px; padding-top: 4.5rem; }
-[data-testid="stMetric"] {
-  background: #102235; border: 1px solid #20394c; border-radius: 8px; padding: .9rem 1rem;
-}
-[data-testid="stMetricValue"] { color: #eaf8ff; font-size: clamp(1.1rem, 1.6vw, 1.9rem); }
-[data-testid="stMetricValue"] * { white-space: normal; overflow: visible; }
-h1, h2, h3 { letter-spacing: -.035em; }
-.wordmark { color: #59e3ee; font-weight: 750; letter-spacing: .12em; font-size: .85rem; }
-.statusline { color: #f0bb68; margin-bottom: .35rem; font-size: .85rem; font-weight: 600; }
-.brief { background:#102235; border-left:2px solid #59e3ee; padding: 1rem 1.25rem; }
-@media (max-width: 640px) {
-  [data-testid="stMainBlockContainer"] { padding: 4rem 1rem 1rem; }
-  [data-testid="stMetric"] { padding: .6rem .75rem; }
-}
+/* Only documented st-key-* classes and plain HTML written by the app are styled here. */
+.wordmark { font-weight: 700; font-size: 1.05rem; letter-spacing: .03em; color: #e9f0f4; }
+.statusline { font-size: .95rem; color: #b4c6d2; margin: 0; }
+.statusline b { color: #72c49a; }
+.statusline.past b { color: #e5b25c; }
+.facts { display: flex; flex-wrap: wrap; gap: .8rem 2.4rem; margin: 0; padding-top: 1rem; border-top: 1px solid #24405a; }
+.facts dt { color: #8fa7b7; font-size: .84rem; font-weight: 400; }
+.facts dd { margin: 0; font-size: .92rem; max-width: 34ch; }
+.readings { display: flex; flex-wrap: wrap; gap: 1rem 2.6rem; margin: .2rem 0 1rem; }
+.readings dt { color: #8fa7b7; font-size: .9rem; font-weight: 400; }
+.readings.readings dd, .facts.facts dd { margin: 0; }
+.readings.readings, .facts.facts { margin-left: 0; padding-left: 0; }
+.facts.facts { margin: 2rem 0 1rem; }
+.readings dd { margin: 0; color: #b4c6d2; }
+.readings strong { color: #e9f0f4; font-size: 1.7rem; font-weight: 600; }
+.brief { max-width: 68ch; }
+.brief h2 { font-size: 1.45rem; font-weight: 500; line-height: 1.3; margin: 0; padding: 0; color: #b4c6d2; }
+.brief .dek { color: #8fa7b7; margin: .5rem 0 0; }
+.brief .lead { font-size: 1.1rem; line-height: 1.7; margin: 1.3rem 0; }
+.brief ul { list-style: none; margin: 0; padding: 0; }
+.brief li { padding: .5rem 0; margin: 0; border-bottom: 1px solid #24405a; }
