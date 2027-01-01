@@ -34,7 +34,7 @@ ISSUE = pd.Timestamp("2026-10-01T12:00:00Z")
 LOCAL = {"name": "Karachi, Pakistan", "geo": [24.86, 67.01]}
 
 
-@pytest.mark.parametrize("scenario", ["wrong_city", "stale", "fresh", "absent", "mismatch", "redirect"])
+@pytest.mark.parametrize("scenario", ["wrong_city", "stale", "fresh", "absent", "mismatch", "redirect", "community"])
 def test_karachi_station_search(monkeypatch, scenario):
     monkeypatch.setenv("AQICN_API_TOKEN", "fixture")
     far = {"name": "Karachi", "geo": [23.041137, 72.456691]}
@@ -42,6 +42,15 @@ def test_karachi_station_search(monkeypatch, scenario):
 
     def get(url, params, **kwargs):
         calls.append(url)
+        if "/map/bounds/" in url:
+            hits = [{"uid": 13747, "lat": 23.04, "lon": 72.46, "station": {"name": "Karachi"}},
+                    {"uid": -7, "lat": 24.94, "lon": 67.11, "station": {"name": "University of Karachi"}}]
+            return SimpleNamespace(status_code=200, json=lambda: {
+                "status": "ok", "data": hits if scenario == "community" else hits[:1]})
+        if "/feed/A7/" in url:
+            body = {"idx": -7, "city": {"name": "University of Karachi", "geo": [24.94, 67.11]}, "aqi": 114,
+                    "time": {"iso": ISSUE.isoformat()}}
+            return SimpleNamespace(status_code=200, json=lambda: {"status": "ok", "data": body})
         if "/search/" in url:
             assert params["keyword"] == "Karachi"
             hits = [{"uid": 13747, "station": far}, {"uid": 4, "station": LOCAL}]
@@ -54,7 +63,7 @@ def test_karachi_station_search(monkeypatch, scenario):
         geo = "/geo:" in url
         assert geo or "/@4/" in url or "/@5/" in url
         uid = 13747 if geo else (4 if "/@4/" in url else 5)
-        age = 7201 if uid == 4 and scenario in ("fresh", "stale") else 60
+        age = 7201 if uid == 4 and scenario in ("fresh", "stale", "community") else 60
         body = {"idx": 99 if scenario == "mismatch" and not geo else uid,
                 "city": far if geo or scenario == "redirect" else LOCAL, "aqi": 70,
                 "time": {"iso": (ISSUE - timedelta(seconds=age)).isoformat()}}
@@ -66,6 +75,10 @@ def test_karachi_station_search(monkeypatch, scenario):
         row = aqicn(session, ISSUE, diagnostics=info)
         assert row["station_id"] == 5 and info["station_coordinates"] == LOCAL["geo"]
         assert info["rejected"][1]["error"] == "aqicn_stale"
+    elif scenario == "community":
+        row = aqicn(session, ISSUE, diagnostics=info)
+        assert row["station_id"] == -7 and row["us_aqi"] == 114
+        assert sum("/@4/" in url for url in calls) == 1
     else:
         reason = {"stale": "aqicn_stale", "mismatch": "aqicn_station_mismatch",
                   "absent": "aqicn_station_unavailable"}.get(scenario, "aqicn_no_verified_karachi_station")
@@ -149,6 +162,34 @@ def test_live_response_uses_receipt_clock_and_preserves_modeled_provenance(monke
     latest = fuse(rows, ISSUE - timedelta(hours=48), ISSUE, True)[-1]
     assert latest["field_sources"] == {"temperature_c": "openweather", "us_aqi": "open_meteo_modeled",
                                        "uv_index": "open_meteo_modeled"}
+
+
+def test_station_reading_stays_out_of_forecast_inputs_and_uploads(monkeypatch, tmp_path):
+    from aetherix_weather import current_pipeline
+    from scripts import run_pipeline
+
+    station = observation("aqicn", station_id=-7, us_aqi=114, station_coordinates=[24.94, 67.11])
+    monkeypatch.setattr(current_pipeline, "openweather", lambda _: observation("openweather", temperature_c=28))
+    monkeypatch.setattr(current_pipeline, "aqicn", lambda _: station)
+    monkeypatch.setattr(current_pipeline, "modeled_hours",
+                        lambda *args: [observation("open_meteo_modeled", us_aqi=83)])
+    rows, failures = current_pipeline.collect(None, ISSUE, True)
+    raw = persist_raw(tmp_path / "runs.sqlite3", rows, ISSUE.isoformat(), ISSUE.isoformat())
+    features = fuse(raw, ISSUE - timedelta(hours=48), ISSUE, True)
+    assert failures == {} and features[-1]["us_aqi"] == 83
+    assert features[-1]["field_sources"]["us_aqi"] == "open_meteo_modeled"
+    assert run_pipeline.station_check(raw, features) == {
+        "station_id": -7, "observed_utc": ISSUE.isoformat(), "us_aqi": 114, "modeled_us_aqi": 83}
+
+    saved = {}
+    state = {"request_id": "r", "issue_utc": ISSUE.isoformat(), "predictions": [], "statuses": {"forecast": "ok"}}
+    monkeypatch.setattr(run_pipeline, "run_hourly", lambda *a, **k: (raw, features, state, failures))
+    monkeypatch.setattr(run_pipeline, "complete_forecast", lambda *a: True)
+    monkeypatch.setattr(run_pipeline, "write_json_atomic", lambda *a: None)
+    monkeypatch.setattr(run_pipeline, "export_records", lambda raw, *a: saved.update(raw=raw))
+    monkeypatch.setattr("sys.argv", ["run_pipeline", "hourly", "--queue-only", "--out", str(tmp_path)])
+    assert run_pipeline.main() == 0
+    assert {row["source"] for _, row in saved["raw"]} == {"openweather", "open_meteo_modeled"}
 
 
 def test_hourly_grid_rejects_duplicates_stale_and_misaligned_values():

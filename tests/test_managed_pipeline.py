@@ -139,7 +139,19 @@ def test_event_group_retry_preserves_all_six_groups(budget, monkeypatch):
     def group(**kwargs):
         return groups.setdefault(kwargs["name"], Group(**kwargs))
 
-    fs = SimpleNamespace(get_or_create_feature_group=group)
+    inserts = []
+    original = Group.insert
+
+    def flaky(self, frame, **kwargs):
+        inserts.append(self.name)
+        if len(inserts) == 1:
+            raise ConnectionError  # The first remote job fails once.
+        original(self, frame, **kwargs)
+
+    Group.insert = flaky
+    monkeypatch.setattr(events, "sleep", lambda _: None)
+    fs = SimpleNamespace(get_or_create_feature_group=group,
+                         get_feature_groups=lambda name: [groups[name]] if name in groups else [])
     monkeypatch.setattr(events, "_connect_to_project", lambda: SimpleNamespace(get_feature_store=lambda: fs))
     monkeypatch.setitem(sys.modules, "hsfs.feature", SimpleNamespace(Feature=SimpleNamespace))
     monkeypatch.setenv("AETHERIX_FREE_JOBS", "12")
@@ -147,3 +159,64 @@ def test_event_group_retry_preserves_all_six_groups(budget, monkeypatch):
     for _ in range(2):
         events.persist(batch, authorized=True)
     assert len(groups) == 6 and all(len(group.frame) == 1 for group in groups.values())
+    assert len(inserts) == 7  # Six tables and one retry. The second pass found everything stored.
+    later = {"agent_log": batch["agent_log"] + [events.event("new", "2026-12-22T01:00:00Z", {})]}
+    events.persist(events.merge_batches([batch, later]), authorized=True)
+    assert len(inserts) == 8 and len(groups[events.GROUPS["agent_log"]].frame) == 2
+
+
+def test_remote_retry_never_repeats_a_guard_or_data_error(monkeypatch):
+    from aetherix_weather import cloud_events as events
+    from aetherix_weather.quota import DailyLimit
+    monkeypatch.setattr(events, "sleep", lambda _: None)
+    for error, expected in ((DailyLimit, 1), (ValueError, 1), (ConnectionError, 3)):
+        calls = []
+
+        def action():
+            calls.append(1)
+            raise error
+
+        with pytest.raises(error):
+            events.retry(action)
+        assert len(calls) == expected
+
+
+def test_missed_hours_are_rebuilt_from_the_public_feed(tmp_path, monkeypatch):
+    import json
+    from scripts import feed_catchup
+
+    def feed(hour):
+        stamp = f"2027-01-01T{hour:02}"
+        return {"llm_audit": {"prompt": "p", "response": "text"}, "llm_calls": [
+            {"called_at_utc": f"{stamp}:30:05Z", "status": "ok", "model": "m"},
+            {"called_at_utc": "2026-12-31T00:00:00Z", "status": "failed", "model": "m"}],
+            "run": {"request_id": f"run-{hour}", "issue_utc": f"{stamp}:00:00Z", "mode": "current",
+                    "started_at_utc": f"{stamp}:30:00Z", "completed_at_utc": f"{stamp}:30:10Z", "errors": [],
+                    "predictions": [{"metric": "temperature_c", "horizon": 1, "value": 20.0}],
+                    "decisions": [{"agent": "forecast", "finished_at_utc": f"{stamp}:30:01Z"}],
+                    "drift": {"features": [], "forecast_errors": []},
+                    "weather_aqi_inputs": {"temperature_c": 19.0, "us_aqi": 90.0},
+                    "model_provenance": {"sources": {}, "field_lineage": {
+                        "temperature_c": {"source": "openweather", "source_timestamp": f"{stamp}:29:00+00:00"},
+                        "us_aqi": {"source": "open_meteo_modeled", "source_timestamp": f"{stamp}:00:00+00:00"}}}}}
+
+    commits = {"c1": feed(1), "c2": feed(2), "c3": feed(3)}
+    seen = []
+
+    def git(command, *arguments):
+        if command == "log":
+            seen.append(arguments)
+            return "c1 c2 c3" if "--since=7.days" in arguments else ""
+        return json.dumps(commits[arguments[0].split(":")[0]]) if command == "show" else ""
+
+    monkeypatch.setattr(feed_catchup, "git", git)
+    monkeypatch.setattr(feed_catchup, "local_hours", lambda _: {"2027-01-01T02"})
+    assert feed_catchup.queue_missed(None, tmp_path) == 2
+    batches = {p.stem: json.loads(p.read_text()) for p in (tmp_path / "outbox").glob("*.json")}
+    assert set(batches) == {"run-1", "run-3"}
+    first = batches["run-1"]
+    assert len(first["llm_log"]) == 1 and len(first["raw_observations"]) == 1
+    raw = json.loads(first["raw_observations"][0]["record_json"])
+    assert raw["temperature_c"] == 19.0 and "us_aqi" not in raw
+    assert json.loads(first["forecast_ledger"][0]["record_json"])["run_origin"] == feed_catchup.ORIGIN
+    assert feed_catchup.queue_missed(None, tmp_path) == 0 and "c3..refs" in seen[-1][2]

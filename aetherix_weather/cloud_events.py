@@ -89,57 +89,105 @@ def persist(groups, *, authorized=False, allow_aqicn_storage=False, read_counts=
     if not allow_aqicn_storage and any('"aqicn"' in item["record_json"]
                                       for records in groups.values() for item in records):
         raise PermissionError("Confirm AQICN data storage rights before syncing station-derived records.")
-    reserve(len(json.dumps(groups).encode()), sum(bool(rows) for rows in groups.values()))
-    from hsfs.feature import Feature
-
     project = _connect_to_project()
     fs = _quiet_sdk_call(project.get_feature_store)
     for kind, rows in groups.items():
         if not rows:
             continue
-        name = GROUPS[kind]
         frame = pd.DataFrame(rows).drop_duplicates()
         if not frame["event_id"].is_unique:
             raise ValueError("Conflicting event IDs.")
         frame["event_timestamp"] = pd.to_datetime(frame["event_timestamp"], utc=True, format="mixed")
-        group = _quiet_sdk_call(lambda: fs.get_or_create_feature_group(
-            name=name, version=1, primary_key=["event_id"], event_time="event_timestamp",
-            online_enabled=False, time_travel_format="HUDI", stream=True, statistics_config=False,
-            features=[Feature(name=key, type=value) for key, value in COLUMNS.items()],
-        ))
-        if (list(group.primary_key) != ["event_id"] or group.event_time != "event_timestamp"
-                or group.online_enabled is not False or group.time_travel_format != "HUDI"
-                or group.stream is not True or getattr(group, "sink_enabled", False)
-                or getattr(group, "transformation_functions", ())
-                or {f.name: f.type for f in group.features} != COLUMNS):
-            raise ValueError("Incompatible event group.")
-        _quiet_sdk_call(lambda: group.insert(
-            frame, overwrite=False, operation="upsert", storage="offline",
-            write_options={"start_offline_materialization": True, "wait_for_job": True,
-                           "wait_for_online_ingestion": False},
-        ))
-        for delay in (0, 2, 5):
-            if delay:
-                sleep(delay)
-            existing = _quiet_sdk_call(lambda: group.filter(
-                (group["event_timestamp"] >= frame["event_timestamp"].min().floor("s").to_pydatetime())
-                & (group["event_timestamp"] <= frame["event_timestamp"].max().ceil("s").to_pydatetime())
-            ).read(dataframe_type="pandas"))
-            if read_counts is not None:
-                read_counts[kind] = int(existing["event_id"].isin(frame["event_id"]).sum()) if not existing.empty else 0
-            if verified(frame, existing):
-                break
-        else:
-            raise ValueError(f"Offline read-back verification failed for {name}.")
+        retry(lambda: store_events(fs, kind, frame, read_counts))
+
+
+def merge_batches(batches):
+    """Combine waiting runs into one write per table. A later copy of an event replaces an earlier one."""
+    merged = {name: {} for name in GROUPS}
+    for batch in batches:
+        for name, rows in batch.items():
+            merged[name].update((row["event_id"], row) for row in rows)
+    return {name: list(rows.values()) for name, rows in merged.items()}
+
+
+def retry(action, delays=(0, 20, 60)):
+    """Repeat after a network error or a failed remote job. Guard and data errors stop at once."""
+    for attempt, delay in enumerate(delays, 1):
+        sleep(delay)
+        try:
+            return action()
+        except (PermissionError, ValueError):
+            raise
+        except Exception as exc:
+            if attempt == len(delays):
+                raise
+            print(f"Attempt {attempt} failed ({type(exc).__name__}). Trying again.", flush=True)
+
+
+def store_events(fs, kind, frame, read_counts=None):
+    """Write only the events the table does not hold yet, then read all of them back."""
+    from hsfs.feature import Feature
+
+    name = GROUPS[kind]
+
+    def stored(group):
+        found = _quiet_sdk_call(lambda: group.filter(
+            (group["event_timestamp"] >= frame["event_timestamp"].min().floor("s").to_pydatetime())
+            & (group["event_timestamp"] <= frame["event_timestamp"].max().ceil("s").to_pydatetime())
+        ).read(dataframe_type="pandas"))
+        if read_counts is not None:
+            read_counts[kind] = 0 if found.empty else int(found["event_id"].isin(frame["event_id"]).sum())
+        return found
+
+    existing = [g for g in _quiet_sdk_call(lambda: fs.get_feature_groups(name)) or [] if g.version == 1]
+    missing = frame
+    if existing:
+        try:
+            found = stored(existing[0])
+        except Exception:
+            found = pd.DataFrame()  # Created but never filled. The upsert is safe to repeat in full.
+        missing = not_stored(frame, found)
+        if missing.empty:
+            return
+    reserve(len(missing.to_json(orient="records", date_format="iso").encode()), 1)
+    group = _quiet_sdk_call(lambda: fs.get_or_create_feature_group(
+        name=name, version=1, primary_key=["event_id"], event_time="event_timestamp",
+        online_enabled=False, time_travel_format="HUDI", stream=True, statistics_config=False,
+        features=[Feature(name=key, type=value) for key, value in COLUMNS.items()],
+    ))
+    if (list(group.primary_key) != ["event_id"] or group.event_time != "event_timestamp"
+            or group.online_enabled is not False or group.time_travel_format != "HUDI"
+            or group.stream is not True or getattr(group, "sink_enabled", False)
+            or getattr(group, "transformation_functions", ())
+            or {f.name: f.type for f in group.features} != COLUMNS):
+        raise ValueError("Incompatible event group.")
+    _quiet_sdk_call(lambda: group.insert(
+        missing, overwrite=False, operation="upsert", storage="offline",
+        write_options={"start_offline_materialization": True, "wait_for_job": True,
+                       "wait_for_online_ingestion": False},
+    ))
+    for delay in (0, 2, 5):
+        sleep(delay)
+        if verified(frame, stored(group)):
+            return
+    raise ValueError(f"Offline read-back verification failed for {name}.")
+
+
+def not_stored(expected, actual):
+    """Return the expected events that are absent or different in the table."""
+    if actual.empty:
+        return expected
+    if not actual["event_id"].is_unique:
+        raise ValueError("Duplicate event IDs in the Feature Store.")
+    indexed = actual.set_index("event_id").reindex(expected["event_id"])
+    stamps = pd.to_datetime(indexed["event_timestamp"], utc=True, format="mixed").dt.floor("ms")
+    same = ((indexed["record_json"].to_numpy() == expected["record_json"].to_numpy())
+            & (stamps.to_numpy() == expected["event_timestamp"].dt.floor("ms").to_numpy()))
+    return expected.loc[~same]
 
 
 def verified(expected, actual):
-    if actual.empty or not actual["event_id"].is_unique:
-        return False
-    indexed = actual.set_index("event_id").reindex(expected["event_id"])
-    stamps = pd.to_datetime(indexed["event_timestamp"], utc=True, format="mixed")
-    return (indexed["record_json"].tolist() == expected["record_json"].tolist()
-            and stamps.dt.floor("ms").tolist() == expected["event_timestamp"].dt.floor("ms").tolist())
+    return bool(not actual.empty and actual["event_id"].is_unique and not_stored(expected, actual).empty)
 
 
 def read_events(fs, kind, since=None):

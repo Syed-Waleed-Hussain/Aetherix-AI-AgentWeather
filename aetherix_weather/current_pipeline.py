@@ -66,7 +66,8 @@ def collect(session, now, allow_modeled=False):
         ("air", aqicn, AIR_QUALITY_API_URL, AIR),
     ):
         try:
-            rows.append((kind, provider(session)))
+            # The AQI models learned Open-Meteo's scale, so a station reading is kept for comparison only.
+            rows.append(("station" if provider is aqicn else kind, provider(session)))
         except ProviderUnavailable as exc:
             failures[kind] = str(exc)
         if allow_modeled:

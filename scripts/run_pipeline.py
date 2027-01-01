@@ -6,11 +6,12 @@ import json
 import math
 from pathlib import Path
 
-from aetherix_weather.cloud_events import export_records, inventory, persist, _connect_to_project
+from aetherix_weather.cloud_events import export_records, inventory, merge_batches, persist, _connect_to_project
 from aetherix_weather.storage import write_json_atomic
 from dashboard.data import replay, run_history
 
 ROOT = Path(__file__).resolve().parents[1]
+MAX_PENDING = 48  # Two days of hourly runs in one upload.
 
 
 def complete_forecast(state, expected_issue=None):
@@ -59,6 +60,16 @@ def run_hourly(root, db, now, *, modeled=False, groq=False):
     keys = {identity(*entry) for entry in fetched}
     canonical = [entry for entry in raw if identity(*entry) in keys]
     return canonical, features, state, failures
+
+
+def station_check(raw, features):
+    """Put the measured AQI next to the modeled AQI of the same hour."""
+    station = next((row for kind, row in raw if kind == "station"), None)
+    if station is None:
+        return None
+    modeled = next((row.get("us_aqi") for row in features if row["timestamp_utc"] == station["timestamp_utc"]), None)
+    return {"station_id": station["station_id"], "observed_utc": station["source_timestamp"],
+            "us_aqi": station["us_aqi"], "modeled_us_aqi": modeled}
 
 
 def main():
@@ -117,13 +128,17 @@ def main():
             healthy = (state["statuses"]["forecast"] == "ok"
                        and complete_forecast(state, now.replace(minute=0, second=0, microsecond=0))
                        and "failed" not in state["statuses"].values())
+            station = station_check(raw, features)
             snapshot = args.out / "last-hourly.json"
-            write_json_atomic(snapshot, {"provider_failures": failures, "state": state})
+            write_json_atomic(snapshot, {"provider_failures": failures, "station": station, "state": state})
             if args.execute_cloud or args.queue_only:
+                # AQICN does not allow its readings to be redistributed, so they stay on this computer.
+                if not args.allow_aqicn_storage:
+                    raw = [(kind, row) for kind, row in raw if row["source"] != "aqicn"]
                 # Save the exact payload first. Retries reuse the original IDs.
                 write_json_atomic(outbox / f'{state["request_id"]}.json', export_records(raw, features[-1:], state))
             print(json.dumps({"request_id": state["request_id"], "provider_failures": failures,
-                              "issue_utc": state["issue_utc"], "complete": healthy,
+                              "station": station, "issue_utc": state["issue_utc"], "complete": healthy,
                               "predictions": len(state["predictions"]), "agents": state["statuses"]}))
         elif args.action == "report":
             latest = next((run for run in run_history(args.db)
@@ -141,10 +156,14 @@ def main():
             healthy = True
         if args.execute_cloud:
             try:
-                for pending in sorted(outbox.glob("*.json"), key=lambda p: p.stat().st_mtime)[:3]:
-                    persist(json.loads(pending.read_text(encoding="utf-8")), authorized=True,
-                            allow_aqicn_storage=args.allow_aqicn_storage)
-                    pending.unlink()
+                # One write per table for the whole backlog keeps the number of remote jobs at six.
+                pending = sorted(outbox.glob("*.json"), key=lambda p: p.stat().st_mtime)[:MAX_PENDING]
+                if pending:
+                    persist(merge_batches(json.loads(path.read_text(encoding="utf-8")) for path in pending),
+                            authorized=True, allow_aqicn_storage=args.allow_aqicn_storage)
+                    print(f"{len(pending)} runs stored and verified.")
+                for path in pending:
+                    path.unlink()
                 if any(outbox.glob("*.json")):
                     print("More pending batches remain.")
                     return 2

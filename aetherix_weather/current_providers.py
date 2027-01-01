@@ -105,6 +105,7 @@ def openweather(session, now=None, *, diagnostics=None):
 
 # Local project policy, not a provider freshness or city-boundary guarantee.
 KARACHI_RADIUS_KM = 35
+KARACHI_BOX = "24.4,66.6,25.3,67.5"
 
 
 def station_distance(geo):
@@ -129,6 +130,8 @@ def aqicn(session, now=None, *, diagnostics=None):
     key = os.environ.get("AQICN_API_TOKEN", "").strip()
     if not key:
         raise ProviderUnavailable("aqicn_missing_token")
+    tried = set()
+
     def feed(path, uid=None):
         info = {}
         try:
@@ -149,25 +152,29 @@ def aqicn(session, now=None, *, diagnostics=None):
             raise
         reason = str(exc)
 
-    search = _fetch(session, "https://api.waqi.info/search/",
-                    {"token": key, "keyword": "Karachi"}, "aqicn")
-    candidates = {}
-    if search.get("status") == "ok" and isinstance(search.get("data"), list):
-        if not search["data"] and reason == "aqicn_no_verified_karachi_station":
-            raise ProviderUnavailable("aqicn_station_unavailable")
-        for entry in search["data"]:
-            if not isinstance(entry, dict) or not _local_station(entry.get("station")):
-                continue
-            uid, city = entry.get("uid"), entry["station"]
-            if type(uid) is int and uid > 0:
+    # Community sensors have negative IDs and are listed only on the map.
+    for lookup, params in (("search", {"keyword": "Karachi"}),
+                           ("map/bounds", {"latlng": KARACHI_BOX, "networks": "all"})):
+        found = _fetch(session, f"https://api.waqi.info/{lookup}/", {"token": key} | params, "aqicn")
+        entries = found.get("data") if found.get("status") == "ok" else None
+        if entries == [] and reason == "aqicn_no_verified_karachi_station":
+            reason = "aqicn_station_unavailable"
+        candidates = {}
+        for entry in entries if isinstance(entries, list) else []:
+            city = entry.get("station") if isinstance(entry, dict) else None
+            if isinstance(city, dict) and "lat" in entry:
+                city = {"name": city.get("name"), "geo": [entry["lat"], entry.get("lon")]}
+            uid = entry.get("uid") if _local_station(city) else None
+            if type(uid) is int and uid and uid not in tried:
                 candidates[uid] = ("pakistan" not in city["name"].casefold(), station_distance(city["geo"]))
-    for uid in sorted(candidates, key=candidates.get):
-        try:
-            return feed(f"@{uid}", uid)
-        except ProviderUnavailable as exc:
-            reason = str(exc)
-            if reason.startswith(("aqicn_http_429", "aqicn_http_401", "aqicn_network_")):
-                break
+        for uid in sorted(candidates, key=candidates.get):
+            tried.add(uid)
+            try:
+                return feed(f"@{uid}" if uid > 0 else f"A{-uid}", uid)
+            except ProviderUnavailable as exc:
+                reason = str(exc)
+                if reason.startswith(("aqicn_http_429", "aqicn_http_401", "aqicn_network_")):
+                    raise
     raise ProviderUnavailable(reason)
 
 
@@ -176,7 +183,7 @@ def _station_reading(data, now, diagnostics, uid):
     if data.get("status") != "ok" or not isinstance(body, dict):
         raise ProviderUnavailable("aqicn_station_unavailable")
     station = body.get("idx")
-    if type(station) is not int or station <= 0:
+    if type(station) is not int or station == 0:
         raise ProviderUnavailable("aqicn_invalid_station")
     diagnostics["station_id"] = station
     city = body.get("city")
