@@ -218,6 +218,216 @@
       "action": "Logged for source and seasonal review",
       "drift_type": "data_distribution",
       "metric": "temperature_c",
+      "score": 0.26779293783036845,
+      "threshold": 0.25,
+      "time_utc": "2027-01-01T17:00:00+00:00"
+    },
+    {
+      "action": "Logged for source and seasonal review",
+      "drift_type": "data_distribution",
+      "metric": "relative_humidity_percent",
+      "score": 0.6486355952668437,
+      "threshold": 0.25,
+      "time_utc": "2027-01-01T17:00:00+00:00"
+    },
+    {
+      "action": "Logged for source and seasonal review",
+      "drift_type": "data_distribution",
+      "metric": "wind_speed_kmh",
+      "score": 0.5206002307547828,
+      "threshold": 0.25,
+      "time_utc": "2027-01-01T17:00:00+00:00"
+    },
+    {
+      "action": "Logged for source and seasonal review",
+      "drift_type": "data_distribution",
+      "metric": "us_aqi",
+      "score": 0.6835271941828329,
+      "threshold": 0.25,
+      "time_utc": "2027-01-01T17:00:00+00:00"
+    },
+    {
+      "action": "Logged for source and seasonal review",
+      "drift_type": "data_distribution",
+      "metric": "pm2_5_ug_m3",
+      "score": 0.4955492500469559,
+      "threshold": 0.25,
+      "time_utc": "2027-01-01T17:00:00+00:00"
+    },
+    {
+      "action": "Logged for source and seasonal review",
+      "drift_type": "data_distribution",
+      "metric": "temperature_c_lag_24h",
+      "score": 0.31070284728821324,
+      "threshold": 0.25,
+      "time_utc": "2027-01-01T17:00:00+00:00"
+    },
+    {
+      "action": "Logged for source and seasonal review",
+      "drift_type": "data_distribution",
+      "metric": "temperature_c_lag_48h",
+      "score": 0.3086746433502071,
+      "threshold": 0.25,
+      "time_utc": "2027-01-01T17:00:00+00:00"
+    },
+    {
+      "action": "Logged for source and seasonal review",
+      "drift_type": "data_distribution",
+      "metric": "relative_humidity_percent_lag_24h",
+      "score": 0.6631647485306023,
+      "threshold": 0.25,
+      "time_utc": "2027-01-01T17:00:00+00:00"
+    },
+    {
+      "action": "Logged for source and seasonal review",
+      "drift_type": "data_distribution",
+      "metric": "wind_speed_kmh_lag_24h",
+      "score": 0.5118079752226093,
+      "threshold": 0.25,
+      "time_utc": "2027-01-01T17:00:00+00:00"
+    },
+    {
+      "action": "Logged for source and seasonal review",
+      "drift_type": "data_distribution",
+      "metric": "us_aqi_lag_24h",
+      "score": 0.7171409214092141,
+      "threshold": 0.25,
+      "time_utc": "2027-01-01T17:00:00+00:00"
+    },
+    {
+      "action": "Requested an extra training run",
+      "drift_type": "model_error",
+      "horizon": 1,
+      "metric": "relative_humidity_percent",
+      "model": "ridge_alpha_0.1",
+      "score": 3.5534895831830022,
+      "threshold": 1.5,
+      "time_utc": "2027-01-01T17:00:00+00:00"
+    },
+    {
+      "action": "Requested an extra training run",
+      "drift_type": "model_error",
+      "horizon": 2,
+      "metric": "relative_humidity_percent",
+      "model": "ridge_alpha_0.1",
+      "score": 2.712193232292915,
+      "threshold": 1.5,
+      "time_utc": "2027-01-01T17:00:00+00:00"
+    },
+    {
+      "action": "Requested an extra training run",
+      "drift_type": "model_error",
+      "horizon": 3,
+      "metric": "relative_humidity_percent",
+      "model": "ridge_alpha_1",
+      "score": 2.525804206183545,
+      "threshold": 1.5,
+      "time_utc": "2027-01-01T17:00:00+00:00"
+    },
+    {
+      "action": "Requested an extra training run",
+      "drift_type": "model_error",
+      "horizon": 4,
+      "metric": "relative_humidity_percent",
+      "model": "ridge_alpha_0.1",
+      "score": 2.2025458306524146,
+      "threshold": 1.5,
+      "time_utc": "2027-01-01T17:00:00+00:00"
+    },
+    {
+      "action": "Requested an extra training run",
+      "drift_type": "model_error",
+      "horizon": 1,
+      "metric": "temperature_c",
+      "model": "ridge_alpha_0.1",
+      "score": 4.309266621972653,
+      "threshold": 1.5,
+      "time_utc": "2027-01-01T17:00:00+00:00"
+    },
+    {
+      "action": "Requested an extra training run",
+      "drift_type": "model_error",
+      "horizon": 2,
+      "metric": "temperature_c",
+      "model": "ridge_alpha_1",
+      "score": 3.551551325744641,
+      "threshold": 1.5,
+      "time_utc": "2027-01-01T17:00:00+00:00"
+    },
+    {
+      "action": "Requested an extra training run",
+      "drift_type": "model_error",
+      "horizon": 3,
+      "metric": "temperature_c",
+      "model": "random_forest",
+      "score": 3.5288893316155696,
+      "threshold": 1.5,
+      "time_utc": "2027-01-01T17:00:00+00:00"
+    },
+    {
+      "action": "Requested an extra training run",
+      "drift_type": "model_error",
+      "horizon": 4,
+      "metric": "temperature_c",
+      "model": "ridge_alpha_1",
+      "score": 3.074418192609327,
+      "threshold": 1.5,
+      "time_utc": "2027-01-01T17:00:00+00:00"
+    },
+    {
+      "action": "Requested an extra training run",
+      "drift_type": "model_error",
+      "horizon": 5,
+      "metric": "temperature_c",
+      "model": "ridge_alpha_0.1",
+      "score": 2.8497040833094376,
+      "threshold": 1.5,
+      "time_utc": "2027-01-01T17:00:00+00:00"
+    },
+    {
+      "action": "Requested an extra training run",
+      "drift_type": "model_error",
+      "horizon": 1,
+      "metric": "wind_direction_degrees",
+      "model": "ridge_alpha_10",
+      "score": 3.331666482811541,
+      "threshold": 1.5,
+      "time_utc": "2027-01-01T17:00:00+00:00"
+    },
+    {
+      "action": "Requested an extra training run",
+      "drift_type": "model_error",
+      "horizon": 4,
+      "metric": "wind_direction_degrees",
+      "model": "random_forest",
+      "score": 1.7894381559486776,
+      "threshold": 1.5,
+      "time_utc": "2027-01-01T17:00:00+00:00"
+    },
+    {
+      "action": "Requested an extra training run",
+      "drift_type": "model_error",
+      "horizon": 6,
+      "metric": "wind_direction_degrees",
+      "model": "random_forest",
+      "score": 1.6098588854617717,
+      "threshold": 1.5,
+      "time_utc": "2027-01-01T17:00:00+00:00"
+    },
+    {
+      "action": "Requested an extra training run",
+      "drift_type": "model_error",
+      "horizon": 1,
+      "metric": "wind_speed_kmh",
+      "model": "ridge_alpha_1",
+      "score": 3.4941663990039133,
+      "threshold": 1.5,
+      "time_utc": "2027-01-01T17:00:00+00:00"
+    },
+    {
+      "action": "Logged for source and seasonal review",
+      "drift_type": "data_distribution",
+      "metric": "temperature_c",
       "score": 0.2732384823848239,
       "threshold": 0.25,
       "time_utc": "2027-01-01T16:00:00+00:00"
@@ -1533,193 +1743,19 @@
       "score": 0.7467972406996798,
       "threshold": 0.25,
       "time_utc": "2027-01-01T06:00:00+00:00"
-    },
-    {
-      "action": "Logged for source and seasonal review",
-      "drift_type": "data_distribution",
-      "metric": "temperature_c",
-      "score": 0.34121601047471145,
-      "threshold": 0.25,
-      "time_utc": "2027-01-01T05:00:00+00:00"
-    },
-    {
-      "action": "Logged for source and seasonal review",
-      "drift_type": "data_distribution",
-      "metric": "relative_humidity_percent",
-      "score": 0.6585365853658536,
-      "threshold": 0.25,
-      "time_utc": "2027-01-01T05:00:00+00:00"
-    },
-    {
-      "action": "Logged for source and seasonal review",
-      "drift_type": "data_distribution",
-      "metric": "wind_speed_kmh",
-      "score": 0.5051307816448951,
-      "threshold": 0.25,
-      "time_utc": "2027-01-01T05:00:00+00:00"
-    },
-    {
-      "action": "Logged for source and seasonal review",
-      "drift_type": "data_distribution",
-      "metric": "us_aqi",
-      "score": 0.682192229225663,
-      "threshold": 0.25,
-      "time_utc": "2027-01-01T05:00:00+00:00"
-    },
-    {
-      "action": "Logged for source and seasonal review",
-      "drift_type": "data_distribution",
-      "metric": "pm2_5_ug_m3",
-      "score": 0.4888744252611065,
-      "threshold": 0.25,
-      "time_utc": "2027-01-01T05:00:00+00:00"
-    },
-    {
-      "action": "Logged for source and seasonal review",
-      "drift_type": "data_distribution",
-      "metric": "temperature_c_lag_24h",
-      "score": 0.3724411090264749,
-      "threshold": 0.25,
-      "time_utc": "2027-01-01T05:00:00+00:00"
-    },
-    {
-      "action": "Logged for source and seasonal review",
-      "drift_type": "data_distribution",
-      "metric": "temperature_c_lag_48h",
-      "score": 0.3946476964769648,
-      "threshold": 0.25,
-      "time_utc": "2027-01-01T05:00:00+00:00"
-    },
-    {
-      "action": "Logged for source and seasonal review",
-      "drift_type": "data_distribution",
-      "metric": "relative_humidity_percent_lag_24h",
-      "score": 0.6607671461329998,
-      "threshold": 0.25,
-      "time_utc": "2027-01-01T05:00:00+00:00"
-    },
-    {
-      "action": "Logged for source and seasonal review",
-      "drift_type": "data_distribution",
-      "metric": "wind_speed_kmh_lag_24h",
-      "score": 0.6019178653324995,
-      "threshold": 0.25,
-      "time_utc": "2027-01-01T05:00:00+00:00"
-    },
-    {
-      "action": "Logged for source and seasonal review",
-      "drift_type": "data_distribution",
-      "metric": "us_aqi_lag_24h",
-      "score": 0.7610954763393788,
-      "threshold": 0.25,
-      "time_utc": "2027-01-01T05:00:00+00:00"
-    },
-    {
-      "action": "Logged for source and seasonal review",
-      "drift_type": "data_distribution",
-      "metric": "temperature_c",
-      "score": 0.34823848238482386,
-      "threshold": 0.25,
-      "time_utc": "2027-01-01T04:00:00+00:00"
-    },
-    {
-      "action": "Logged for source and seasonal review",
-      "drift_type": "data_distribution",
-      "metric": "relative_humidity_percent",
-      "score": 0.6585365853658536,
-      "threshold": 0.25,
-      "time_utc": "2027-01-01T04:00:00+00:00"
-    },
-    {
-      "action": "Logged for source and seasonal review",
-      "drift_type": "data_distribution",
-      "metric": "wind_speed_kmh",
-      "score": 0.5037262872628726,
-      "threshold": 0.25,
-      "time_utc": "2027-01-01T04:00:00+00:00"
-    },
-    {
-      "action": "Logged for source and seasonal review",
-      "drift_type": "data_distribution",
-      "metric": "us_aqi",
-      "score": 0.6820645479182065,
-      "threshold": 0.25,
-      "time_utc": "2027-01-01T04:00:00+00:00"
-    },
-    {
-      "action": "Logged for source and seasonal review",
-      "drift_type": "data_distribution",
-      "metric": "pm2_5_ug_m3",
-      "score": 0.48823601872382366,
-      "threshold": 0.25,
-      "time_utc": "2027-01-01T04:00:00+00:00"
-    },
-    {
-      "action": "Logged for source and seasonal review",
-      "drift_type": "data_distribution",
-      "metric": "temperature_c_lag_24h",
-      "score": 0.36691226287262874,
-      "threshold": 0.25,
-      "time_utc": "2027-01-01T04:00:00+00:00"
-    },
-    {
-      "action": "Logged for source and seasonal review",
-      "drift_type": "data_distribution",
-      "metric": "temperature_c_lag_48h",
-      "score": 0.38855013550135503,
-      "threshold": 0.25,
-      "time_utc": "2027-01-01T04:00:00+00:00"
-    },
-    {
-      "action": "Logged for source and seasonal review",
-      "drift_type": "data_distribution",
-      "metric": "relative_humidity_percent_lag_24h",
-      "score": 0.6605267615176151,
-      "threshold": 0.25,
-      "time_utc": "2027-01-01T04:00:00+00:00"
-    },
-    {
-      "action": "Logged for source and seasonal review",
-      "drift_type": "data_distribution",
-      "metric": "wind_speed_kmh_lag_24h",
-      "score": 0.612254403794038,
-      "threshold": 0.25,
-      "time_utc": "2027-01-01T04:00:00+00:00"
-    },
-    {
-      "action": "Logged for source and seasonal review",
-      "drift_type": "data_distribution",
-      "metric": "us_aqi_lag_24h",
-      "score": 0.7699864498644986,
-      "threshold": 0.25,
-      "time_utc": "2027-01-01T04:00:00+00:00"
-    },
-    {
-      "action": "Logged for source and seasonal review",
-      "drift_type": "data_distribution",
-      "metric": "temperature_c",
-      "score": 0.35542239043080087,
-      "threshold": 0.25,
-      "time_utc": "2027-01-01T03:00:00+00:00"
-    },
-    {
-      "action": "Logged for source and seasonal review",
-      "drift_type": "data_distribution",
-      "metric": "relative_humidity_percent",
-      "score": 0.6585365853658536,
-      "threshold": 0.25,
-      "time_utc": "2027-01-01T03:00:00+00:00"
-    },
-    {
-      "action": "Logged for source and seasonal review",
-      "drift_type": "data_distribution",
-      "metric": "wind_speed_kmh",
-      "score": 0.5022895056536771,
-      "threshold": 0.25,
-      "time_utc": "2027-01-01T03:00:00+00:00"
     }
   ],
   "history": [
+    {
+      "completed_at_utc": "2027-01-01T17:20:11.762658+00:00",
+      "drift_status": "forecast_error_increase",
+      "forecast_status": "ok",
+      "issue_utc": "2027-01-01T17:00:00+00:00",
+      "llm_failure": null,
+      "llm_latency_ms": 618.17,
+      "mode": "current",
+      "request_id": "6486b8e4-e497-4a5c-b250-11cc253ae6d5"
+    },
     {
       "completed_at_utc": "2027-01-01T17:08:05.674685+00:00",
       "drift_status": "forecast_error_increase",
@@ -1949,27 +1985,24 @@
       "llm_latency_ms": 720.62,
       "mode": "current",
       "request_id": "9c182643-1c75-4e41-aab7-735f6abfd81d"
-    },
-    {
-      "completed_at_utc": "2026-12-31T18:38:49.115239+00:00",
-      "drift_status": "input_shift",
-      "forecast_status": "ok",
-      "issue_utc": "2026-12-31T18:00:00+00:00",
-      "llm_failure": null,
-      "llm_latency_ms": 585.88,
-      "mode": "current",
-      "request_id": "ed37e51b-e81d-4313-92b2-2e199291692c"
     }
   ],
-  "latest_data_utc": "2027-01-01T17:06:12+00:00",
+  "latest_data_utc": "2027-01-01T17:13:26+00:00",
   "llm_audit": {
     "failure": null,
     "model": "openai/gpt-oss-20b",
     "prompt": "You are a weather news writer. Write one short local news report of 70 to 120 words in plain English prose, using only the forecast facts in the JSON below. Copy numbers and 24-hour PKT times exactly. Do not add numbers, places, causes, comparisons or advice that are not in the facts. Mention every listed alert. If the alerts list is empty, say no alert thresholds are reached. No headings, lists, markdown or links.\nFACTS: {\"alerts\": [], \"city\": \"Karachi\", \"horizon_hours\": 24, \"issued\": \"22:00 PKT, 01 Jan 2027\", \"outlook\": {\"precipitation_mm\": {\"high\": 0.0, \"same_all_hours\": true, \"unit\": \"mm\"}, \"rain_occurred\": {\"high\": 1.9, \"high_at\": \"21:00 PKT, 02 Jan 2027\", \"low\": 0.0, \"low_at\": \"05:00 PKT, 02 Jan 2027\", \"unit\": \"%\"}, \"relative_humidity_percent\": {\"high\": 37.9, \"high_at\": \"22:00 PKT, 02 Jan 2027\", \"low\": 14.5, \"low_at\": \"23:00 PKT, 01 Jan 2027\", \"unit\": \"%\"}, \"temperature_c\": {\"high\": 24.0, \"high_at\": \"15:00 PKT, 02 Jan 2027\", \"low\": 13.5, \"low_at\": \"07:00 PKT, 02 Jan 2027\", \"unit\": \"\u00b0C\"}, \"us_aqi\": {\"category_at_high\": \"moderate\", \"high\": 84.1, \"high_at\": \"22:00 PKT, 02 Jan 2027\", \"low\": 73.3, \"low_at\": \"11:00 PKT, 02 Jan 2027\", \"unit\": \"US AQI\"}, \"uv_index\": {\"high\": 4.8, \"high_at\": \"13:00 PKT, 02 Jan 2027\", \"low\": 0.0, \"low_at\": \"00:00 PKT, 02 Jan 2027\", \"unit\": \"UV index\"}, \"wind_from\": \"north-east\", \"wind_speed_kmh\": {\"high\": 13.7, \"high_at\": \"16:00 PKT, 02 Jan 2027\", \"low\": 7.4, \"low_at\": \"22:00 PKT, 02 Jan 2027\", \"unit\": \"km/h\"}}}",
-    "response": "Issued 22:00 PKT, 01 Jan 2027, the 24-hour outlook for Karachi shows no alert thresholds are reached. Precipitation is expected to be 0.0 mm and will remain the same at all hours. Rainfall percentage will range from a low of 0.0 % at 05:00 PKT, 02 Jan 2027 to a high of 1.9 % at 21:00 PKT, 02 Jan 2027. Relative humidity will fall to 14.5 % at 23:00 PKT, 01 Jan 2027 and rise to 37.9 % at 22:00 PKT, 02 Jan 2027. Temperature will dip to 13.5 \u00b0C at 07:00 PKT, 02 Jan 2027 and climb to 24.0 \u00b0C at 15:00 PKT, 02 Jan 2027. The US AQI will drop to 73.3 at 11:00 PKT, 02 Jan 2027 and peak at 84.1 at 22:00 PKT, 02 Jan 2027, a moderate category. UV index will be 0.0 at 00:00 PKT, 02 Jan 2027 and reach 4.8 at 13:00 PKT, 02 Jan 2027. Wind will come from the north-east, with speed ranging from 7.4 km/h at 22:00 PKT, 02 Jan 2027 to 13.7 km/h at 16:00 PKT, 02 Jan 2027.",
+    "response": "Issued 22:00 PKT, 01 Jan 2027, the 24-hour outlook for Karachi shows no alert thresholds are reached. Precipitation is forecast to remain at 0.0 mm and rain will not occur. Relative humidity will stay between 14.5 % at 23:00 PKT, 01 Jan 2027 and 37.9 % at 22:00 PKT, 02 Jan 2027. Temperature will range from 13.5 \u00b0C at 07:00 PKT, 02 Jan 2027 to 24.0 \u00b0C at 15:00 PKT, 02 Jan 2027. The US AQI will vary from 73.3 at 11:00 PKT, 02 Jan 2027 to 84.1 at 22:00 PKT, 02 Jan 2027, a moderate category. UV index will peak at 4.8 at 13:00 PKT, 02 Jan 2027 and drop to 0.0 at 00:00 PKT, 02 Jan 2027. Wind will come from the north-east, with speeds between 7.4 km/h at 22:00 PKT, 01 Jan 2027 and 13.7 km/h at 16:00 PKT, 02 Jan 2027.",
     "status": "ok"
   },
   "llm_calls": [
+    {
+      "called_at_utc": "2027-01-01T17:20:10.180802+00:00",
+      "failure": null,
+      "latency_ms": 616.25,
+      "model": "openai/gpt-oss-20b",
+      "status": "ok"
+    },
     {
       "called_at_utc": "2027-01-01T17:08:04.388596+00:00",
       "failure": null,
@@ -2130,49 +2163,42 @@
       "latency_ms": 718.31,
       "model": "openai/gpt-oss-20b",
       "status": "ok"
-    },
-    {
-      "called_at_utc": "2026-12-31T18:38:47.887391+00:00",
-      "failure": null,
-      "latency_ms": 583.81,
-      "model": "openai/gpt-oss-20b",
-      "status": "ok"
     }
   ],
-  "published_at_utc": "2027-01-01T17:08:07.284292+00:00",
+  "published_at_utc": "2027-01-01T17:20:13.923550+00:00",
   "run": {
     "alerts": [],
     "city": "karachi",
-    "completed_at_utc": "2027-01-01T17:08:05.674685Z",
+    "completed_at_utc": "2027-01-01T17:20:11.762658Z",
     "coverage_gaps": [],
     "data_status": "current",
     "decisions": [
       {
         "agent": "forecast",
         "decision": "192 predictions, 0 coverage gaps, 0 seasonal fallbacks.",
-        "finished_at_utc": "2027-01-01T17:08:04.375380Z",
-        "started_at_utc": "2027-01-01T17:08:01.514482Z",
+        "finished_at_utc": "2027-01-01T17:20:10.158328Z",
+        "started_at_utc": "2027-01-01T17:20:05.416743Z",
         "status": "ok"
       },
       {
         "agent": "alert",
         "decision": "Found 0 alert windows.",
-        "finished_at_utc": "2027-01-01T17:08:04.380160Z",
-        "started_at_utc": "2027-01-01T17:08:04.380081Z",
+        "finished_at_utc": "2027-01-01T17:20:10.165068Z",
+        "started_at_utc": "2027-01-01T17:20:10.164965Z",
         "status": "ok"
       },
       {
         "agent": "weather_report",
         "decision": "groq_report",
-        "finished_at_utc": "2027-01-01T17:08:05.053996Z",
-        "started_at_utc": "2027-01-01T17:08:04.382591Z",
+        "finished_at_utc": "2027-01-01T17:20:10.799438Z",
+        "started_at_utc": "2027-01-01T17:20:10.168261Z",
         "status": "ok"
       },
       {
         "agent": "drift_detection",
         "decision": "forecast_error_increase; manual retraining review requested",
-        "finished_at_utc": "2027-01-01T17:08:05.674685Z",
-        "started_at_utc": "2027-01-01T17:08:05.056792Z",
+        "finished_at_utc": "2027-01-01T17:20:11.762658Z",
+        "started_at_utc": "2027-01-01T17:20:10.803094Z",
         "status": "ok"
       }
     ],
@@ -2800,7 +2826,7 @@
     "inference_enabled": false,
     "issue_utc": "2027-01-01T17:00:00Z",
     "llm_failure": null,
-    "llm_latency_ms": 665.06,
+    "llm_latency_ms": 618.17,
     "mode": "current",
     "model_provenance": {
       "dataset_sha256": "9c36d4b51e0f5fbd3d961e51d7155ccf6df68e2be985a814976e6e2df05c9da6",
@@ -2816,14 +2842,14 @@
           "source_timestamp": "2027-01-01T17:00:00+00:00"
         },
         "relative_humidity_percent": {
-          "ingested_at_utc": "2027-01-01T17:08:00.608807+00:00",
+          "ingested_at_utc": "2027-01-01T17:20:04.715452+00:00",
           "source": "openweather",
-          "source_timestamp": "2027-01-01T17:06:12+00:00"
+          "source_timestamp": "2027-01-01T17:13:26+00:00"
         },
         "temperature_c": {
-          "ingested_at_utc": "2027-01-01T17:08:00.608807+00:00",
+          "ingested_at_utc": "2027-01-01T17:20:04.715452+00:00",
           "source": "openweather",
-          "source_timestamp": "2027-01-01T17:06:12+00:00"
+          "source_timestamp": "2027-01-01T17:13:26+00:00"
         },
         "us_aqi": {
           "ingested_at_utc": "2027-01-01T17:07:58.940650+00:00",
@@ -2836,14 +2862,14 @@
           "source_timestamp": "2027-01-01T17:00:00+00:00"
         },
         "wind_direction_degrees": {
-          "ingested_at_utc": "2027-01-01T17:08:00.608807+00:00",
+          "ingested_at_utc": "2027-01-01T17:20:04.715452+00:00",
           "source": "openweather",
-          "source_timestamp": "2027-01-01T17:06:12+00:00"
+          "source_timestamp": "2027-01-01T17:13:26+00:00"
         },
         "wind_speed_kmh": {
-          "ingested_at_utc": "2027-01-01T17:08:00.608807+00:00",
+          "ingested_at_utc": "2027-01-01T17:20:04.715452+00:00",
           "source": "openweather",
-          "source_timestamp": "2027-01-01T17:06:12+00:00"
+          "source_timestamp": "2027-01-01T17:13:26+00:00"
         }
       },
       "mode": "current_modeled_inputs",
@@ -3830,7 +3856,7 @@
         "physical_bounds_applied": false,
         "unit": "km/h",
         "valid_at_utc": "2027-01-02T02:00:00Z",
-        "value": 11.433383191356809
+        "value": 11.433383191356812
       },
       {
         "horizon": 10,
@@ -3847,7 +3873,7 @@
         "physical_bounds_applied": false,
         "unit": "km/h",
         "valid_at_utc": "2027-01-02T03:00:00Z",
-        "value": 11.649393126898048
+        "value": 11.649393126898044
       },
       {
         "horizon": 11,
@@ -3881,7 +3907,7 @@
         "physical_bounds_applied": false,
         "unit": "km/h",
         "valid_at_utc": "2027-01-02T05:00:00Z",
-        "value": 11.954936872011036
+        "value": 11.954936872011034
       },
       {
         "horizon": 13,
@@ -3932,7 +3958,7 @@
         "physical_bounds_applied": false,
         "unit": "km/h",
         "valid_at_utc": "2027-01-02T08:00:00Z",
-        "value": 12.527680425423192
+        "value": 12.527680425423195
       },
       {
         "horizon": 16,
@@ -3949,7 +3975,7 @@
         "physical_bounds_applied": false,
         "unit": "km/h",
         "valid_at_utc": "2027-01-02T09:00:00Z",
-        "value": 12.258147463669978
+        "value": 12.25814746366998
       },
       {
         "horizon": 17,
@@ -4000,7 +4026,7 @@
         "physical_bounds_applied": false,
         "unit": "km/h",
         "valid_at_utc": "2027-01-02T12:00:00Z",
-        "value": 12.256375217746067
+        "value": 12.256375217746065
       },
       {
         "horizon": 20,
@@ -4017,7 +4043,7 @@
         "physical_bounds_applied": false,
         "unit": "km/h",
         "valid_at_utc": "2027-01-02T13:00:00Z",
-        "value": 10.764052429669398
+        "value": 10.764052429669395
       },
       {
         "horizon": 21,
@@ -4085,7 +4111,7 @@
         "physical_bounds_applied": false,
         "unit": "km/h",
         "valid_at_utc": "2027-01-02T17:00:00Z",
-        "value": 7.4080858776229785
+        "value": 7.40808587762298
       },
       {
         "horizon": 1,
@@ -5904,7 +5930,7 @@
         "physical_bounds_applied": false,
         "unit": "US AQI",
         "valid_at_utc": "2027-01-02T04:00:00Z",
-        "value": 75.95423201592584
+        "value": 75.95423201592583
       },
       {
         "horizon": 12,
@@ -5938,7 +5964,7 @@
         "physical_bounds_applied": false,
         "unit": "US AQI",
         "valid_at_utc": "2027-01-02T06:00:00Z",
-        "value": 73.29547033832151
+        "value": 73.2954703383215
       },
       {
         "horizon": 14,
@@ -6023,7 +6049,7 @@
         "physical_bounds_applied": false,
         "unit": "US AQI",
         "valid_at_utc": "2027-01-02T11:00:00Z",
-        "value": 77.37828604029298
+        "value": 77.37828604029296
       },
       {
         "horizon": 19,
@@ -6040,7 +6066,7 @@
         "physical_bounds_applied": false,
         "unit": "US AQI",
         "valid_at_utc": "2027-01-02T12:00:00Z",
-        "value": 78.94331678244484
+        "value": 78.94331678244485
       },
       {
         "horizon": 20,
@@ -6108,7 +6134,7 @@
         "physical_bounds_applied": false,
         "unit": "US AQI",
         "valid_at_utc": "2027-01-02T16:00:00Z",
-        "value": 83.20273559886105
+        "value": 83.20273559886104
       },
       {
         "horizon": 24,
@@ -6131,11 +6157,11 @@
     "report": {
       "alert_count": 0,
       "provider": "groq_report",
-      "text": "Karachi \u2014 Current model outlook using provider-modeled inputs\nIssued 22:00 PKT, 01 Jan 2027 | 24 hours\nIssued 22:00 PKT, 01 Jan 2027, the 24-hour outlook for Karachi shows no alert thresholds are reached. Precipitation is expected to be 0.0 mm and will remain the same at all hours. Rainfall percentage will range from a low of 0.0 % at 05:00 PKT, 02 Jan 2027 to a high of 1.9 % at 21:00 PKT, 02 Jan 2027. Relative humidity will fall to 14.5 % at 23:00 PKT, 01 Jan 2027 and rise to 37.9 % at 22:00 PKT, 02 Jan 2027. Temperature will dip to 13.5 \u00b0C at 07:00 PKT, 02 Jan 2027 and climb to 24.0 \u00b0C at 15:00 PKT, 02 Jan 2027. The US AQI will drop to 73.3 at 11:00 PKT, 02 Jan 2027 and peak at 84.1 at 22:00 PKT, 02 Jan 2027, a moderate category. UV index will be 0.0 at 00:00 PKT, 02 Jan 2027 and reach 4.8 at 13:00 PKT, 02 Jan 2027. Wind will come from the north-east, with speed ranging from 7.4 km/h at 22:00 PKT, 02 Jan 2027 to 13.7 km/h at 16:00 PKT, 02 Jan 2027.\nNo alert threshold was reached by the available predictions.\nTemperature 13.53\u201324.03 \u00b0C. Peak at 15:00 PKT, 02 Jan 2027.\nHumidity 14.48\u201337.89 %. Peak at 22:00 PKT, 02 Jan 2027.\nWind speed 7.41\u201313.72 km/h. Peak at 16:00 PKT, 02 Jan 2027.\nWind direction starts at 35\u00b0 at 23:00 PKT, 01 Jan 2027.\nHourly precipitation 0.00\u20130.00 mm.\nRain probability 0.0\u20131.9 %. Peak at 21:00 PKT, 02 Jan 2027.\nUV index 0.00\u20134.77 UV index. Peak at 13:00 PKT, 02 Jan 2027.\nAir quality 73.30\u201384.12 US AQI. Peak at 22:00 PKT, 02 Jan 2027."
+      "text": "Karachi \u2014 Current model outlook using provider-modeled inputs\nIssued 22:00 PKT, 01 Jan 2027 | 24 hours\nIssued 22:00 PKT, 01 Jan 2027, the 24-hour outlook for Karachi shows no alert thresholds are reached. Precipitation is forecast to remain at 0.0 mm and rain will not occur. Relative humidity will stay between 14.5 % at 23:00 PKT, 01 Jan 2027 and 37.9 % at 22:00 PKT, 02 Jan 2027. Temperature will range from 13.5 \u00b0C at 07:00 PKT, 02 Jan 2027 to 24.0 \u00b0C at 15:00 PKT, 02 Jan 2027. The US AQI will vary from 73.3 at 11:00 PKT, 02 Jan 2027 to 84.1 at 22:00 PKT, 02 Jan 2027, a moderate category. UV index will peak at 4.8 at 13:00 PKT, 02 Jan 2027 and drop to 0.0 at 00:00 PKT, 02 Jan 2027. Wind will come from the north-east, with speeds between 7.4 km/h at 22:00 PKT, 01 Jan 2027 and 13.7 km/h at 16:00 PKT, 02 Jan 2027.\nNo alert threshold was reached by the available predictions.\nTemperature 13.53\u201324.03 \u00b0C. Peak at 15:00 PKT, 02 Jan 2027.\nHumidity 14.48\u201337.89 %. Peak at 22:00 PKT, 02 Jan 2027.\nWind speed 7.41\u201313.72 km/h. Peak at 16:00 PKT, 02 Jan 2027.\nWind direction starts at 35\u00b0 at 23:00 PKT, 01 Jan 2027.\nHourly precipitation 0.00\u20130.00 mm.\nRain probability 0.0\u20131.9 %. Peak at 21:00 PKT, 02 Jan 2027.\nUV index 0.00\u20134.77 UV index. Peak at 13:00 PKT, 02 Jan 2027.\nAir quality 73.30\u201384.12 US AQI. Peak at 22:00 PKT, 02 Jan 2027."
     },
-    "request_id": "eb833659-0bd7-4561-884c-1a96d0b186b1",
+    "request_id": "6486b8e4-e497-4a5c-b250-11cc253ae6d5",
     "source": "feed",
-    "started_at_utc": "2027-01-01T17:08:01.509578Z",
+    "started_at_utc": "2027-01-01T17:20:05.410275Z",
     "statuses": {
       "alert": "ok",
       "drift_detection": "ok",
